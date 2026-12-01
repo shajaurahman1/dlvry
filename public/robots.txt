@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /auth-callback
+Disallow: /shop
+Disallow: /driver
+Disallow: /admin
+Allow: /
+
+Sitemap: https://www.moveby.in/sitemap.xml

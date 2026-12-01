@@ -8,6 +8,7 @@ export const Route = createFileRoute("/privacy")({
     pageHead(
       "Privacy Policy",
       "How MOVEBY collects, uses and shares data for shops and delivery partners.",
+      "/privacy",
     ),
   component: PrivacyPage,
 });

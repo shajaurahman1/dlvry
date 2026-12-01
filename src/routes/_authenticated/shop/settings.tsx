@@ -27,7 +27,7 @@ const LocationPicker = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/shop/settings")({
-  head: () => pageHead("Shop settings", "Update your shop details and location on MOVEBY."),
+  head: () => pageHead("Shop settings", "Update your shop details and location on MOVEBY.", "/shop/settings", { noindex: true }),
   component: ShopSettings,
 });
 

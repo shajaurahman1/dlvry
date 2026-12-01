@@ -4,7 +4,7 @@ import { DlvryLogo } from "@/components/brand/logo";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/delete-account")({
-  head: () => pageHead("Delete your account", "How to request deletion of your MOVEBY account and data."),
+  head: () => pageHead("Delete your account", "How to request deletion of your MOVEBY account and data.", "/delete-account"),
   component: DeleteAccountPage,
 });
 

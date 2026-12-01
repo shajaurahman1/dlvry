@@ -1,0 +1,33 @@
+# MOVEBY
+
+> MOVEBY is a technology platform (Android app) that connects independent local shops with independent delivery partners in the same area, so a shop without its own delivery staff can still get a customer's order delivered. MOVEBY does not sell products, does not employ delivery partners, and does not process or hold any payment.
+
+## Who it's for
+
+- Local shops: grocery, pharmacy, restaurants, bakeries, stationery, electronics and other categories.
+- Independent, freelance delivery partners who set their own hours and delivery radius.
+
+## How a delivery happens
+
+1. A customer calls the shop directly and places their order.
+2. The shop sends a delivery request in MOVEBY with a pickup location and a delivery charge it sets itself.
+3. A nearby delivery partner within the shop's radius accepts the request.
+4. The delivery partner picks up from the shop and delivers to the customer.
+5. Handover is confirmed with a one-time code (OTP) the customer shares with the delivery partner.
+6. The customer pays cash or UPI directly at the doorstep — MOVEBY is never part of that payment.
+
+## Model
+
+No commission on the delivery charge. No in-app wallet or payment gateway between the parties. Shops can block a delivery partner from their own future requests (reversible, not a platform-wide ban). Shops and delivery partners rate each other after every delivery.
+
+## Where it operates
+
+Started in Kerala, India. Works in any town with local shops and independent delivery partners — no warehouses or delivery fleet of its own.
+
+## Links
+
+- Homepage: https://www.moveby.in/
+- About: https://www.moveby.in/about
+- Privacy Policy: https://www.moveby.in/privacy
+- Terms & Conditions: https://www.moveby.in/terms
+- Contact: moveby.in@gmail.com

@@ -6,6 +6,39 @@ import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 import { isNativeApp } from "@/lib/platform";
 import { nativeAwareFetch } from "@/lib/native-fetch";
 
+const CANONICAL_HOST = "www.moveby.in";
+// Setting up the custom domain left several duplicate Vercel projects
+// behind (domain-name typos along the way), each still auto-deploying this
+// same repo onto its own indexable *.vercel.app host. Search engines were
+// finding and indexing identical pages under all of these hostnames at
+// once, splitting ranking signal away from the real site. 308-redirect
+// exactly these known hosts to the canonical one; anything else (localhost,
+// PR preview deployments, the canonical host itself) passes through
+// untouched.
+const REDIRECT_FROM_HOSTS = new Set([
+  "moveby.in",
+  "moveby.vercel.app",
+  "movebyin.vercel.app",
+  "movebyinn.vercel.app",
+  "movebyinnn.vercel.app",
+  "dlvry-nine.vercel.app",
+  "dlvry-ljrl.vercel.app",
+  "dlvry-lake.vercel.app",
+]);
+
+const canonicalHostMiddleware = createMiddleware().server(async ({ next }) => {
+  const request = getRequest();
+  const host = request?.headers.get("host");
+  if (request?.method === "GET" && host && REDIRECT_FROM_HOSTS.has(host)) {
+    const incoming = new URL(request.url);
+    return new Response(null, {
+      status: 308,
+      headers: { Location: `https://${CANONICAL_HOST}${incoming.pathname}${incoming.search}` },
+    });
+  }
+  return next();
+});
+
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
@@ -152,6 +185,6 @@ const serverFnFetch: typeof fetch = async (input, init) => {
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [corsMiddleware, errorMiddleware],
+  requestMiddleware: [canonicalHostMiddleware, corsMiddleware, errorMiddleware],
   serverFns: { fetch: serverFnFetch },
 }));

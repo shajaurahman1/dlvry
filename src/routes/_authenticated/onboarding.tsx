@@ -33,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
     role: s.role === "shopkeeper" || s.role === "driver" ? s.role : undefined,
   }),
   head: () =>
-    pageHead("Set up your profile", "Set up your shop or delivery partner profile on MOVEBY."),
+    pageHead("Set up your profile", "Set up your shop or delivery partner profile on MOVEBY.", "/onboarding", { noindex: true }),
   component: Onboarding,
 });
 
