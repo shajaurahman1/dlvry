@@ -23,6 +23,7 @@ const REDIRECT_FROM_HOSTS = new Set([
   "movebyinnn.vercel.app",
   "dlvry-nine.vercel.app",
   "dlvry-ljrl.vercel.app",
+  "dlvry-lake.vercel.app",
 ]);
 
 const canonicalHostMiddleware = createMiddleware().server(async ({ next }) => {
