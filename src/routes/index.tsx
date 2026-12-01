@@ -7,7 +7,39 @@ import { StoryWheel } from "@/components/story-wheel";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/metadata";
 
-export const Route = createFileRoute("/")({ head: () => pageHead("Local delivery, connected", "MOVEBY connects local shops with nearby delivery partners. Customer calls, local pickups and direct doorstep payments.", "/"), component: Landing});
+export const Route = createFileRoute("/")({
+  head: () => ({
+    ...pageHead(
+      "Local delivery, connected",
+      "MOVEBY connects local shops with nearby delivery partners. Customer calls, local pickups and direct doorstep payments.",
+      "/",
+    ),
+    scripts: [
+      {
+        tag: "script" as const,
+        attrs: { type: "application/ld+json" },
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "MOVEBY",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "ANDROID",
+          url: "https://www.moveby.in",
+          description:
+            "MOVEBY connects independent local shops (grocery, pharmacy, bakery, restaurant, stationery, electronics and other categories) with independent delivery partners in the same area. No commission on the delivery charge, no payment held by MOVEBY — money moves directly between the shop, the delivery partner and the customer, and every handover is confirmed with a one-time code (OTP).",
+          author: {
+            "@type": "Organization",
+            name: "MOVEBY",
+            url: "https://www.moveby.in",
+            email: "moveby.in@gmail.com",
+          },
+          areaServed: "IN",
+        }),
+      },
+    ],
+  }),
+  component: Landing,
+});
 
 function Landing() {
   const { user, roles, activeRole, loading } = useAuth();
