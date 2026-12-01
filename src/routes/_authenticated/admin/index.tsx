@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE, fmtINR, timeAgo } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/admin/")({ head: () => pageHead("Administration", "Manage MOVEBY partners, verification and deliveries."), component: AdminDashboard });
+export const Route = createFileRoute("/_authenticated/admin/")({ head: () => pageHead("Administration", "Manage MOVEBY partners, verification and deliveries.", "/admin", { noindex: true }), component: AdminDashboard });
 
 type Shop = Awaited<ReturnType<typeof listShopkeepers>>[number] & {
   id: string; shop_name: string; shop_category: string; address: string; approval_status: string;

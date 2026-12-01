@@ -75,7 +75,7 @@ const LocationPicker = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/shop/")({
-  head: () => pageHead("Shop dispatch", "Manage shop pickup requests and deliveries on MOVEBY."),
+  head: () => pageHead("Shop dispatch", "Manage shop pickup requests and deliveries on MOVEBY.", "/shop", { noindex: true }),
   component: ShopDashboard,
 });
 

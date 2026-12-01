@@ -67,6 +67,8 @@ export const Route = createFileRoute("/_authenticated/driver/")({
     pageHead(
       "Delivery dashboard",
       "Find nearby pickups and manage your MOVEBY deliveries and earnings.",
+      "/driver",
+      { noindex: true },
     ),
   component: DriverDashboard,
 });

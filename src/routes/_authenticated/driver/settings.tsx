@@ -27,6 +27,8 @@ export const Route = createFileRoute("/_authenticated/driver/settings")({
     pageHead(
       "Delivery partner settings",
       "Update your delivery profile and alert radius on MOVEBY.",
+      "/driver/settings",
+      { noindex: true },
     ),
   component: DriverSettings,
 });

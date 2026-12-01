@@ -7,7 +7,7 @@ import { StoryWheel } from "@/components/story-wheel";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/metadata";
 
-export const Route = createFileRoute("/")({ head: () => pageHead("Local delivery, connected", "MOVEBY connects local shops with nearby delivery partners. Customer calls, local pickups and direct doorstep payments."), component: Landing });
+export const Route = createFileRoute("/")({ head: () => pageHead("Local delivery, connected", "MOVEBY connects local shops with nearby delivery partners. Customer calls, local pickups and direct doorstep payments.", "/"), component: Landing});
 
 function Landing() {
   const { user, roles, activeRole, loading } = useAuth();

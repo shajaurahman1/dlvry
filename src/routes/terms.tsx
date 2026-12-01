@@ -4,7 +4,7 @@ import { DlvryLogo } from "@/components/brand/logo";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/terms")({
-  head: () => pageHead("Terms & Conditions", "Read the terms for shops and independent delivery partners using MOVEBY."),
+  head: () => pageHead("Terms & Conditions", "Read the terms for shops and independent delivery partners using MOVEBY.", "/terms"),
   component: TermsPage,
 });
 
