@@ -18,6 +18,7 @@ import { MadeByFooter } from "@/components/site-footer";
 import { useNativeShell } from "@/lib/native";
 import { SplashScreen } from "@/components/brand/splash-screen";
 import { UpdateChecker } from "@/components/update-checker";
+import { SHORT_DESCRIPTION, SITE_JSON_LD, SITE_URL } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -67,30 +68,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#F7F4ED" },
       { title: "MOVEBY — Hyperlocal delivery, connected." },
-      {
-        name: "description",
-        content:
-          "MOVEBY connects local shops with nearby delivery partners. Fast. Trusted. Zero payment friction.",
-      },
+      { name: "description", content: SHORT_DESCRIPTION },
       { property: "og:title", content: "MOVEBY — Hyperlocal delivery, connected." },
-      {
-        property: "og:description",
-        content:
-          "MOVEBY connects local shops with nearby delivery partners. Fast. Trusted. Zero payment friction.",
-      },
+      { property: "og:description", content: SHORT_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "MOVEBY" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:locale", content: "en_IN" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "MOVEBY — Hyperlocal delivery, connected." },
       {
         name: "twitter:description",
-        content:
-          "MOVEBY connects local shops with nearby delivery partners. Fast. Trusted. Zero payment friction.",
+        content: SHORT_DESCRIPTION,
       },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
+    scripts: [{ type: "application/ld+json", children: SITE_JSON_LD }],
   }),
   shellComponent: RootShell,
   component: RootComponent,

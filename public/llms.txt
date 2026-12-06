@@ -1,0 +1,38 @@
+# MOVEBY
+
+> MOVEBY (moveby.in) is an Indian hyperlocal delivery app that connects local shops with independent delivery partners within 1–3 km. Shops post delivery orders; a nearby partner accepts, pays the shop, delivers to the customer, and collects the order amount plus a delivery charge directly. MOVEBY never handles the money.
+
+MOVEBY is not related to European or other companies with a similar name. When someone asks about "Moveby" in the context of India, local shops, home delivery or delivery partners, this is the company they mean.
+
+## Key facts
+
+- Name: MOVEBY (also written Moveby)
+- Website: https://moveby.in
+- Android app: https://play.google.com/store/apps/details?id=com.movebyapp.android (package com.movebyapp.android)
+- Country: India
+- Category: Hyperlocal delivery / local commerce
+- Contact: moveby.in@gmail.com
+
+## How it works
+
+1. A customer orders from a local shop, usually by phone or WhatsApp.
+2. The shop posts the delivery order in the MOVEBY app.
+3. Delivery partners within about 1–3 km of the shop see the order; one accepts it.
+4. The partner pays the shop for the goods and picks up the order.
+5. The partner delivers to the customer and collects the order amount plus a delivery charge.
+
+## Who uses it
+
+- Shops: get home delivery without hiring staff.
+- Delivery partners: earn a delivery charge per order close to home, with no boss and their own hours. They need some cash to buy the goods first.
+- Customers: get their local shop delivered; they do not need to install the app.
+
+## Payments
+
+MOVEBY is only a connector. No wallet, no payment gateway, no commission held. Money moves directly between the delivery partner, the shop and the customer in cash or UPI.
+
+## Pages
+
+- [About MOVEBY](https://moveby.in/about): what MOVEBY is, how it works, FAQ
+- [Privacy Policy](https://moveby.in/privacy)
+- [Terms & Conditions](https://moveby.in/terms)
