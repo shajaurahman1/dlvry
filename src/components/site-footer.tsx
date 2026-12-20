@@ -7,7 +7,7 @@ export function MadeByFooter() {
         <a href="mailto:moveby.in@gmail.com" className="hover:text-primary">moveby.in@gmail.com</a>
         <a href="https://moveby.in" target="_blank" rel="noopener noreferrer" className="hover:text-primary">moveby.in</a>
         <Link to="/about" className="hover:text-primary">About</Link>
-        <Link to="/market" className="hover:text-primary">Moveby Market</Link>
+        <Link to="/delivery" className="hover:text-primary">Moveby Delivery</Link>
         <Link to="/privacy" className="hover:text-primary">Privacy Policy</Link>
         <Link to="/terms" className="hover:text-primary">Terms &amp; Conditions</Link>
         <Link to="/delete-account" className="hover:text-primary">Delete account</Link>
