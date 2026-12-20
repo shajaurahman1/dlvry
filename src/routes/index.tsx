@@ -3,6 +3,13 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import marketWordmark from "@/assets/moveby-market-wordmark.webp";
+import heroMarketPhoto from "@/assets/market/hero-market.webp";
+import groceryPhoto from "@/assets/market/grocery.webp";
+import fishPhoto from "@/assets/market/fish.webp";
+import meatPhoto from "@/assets/market/meat.webp";
+import bakeryPhoto from "@/assets/market/bakery.webp";
+import fashionPhoto from "@/assets/market/fashion.webp";
+import hardwarePhoto from "@/assets/market/hardware.webp";
 import { useAuth } from "@/lib/auth";
 import { useLiveLocation } from "@/lib/geo";
 import {
@@ -23,12 +30,6 @@ import {
   MapPin,
   X,
   Sparkles,
-  Store,
-  ShoppingBasket,
-  Fish,
-  Croissant,
-  Shirt,
-  Wrench,
   HandCoins,
   BellRing,
   Radar,
@@ -87,11 +88,11 @@ const DURATION_LABEL: Record<Offer["duration"], string> = {
 };
 
 const CATEGORIES = [
-  { label: "Grocery", Icon: ShoppingBasket, tint: "bg-emerald-50 text-emerald-700", keyword: "grocery" },
-  { label: "Meat & fish", Icon: Fish, tint: "bg-sky-50 text-sky-700", keyword: "fish" },
-  { label: "Bakery", Icon: Croissant, tint: "bg-amber-50 text-amber-700", keyword: "bakery" },
-  { label: "Fashion", Icon: Shirt, tint: "bg-pink-50 text-pink-700", keyword: "fashion" },
-  { label: "Hardware", Icon: Wrench, tint: "bg-orange-50 text-orange-700", keyword: "hardware" },
+  { label: "Grocery", photo: groceryPhoto, gradient: "from-emerald-400 to-emerald-600", keyword: "grocery" },
+  { label: "Meat & fish", photo: fishPhoto, gradient: "from-sky-400 to-blue-600", keyword: "fish" },
+  { label: "Bakery", photo: bakeryPhoto, gradient: "from-amber-300 to-orange-500", keyword: "bakery" },
+  { label: "Fashion", photo: fashionPhoto, gradient: "from-pink-400 to-rose-500", keyword: "fashion" },
+  { label: "Hardware", photo: hardwarePhoto, gradient: "from-violet-400 to-indigo-600", keyword: "hardware" },
 ] as const;
 
 const TRUST_POINTS = [
@@ -334,20 +335,20 @@ function MarketHome() {
 
             <div
               className="market-card-enter relative hidden overflow-hidden rounded-[28px] md:block"
-              style={{
-                aspectRatio: "4 / 3",
-                background: "linear-gradient(135deg, #1D5C3A 0%, #2F7A52 55%, #46A06E 100%)",
-              }}
+              style={{ aspectRatio: "4 / 3" }}
               aria-hidden="true"
             >
+              <img
+                src={heroMarketPhoto}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover"
+              />
               <div
-                className="absolute inset-0 opacity-[0.08]"
+                className="absolute inset-0"
                 style={{
-                  backgroundImage: "radial-gradient(circle, white 1.5px, transparent 1.5px)",
-                  backgroundSize: "20px 20px",
+                  background: "linear-gradient(180deg, rgba(10,40,24,0) 38%, rgba(8,32,20,0.82) 100%)",
                 }}
               />
-              <Store className="absolute -bottom-10 -right-8 h-56 w-56 text-white/10" strokeWidth={1} />
               <div className="relative flex h-full flex-col justify-end p-7 text-white">
                 <p className="text-sm font-medium text-emerald-100">This week on Moveby Market</p>
                 <p className="mt-1 text-xl font-bold">Your corner shop, one tap away.</p>
@@ -359,16 +360,23 @@ function MarketHome() {
         {/* Categories */}
         <section className="py-6">
           <p className="mb-3 text-sm font-bold text-foreground">Browse by category</p>
-          <div className="flex flex-wrap gap-2.5 sm:gap-3">
-            {CATEGORIES.map((c) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {CATEGORIES.map((c, i) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => runSearch(c.keyword)}
-                className={`market-tap flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ${c.tint}`}
+                style={{ animationDelay: `${i * 50}ms` }}
+                className={`market-tap market-card-enter relative flex h-36 flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br p-4 text-left shadow-sm sm:h-40 ${c.gradient}`}
               >
-                <c.Icon className="h-4 w-4" />
-                {c.label}
+                <span className="relative z-10 text-sm font-bold text-white drop-shadow-sm sm:text-base">
+                  {c.label}
+                </span>
+                <img
+                  src={c.photo}
+                  alt=""
+                  className="absolute -bottom-3 -right-3 h-24 w-24 rounded-2xl object-cover shadow-lg ring-4 ring-white/30 sm:h-28 sm:w-28"
+                />
               </button>
             ))}
           </div>
@@ -505,20 +513,27 @@ function MarketHome() {
   );
 }
 
-const CATEGORY_TINT: Record<string, { bg: string; Icon: typeof ShoppingBasket }> = {
-  fish: { bg: "#E8F4FB", Icon: Fish },
-  bakery: { bg: "#FDF3E3", Icon: Croissant },
-  bread: { bg: "#FDF3E3", Icon: Croissant },
-  shirt: { bg: "#FCE9F2", Icon: Shirt },
-  cloth: { bg: "#FCE9F2", Icon: Shirt },
-  tool: { bg: "#FDEEE3", Icon: Wrench },
-  hardware: { bg: "#FDEEE3", Icon: Wrench },
+const CATEGORY_PHOTO: Record<string, string> = {
+  fish: fishPhoto,
+  prawns: fishPhoto,
+  beef: meatPhoto,
+  chicken: meatPhoto,
+  mutton: meatPhoto,
+  pork: meatPhoto,
+  egg: meatPhoto,
+  bakery: bakeryPhoto,
+  bread: bakeryPhoto,
+  shirt: fashionPhoto,
+  cloth: fashionPhoto,
+  fashion: fashionPhoto,
+  tool: hardwarePhoto,
+  hardware: hardwarePhoto,
 };
 
-function guessCategory(itemName: string) {
+function guessCategoryPhoto(itemName: string) {
   const term = itemName.toLowerCase();
-  const match = Object.entries(CATEGORY_TINT).find(([k]) => term.includes(k));
-  return match ? match[1] : { bg: "#EAF4ED", Icon: ShoppingBasket };
+  const match = Object.entries(CATEGORY_PHOTO).find(([k]) => term.includes(k));
+  return match ? match[1] : groceryPhoto;
 }
 
 function OfferCard({
@@ -533,15 +548,15 @@ function OfferCard({
   onToggleFollow: () => void;
 }) {
   const [pop, setPop] = useState(false);
-  const { bg, Icon } = guessCategory(offer.item_name);
+  const photo = guessCategoryPhoto(offer.item_name);
 
   return (
     <div
       className="market-card-enter card-soft market-tap overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
-      <div className="flex h-24 items-center justify-center" style={{ backgroundColor: bg }}>
-        <Icon className="h-9 w-9 text-foreground/25" strokeWidth={1.5} />
+      <div className="h-28 w-full overflow-hidden">
+        <img src={photo} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
