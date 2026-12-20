@@ -16,10 +16,12 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DeliveryRouteImport } from './routes/delivery'
-import { Route as MarketRouteImport } from './routes/market'
+import { Route as MarketRouteRouteImport } from './routes/market/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as MarketIndexRouteImport } from './routes/market/index'
+import { Route as MarketCategoryRouteImport } from './routes/market/$category'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
 import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authenticated/driver/settings'
@@ -62,7 +64,7 @@ const DeliveryRoute = DeliveryRouteImport.update({
   path: '/delivery',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MarketRoute = MarketRouteImport.update({
+const MarketRouteRoute = MarketRouteRouteImport.update({
   id: '/market',
   path: '/market',
   getParentRoute: () => rootRouteImport,
@@ -81,6 +83,16 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const MarketIndexRoute = MarketIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MarketRouteRoute,
+} as any)
+const MarketCategoryRoute = MarketCategoryRouteImport.update({
+  id: '/$category',
+  path: '/$category',
+  getParentRoute: () => MarketRouteRoute,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
@@ -123,15 +135,17 @@ const ApiPublicPushSendRoute = ApiPublicPushSendRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/market': typeof MarketRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
-  '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/market/$category': typeof MarketCategoryRoute
+  '/market/': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
@@ -147,10 +161,11 @@ export interface FileRoutesByTo {
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
-  '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/market/$category': typeof MarketCategoryRoute
+  '/market': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
@@ -163,15 +178,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/market': typeof MarketRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
-  '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/market/$category': typeof MarketCategoryRoute
+  '/market/': typeof MarketIndexRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
   '/_authenticated/shop/settings': typeof AuthenticatedShopSettingsRoute
@@ -184,15 +201,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/market'
     | '/about'
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
     | '/delivery'
-    | '/market'
     | '/privacy'
     | '/terms'
     | '/onboarding'
+    | '/market/$category'
+    | '/market/'
     | '/driver/settings'
     | '/shop/offers'
     | '/shop/settings'
@@ -208,10 +227,11 @@ export interface FileRouteTypes {
     | '/auth-callback'
     | '/delete-account'
     | '/delivery'
-    | '/market'
     | '/privacy'
     | '/terms'
     | '/onboarding'
+    | '/market/$category'
+    | '/market'
     | '/driver/settings'
     | '/shop/offers'
     | '/shop/settings'
@@ -223,15 +243,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/market'
     | '/about'
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
     | '/delivery'
-    | '/market'
     | '/privacy'
     | '/terms'
     | '/_authenticated/onboarding'
+    | '/market/$category'
+    | '/market/'
     | '/_authenticated/driver/settings'
     | '/_authenticated/shop/offers'
     | '/_authenticated/shop/settings'
@@ -244,12 +266,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  MarketRouteRoute: typeof MarketRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DeliveryRoute: typeof DeliveryRoute
-  MarketRoute: typeof MarketRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ApiPublicPushSendRoute: typeof ApiPublicPushSendRoute
@@ -310,7 +332,7 @@ declare module '@tanstack/react-router' {
       id: '/market'
       path: '/market'
       fullPath: '/market'
-      preLoaderRoute: typeof MarketRouteImport
+      preLoaderRoute: typeof MarketRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -333,6 +355,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/market/': {
+      id: '/market/'
+      path: '/'
+      fullPath: '/market/'
+      preLoaderRoute: typeof MarketIndexRouteImport
+      parentRoute: typeof MarketRouteRoute
+    }
+    '/market/$category': {
+      id: '/market/$category'
+      path: '/$category'
+      fullPath: '/market/$category'
+      preLoaderRoute: typeof MarketCategoryRouteImport
+      parentRoute: typeof MarketRouteRoute
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -409,15 +445,29 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface MarketRouteRouteChildren {
+  MarketCategoryRoute: typeof MarketCategoryRoute
+  MarketIndexRoute: typeof MarketIndexRoute
+}
+
+const MarketRouteRouteChildren: MarketRouteRouteChildren = {
+  MarketCategoryRoute: MarketCategoryRoute,
+  MarketIndexRoute: MarketIndexRoute,
+}
+
+const MarketRouteRouteWithChildren = MarketRouteRoute._addFileChildren(
+  MarketRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  MarketRouteRoute: MarketRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DeliveryRoute: DeliveryRoute,
-  MarketRoute: MarketRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ApiPublicPushSendRoute: ApiPublicPushSendRoute,
