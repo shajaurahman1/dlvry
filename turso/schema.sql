@@ -144,6 +144,36 @@ CREATE TABLE IF NOT EXISTS account_preferences (
  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
+-- Moveby Market: local shops post up to 3 time-boxed offers; residents
+-- browse nearby (haversine, same pattern as driver/order matching) or
+-- search further out, and can follow a shop for new-offer notifications.
+-- Posting an offer reuses the existing shopkeeper role/signup — no new
+-- account type needed. Reading offers is public (no auth) so a resident
+-- can browse before signing in; following a shop requires an account.
+CREATE TABLE IF NOT EXISTS offers (
+ id TEXT PRIMARY KEY,
+ shop_id TEXT NOT NULL REFERENCES shopkeepers(id) ON DELETE CASCADE,
+ item_name TEXT NOT NULL,
+ price NUMERIC NOT NULL CHECK (price > 0),
+ unit TEXT,
+ duration TEXT NOT NULL CHECK (duration IN ('day','week','month')),
+ posted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS shop_followers (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ shop_id TEXT NOT NULL REFERENCES shopkeepers(id) ON DELETE CASCADE,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ UNIQUE(user_id, shop_id)
+);
+
+CREATE INDEX IF NOT EXISTS offers_shop_idx ON offers(shop_id);
+CREATE INDEX IF NOT EXISTS offers_expires_idx ON offers(expires_at);
+CREATE INDEX IF NOT EXISTS shop_followers_user_idx ON shop_followers(user_id);
+CREATE INDEX IF NOT EXISTS shop_followers_shop_idx ON shop_followers(shop_id);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);
