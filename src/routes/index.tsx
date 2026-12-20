@@ -2,15 +2,6 @@ import { pageHead } from "@/lib/metadata";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
-import {
-  BasketMascot,
-  FishMascot,
-  CroissantMascot,
-  ShirtMascot,
-  WrenchMascot,
-  TomatoMascot,
-  CarrotMascot,
-} from "@/components/brand/mascots";
 import marketWordmark from "@/assets/moveby-market-wordmark.webp";
 import { useAuth } from "@/lib/auth";
 import { useLiveLocation } from "@/lib/geo";
@@ -25,7 +16,23 @@ import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Search, Bell, ArrowLeftRight, MapPin, X, ChefHat } from "lucide-react";
+import {
+  Search,
+  Bell,
+  ArrowRight,
+  MapPin,
+  X,
+  Sparkles,
+  Store,
+  ShoppingBasket,
+  Fish,
+  Croissant,
+  Shirt,
+  Wrench,
+  HandCoins,
+  BellRing,
+  Radar,
+} from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -80,11 +87,17 @@ const DURATION_LABEL: Record<Offer["duration"], string> = {
 };
 
 const CATEGORIES = [
-  { label: "Grocery", Icon: BasketMascot, tint: "bg-emerald-100", keyword: "grocery" },
-  { label: "Meat & fish", Icon: FishMascot, tint: "bg-sky-100", keyword: "fish" },
-  { label: "Bakery", Icon: CroissantMascot, tint: "bg-amber-100", keyword: "bakery" },
-  { label: "Fashion", Icon: ShirtMascot, tint: "bg-pink-100", keyword: "fashion" },
-  { label: "Hardware", Icon: WrenchMascot, tint: "bg-orange-100", keyword: "hardware" },
+  { label: "Grocery", Icon: ShoppingBasket, tint: "bg-emerald-50 text-emerald-700", keyword: "grocery" },
+  { label: "Meat & fish", Icon: Fish, tint: "bg-sky-50 text-sky-700", keyword: "fish" },
+  { label: "Bakery", Icon: Croissant, tint: "bg-amber-50 text-amber-700", keyword: "bakery" },
+  { label: "Fashion", Icon: Shirt, tint: "bg-pink-50 text-pink-700", keyword: "fashion" },
+  { label: "Hardware", Icon: Wrench, tint: "bg-orange-50 text-orange-700", keyword: "hardware" },
+] as const;
+
+const TRUST_POINTS = [
+  { Icon: Radar, title: "Hyperlocal first", body: "Offers within 3 km show up first, nearest to farthest." },
+  { Icon: HandCoins, title: "Straight to the shop", body: "No middleman markup — the price is what the shop set." },
+  { Icon: BellRing, title: "Follow, don't refresh", body: "Tap the bell on a shop and hear about its next offer." },
 ] as const;
 
 const LAST_SEARCH_KEY = "moveby:lastSearch";
@@ -243,137 +256,157 @@ function MarketHome() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3.5">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
           <Link to="/" className="flex items-center gap-2">
-            <DlvryLogo className="text-lg" />
+            <DlvryLogo className="text-base" />
           </Link>
-          <div className="flex items-center gap-2">
-            {!user && (
-              <Link
-                to="/auth"
-                className="market-tap rounded-full border border-border px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
-              >
-                Sign in
-              </Link>
-            )}
+          {!user ? (
             <Link
-              to="/delivery"
-              className="market-tap inline-flex items-center gap-1.5 rounded-full bg-[#E2422B] px-3.5 py-2 text-xs font-bold text-white shadow-soft hover:bg-[#c6391f]"
+              to="/auth"
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ArrowLeftRight className="h-3.5 w-3.5" /> Moveby Delivery
+              Sign in as a shopkeeper
             </Link>
-          </div>
+          ) : roles.length === 0 ? (
+            <Link
+              to="/onboarding"
+              search={{ role: "shopkeeper" }}
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              List your shop
+            </Link>
+          ) : null}
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 pt-6">
-        <div className="relative flex flex-col items-center overflow-hidden py-4 text-center">
-          <span
-            className="market-blob pointer-events-none absolute -left-6 top-2 h-24 w-24 rounded-full bg-[#FFD23F]/35 blur-xl"
-            aria-hidden="true"
-          />
-          <span
-            className="market-blob pointer-events-none absolute -right-4 top-10 h-28 w-28 rounded-full bg-[#E2422B]/15 blur-xl"
-            style={{ animationDelay: "1.5s" }}
-            aria-hidden="true"
-          />
-          <span
-            className="market-blob pointer-events-none absolute left-1/3 bottom-0 h-20 w-20 rounded-full bg-[#4A9FD8]/15 blur-xl"
-            style={{ animationDelay: "3s" }}
-            aria-hidden="true"
-          />
-          <div className="market-mascot-bob absolute -left-1 top-8 hidden h-16 w-16 sm:block md:-left-6 md:h-24 md:w-24">
-            <TomatoMascot />
-          </div>
-          <div
-            className="market-mascot-bob absolute -right-1 top-14 hidden h-14 w-14 sm:block md:-right-6 md:h-20 md:w-20"
-            style={{ animationDelay: "1.2s" }}
-          >
-            <CarrotMascot />
-          </div>
-
-          <img
-            src={marketWordmark}
-            alt="Moveby Market"
-            className="relative z-10 h-14 w-auto max-w-[75%] object-contain md:h-[72px]"
-          />
-          <p className="relative z-10 mt-3 max-w-xs text-sm text-muted-foreground">
-            Your neighbourhood's own market — fresh offers from shops just around the corner.
-          </p>
-        </div>
-
-        <div className="market-card-enter relative overflow-hidden rounded-3xl bg-[#1D5C3A] p-6 text-white">
-          <span className="market-blob pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FFD23F]/20 blur-2xl" aria-hidden="true" />
-          <p className="relative text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
-            Local offers marketplace
-          </p>
-          <h1 className="relative mt-1.5 text-3xl font-black leading-tight">
-            Fresh deals,
-            <br />
-            right next door.
-          </h1>
-          <p className="relative mt-2 text-sm text-emerald-100">
-            Local shops post what's on offer today. See what's nearby, or search for what you need.
-          </p>
-          <form
-            className="relative mt-4 flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              runSearch(keyword);
-            }}
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder='Search "beef", a shop name…'
-                className="rounded-full border-0 bg-white pl-10 text-foreground"
-              />
+      <main className="mx-auto max-w-5xl px-5">
+        {/* Hero */}
+        <section className="pt-10 pb-8 md:pt-14">
+          <div className="grid items-center gap-8 md:grid-cols-2">
+            <div>
+              <img src={marketWordmark} alt="Moveby Market" className="h-10 w-auto object-contain md:h-12" />
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                Local offers marketplace
+              </p>
+              <h1 className="mt-2 text-4xl font-bold leading-[1.1] text-foreground md:text-5xl">
+                Fresh deals,{" "}
+                <span className="font-serif-italic font-normal text-primary">right next door.</span>
+              </h1>
+              <p className="mt-4 max-w-md text-base text-muted-foreground">
+                Local shops post what's on offer today. See what's nearby, or search for what you need —
+                a shop name, or just "beef."
+              </p>
+              <form
+                className="mt-6 flex max-w-md gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runSearch(keyword);
+                }}
+              >
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                    placeholder='Search "beef", a shop name…'
+                    className="h-11 rounded-full border-border bg-card pl-10"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="market-tap shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  Search
+                </button>
+              </form>
+              {activeSearch && (
+                <button
+                  type="button"
+                  onClick={() => runSearch("")}
+                  className="mt-2 text-xs font-medium text-primary underline"
+                >
+                  Clear search, show nearby instead
+                </button>
+              )}
             </div>
-            <button
-              type="submit"
-              className="market-tap shrink-0 rounded-full bg-[#FFD23F] px-4 text-sm font-bold text-[#1D5C3A]"
-            >
-              Search
-            </button>
-          </form>
-          {activeSearch && (
-            <button
-              type="button"
-              onClick={() => runSearch("")}
-              className="relative mt-2 text-xs font-medium text-emerald-100 underline"
-            >
-              Clear search, show nearby instead
-            </button>
-          )}
-        </div>
 
-        <div className="mt-5">
-          <p className="mb-2.5 text-sm font-bold">Browse by category</p>
-          <div className="flex justify-between gap-1">
+            <div
+              className="market-card-enter relative hidden overflow-hidden rounded-[28px] md:block"
+              style={{
+                aspectRatio: "4 / 3",
+                background: "linear-gradient(135deg, #1D5C3A 0%, #2F7A52 55%, #46A06E 100%)",
+              }}
+              aria-hidden="true"
+            >
+              <div
+                className="absolute inset-0 opacity-[0.08]"
+                style={{
+                  backgroundImage: "radial-gradient(circle, white 1.5px, transparent 1.5px)",
+                  backgroundSize: "20px 20px",
+                }}
+              />
+              <Store className="absolute -bottom-10 -right-8 h-56 w-56 text-white/10" strokeWidth={1} />
+              <div className="relative flex h-full flex-col justify-end p-7 text-white">
+                <p className="text-sm font-medium text-emerald-100">This week on Moveby Market</p>
+                <p className="mt-1 text-xl font-bold">Your corner shop, one tap away.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Categories */}
+        <section className="py-6">
+          <p className="mb-3 text-sm font-bold text-foreground">Browse by category</p>
+          <div className="flex flex-wrap gap-2.5 sm:gap-3">
             {CATEGORIES.map((c) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => runSearch(c.keyword)}
-                className="market-tap flex w-[60px] flex-col items-center gap-1.5"
+                className={`market-tap flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ${c.tint}`}
               >
-                <span className={`grid h-14 w-14 place-items-center rounded-full p-2 ${c.tint}`}>
-                  <c.Icon className="h-9 w-9" />
-                </span>
-                <span className="text-center text-[10.5px] font-medium text-muted-foreground">
-                  {c.label}
-                </span>
+                <c.Icon className="h-4 w-4" />
+                {c.label}
               </button>
             ))}
           </div>
-        </div>
+        </section>
+
+        {/* Trust row */}
+        <section className="grid gap-3 py-6 sm:grid-cols-3">
+          {TRUST_POINTS.map((t) => (
+            <div key={t.title} className="card-soft p-5">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+                <t.Icon className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-sm font-bold">{t.title}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t.body}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* Delivery interstitial */}
+        <section className="py-6">
+          <div className="card-elevated flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-bold">Need something delivered too?</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Moveby Delivery connects you with a nearby rider for anything that needs a doorstep drop-off.
+              </p>
+            </div>
+            <Link
+              to="/delivery"
+              className="market-tap inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent"
+            >
+              Switch to Delivery <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </section>
 
         {conversation && (
-          <div className="market-card-enter card-soft relative mt-6 overflow-hidden p-4">
+          <div className="market-card-enter card-soft relative mt-2 mb-6 overflow-hidden p-4">
             <button
               type="button"
               onClick={dismissConversation}
@@ -383,8 +416,8 @@ function MarketHome() {
               <X className="h-3.5 w-3.5" />
             </button>
             <div className="flex items-start gap-3 pr-6">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FFD23F]/40 text-[#1D5C3A]">
-                <ChefHat className="h-5 w-5" />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                <Sparkles className="h-5 w-5" />
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-bold">{conversation.phrase}</p>
@@ -421,7 +454,8 @@ function MarketHome() {
           </div>
         )}
 
-        <div className="mt-7">
+        {/* Offers */}
+        <section className="py-6 pb-20">
           <h2 className="mb-3 text-sm font-bold">{heading}</h2>
 
           {loc.status !== "granted" && (
@@ -453,7 +487,7 @@ function MarketHome() {
           )}
 
           {loc.status === "granted" && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {offers.map((o, i) => (
                 <OfferCard
                   key={o.id}
@@ -465,10 +499,26 @@ function MarketHome() {
               ))}
             </div>
           )}
-        </div>
+        </section>
       </main>
     </div>
   );
+}
+
+const CATEGORY_TINT: Record<string, { bg: string; Icon: typeof ShoppingBasket }> = {
+  fish: { bg: "#E8F4FB", Icon: Fish },
+  bakery: { bg: "#FDF3E3", Icon: Croissant },
+  bread: { bg: "#FDF3E3", Icon: Croissant },
+  shirt: { bg: "#FCE9F2", Icon: Shirt },
+  cloth: { bg: "#FCE9F2", Icon: Shirt },
+  tool: { bg: "#FDEEE3", Icon: Wrench },
+  hardware: { bg: "#FDEEE3", Icon: Wrench },
+};
+
+function guessCategory(itemName: string) {
+  const term = itemName.toLowerCase();
+  const match = Object.entries(CATEGORY_TINT).find(([k]) => term.includes(k));
+  return match ? match[1] : { bg: "#EAF4ED", Icon: ShoppingBasket };
 }
 
 function OfferCard({
@@ -483,42 +533,48 @@ function OfferCard({
   onToggleFollow: () => void;
 }) {
   const [pop, setPop] = useState(false);
+  const { bg, Icon } = guessCategory(offer.item_name);
 
   return (
     <div
-      className="market-card-enter card-soft market-tap p-4"
+      className="market-card-enter card-soft market-tap overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold">{offer.shop_name}</p>
-          <p className="truncate text-sm text-muted-foreground">{offer.item_name}</p>
+      <div className="flex h-24 items-center justify-center" style={{ backgroundColor: bg }}>
+        <Icon className="h-9 w-9 text-foreground/25" strokeWidth={1.5} />
+      </div>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold">{offer.shop_name}</p>
+            <p className="truncate text-sm text-muted-foreground">{offer.item_name}</p>
+          </div>
+          <button
+            type="button"
+            aria-label={following ? `Unfollow ${offer.shop_name}` : `Follow ${offer.shop_name}`}
+            onClick={() => {
+              setPop(true);
+              onToggleFollow();
+              setTimeout(() => setPop(false), 380);
+            }}
+            className={`market-tap grid h-8 w-8 shrink-0 place-items-center rounded-full ${pop ? "market-bell-pop" : ""} ${
+              following ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+            }`}
+          >
+            <Bell className="h-3.5 w-3.5" fill={following ? "currentColor" : "none"} />
+          </button>
         </div>
-        <button
-          type="button"
-          aria-label={following ? `Unfollow ${offer.shop_name}` : `Follow ${offer.shop_name}`}
-          onClick={() => {
-            setPop(true);
-            onToggleFollow();
-            setTimeout(() => setPop(false), 380);
-          }}
-          className={`market-tap grid h-8 w-8 shrink-0 place-items-center rounded-full ${pop ? "market-bell-pop" : ""} ${
-            following ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-          }`}
-        >
-          <Bell className="h-3.5 w-3.5" fill={following ? "currentColor" : "none"} />
-        </button>
-      </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold text-primary">
-          {fmtCurrency(offer.price, offer.currency)}
-          {offer.unit ? `/${offer.unit}` : ""}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-primary">
+            {fmtCurrency(offer.price, offer.currency)}
+            {offer.unit ? `/${offer.unit}` : ""}
+          </span>
+          <span className="text-xs text-muted-foreground">· {offer.distance_km.toFixed(1)} km</span>
+        </div>
+        <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
+          {DURATION_LABEL[offer.duration]}
         </span>
-        <span className="text-xs text-muted-foreground">· {offer.distance_km.toFixed(1)} km</span>
       </div>
-      <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
-        {DURATION_LABEL[offer.duration]}
-      </span>
     </div>
   );
 }
