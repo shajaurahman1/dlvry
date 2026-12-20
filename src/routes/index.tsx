@@ -70,9 +70,14 @@ function Landing() {
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <DlvryLogo className="text-2xl" />
-        <Button asChild variant="outline" className="rounded-full"><Link to="/auth">
-          Sign in
-        </Link></Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost" className="rounded-full text-primary">
+            <Link to="/market">Moveby Market</Link>
+          </Button>
+          <Button asChild variant="outline" className="rounded-full"><Link to="/auth">
+            Sign in
+          </Link></Button>
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-6">

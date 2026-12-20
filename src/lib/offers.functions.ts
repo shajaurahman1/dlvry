@@ -1,0 +1,204 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const MAX_ACTIVE_OFFERS = 3;
+
+const DURATION_MODIFIER: Record<"day" | "week" | "month", string> = {
+  day: "+1 day",
+  week: "+7 days",
+  month: "+30 days",
+};
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.asin(Math.sqrt(a));
+}
+
+const OfferInput = z.object({
+  item_name: z.string().trim().min(1).max(80),
+  price: z.number().positive(),
+  unit: z.string().trim().max(20).optional(),
+  duration: z.enum(["day", "week", "month"]),
+});
+
+// ---- Shop side: post and manage offers ----
+// Reuses the existing shopkeeper role and signup — a shop that already
+// delivers through MOVEBY can post a Market offer with no extra setup.
+
+export const createOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.infer<typeof OfferInput>) => OfferInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { requireRole } = await import("@/integrations/turso/profile-helpers.server");
+    await requireRole(context.userId, "shopkeeper");
+    const { db } = await import("@/integrations/turso/client.server");
+
+    const activeCount = await db.execute({
+      sql: "SELECT COUNT(*) AS n FROM offers WHERE shop_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+      args: [context.userId],
+    });
+    if (Number(activeCount.rows[0]?.n ?? 0) >= MAX_ACTIVE_OFFERS) {
+      throw new Error(
+        `You already have ${MAX_ACTIVE_OFFERS} active offers. Remove one before adding another.`,
+      );
+    }
+
+    const id = crypto.randomUUID();
+    await db.execute({
+      sql: `INSERT INTO offers (id, shop_id, item_name, price, unit, duration, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
+      args: [
+        id,
+        context.userId,
+        data.item_name,
+        data.price,
+        data.unit ?? null,
+        data.duration,
+        DURATION_MODIFIER[data.duration],
+      ],
+    });
+    return { id };
+  });
+
+export const listMyOffers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { requireRole, toPlainRows } =
+      await import("@/integrations/turso/profile-helpers.server");
+    await requireRole(context.userId, "shopkeeper");
+    const { db } = await import("@/integrations/turso/client.server");
+    const res = await db.execute({
+      sql: "SELECT * FROM offers WHERE shop_id = ? ORDER BY posted_at DESC LIMIT 20",
+      args: [context.userId],
+    });
+    return toPlainRows(res.rows);
+  });
+
+export const deleteOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: { id: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { requireRole } = await import("@/integrations/turso/profile-helpers.server");
+    await requireRole(context.userId, "shopkeeper");
+    const { db } = await import("@/integrations/turso/client.server");
+    await db.execute({
+      sql: "DELETE FROM offers WHERE id = ? AND shop_id = ?",
+      args: [data.id, context.userId],
+    });
+    return { ok: true };
+  });
+
+// ---- Resident side: browse and search ----
+// Public — no sign-in needed to look around, same as calling a shop
+// directly always has been. Following a shop is the only part that needs
+// an account.
+
+interface OfferRow {
+  id: string;
+  shop_id: string;
+  item_name: string;
+  price: number;
+  unit: string | null;
+  duration: string;
+  posted_at: string;
+  expires_at: string;
+  shop_name: string;
+  latitude: number;
+  longitude: number;
+  currency: string | null;
+}
+
+export const nearbyOffers = createServerFn({ method: "GET" })
+  .validator((input: { lat: number; lng: number }) => input)
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const res = await db.execute({
+      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
+            FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
+            WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              AND s.approval_status = 'approved'`,
+    });
+    const rows = toPlainRows(res.rows) as unknown as OfferRow[];
+    return rows
+      .map((o) => ({
+        ...o,
+        distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
+      }))
+      .filter((o) => o.distance_km <= 3)
+      .sort((a, b) => a.distance_km - b.distance_km)
+      .slice(0, 40);
+  });
+
+const SearchInput = z.object({
+  lat: z.number(),
+  lng: z.number(),
+  keyword: z.string().trim().min(1).max(60),
+});
+
+export const searchOffers = createServerFn({ method: "GET" })
+  .validator((input: z.infer<typeof SearchInput>) => SearchInput.parse(input))
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const res = await db.execute({
+      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
+            FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
+            WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              AND s.approval_status = 'approved'
+              AND (o.item_name LIKE ? OR s.shop_name LIKE ?)`,
+      args: [`%${data.keyword}%`, `%${data.keyword}%`],
+    });
+    const rows = toPlainRows(res.rows) as unknown as OfferRow[];
+    return rows
+      .map((o) => ({
+        ...o,
+        distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
+      }))
+      .filter((o) => o.distance_km <= 25)
+      .sort((a, b) => a.distance_km - b.distance_km)
+      .slice(0, 60);
+  });
+
+// ---- Following a shop ----
+
+export const followShop = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: { shopId: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    await db.execute({
+      sql: "INSERT OR IGNORE INTO shop_followers (id, user_id, shop_id) VALUES (?, ?, ?)",
+      args: [crypto.randomUUID(), context.userId, data.shopId],
+    });
+    return { ok: true };
+  });
+
+export const unfollowShop = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: { shopId: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    await db.execute({
+      sql: "DELETE FROM shop_followers WHERE user_id = ? AND shop_id = ?",
+      args: [context.userId, data.shopId],
+    });
+    return { ok: true };
+  });
+
+export const listFollowedShopIds = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const res = await db.execute({
+      sql: "SELECT shop_id FROM shop_followers WHERE user_id = ?",
+      args: [context.userId],
+    });
+    return res.rows.map((r) => r.shop_id as string);
+  });

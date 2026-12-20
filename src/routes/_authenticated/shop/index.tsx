@@ -55,6 +55,7 @@ import {
   MessageCircle,
   FileText,
   UserX,
+  ShoppingBasket,
 } from "lucide-react";
 import { OrderDetailsReport } from "@/components/order-details-report";
 import {
@@ -247,6 +248,13 @@ function ShopDashboard() {
           scroll sideways on narrow screens. */}
       <div className="mb-6 flex flex-wrap justify-end gap-2">
         <RoleSwitchButton targetRole="driver" />
+        <Button
+          variant="outline"
+          className="h-11 rounded-full px-4 text-xs font-semibold sm:text-sm"
+          onClick={() => navigate({ to: "/shop/offers" })}
+        >
+          <ShoppingBasket className="mr-1.5 h-4 w-4" /> Market offers
+        </Button>
         <Button
           variant="outline"
           size="icon"

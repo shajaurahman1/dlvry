@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
+import { Route as MarketRouteImport } from './routes/market'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -22,6 +23,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
 import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authenticated/driver/settings'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop/index'
+import { Route as AuthenticatedShopOffersRouteImport } from './routes/_authenticated/shop/offers'
 import { Route as AuthenticatedShopSettingsRouteImport } from './routes/_authenticated/shop/settings'
 import { Route as ApiPublicPushSendRouteImport } from './routes/api/public/push/send'
 
@@ -52,6 +54,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
 const DeleteAccountRoute = DeleteAccountRouteImport.update({
   id: '/delete-account',
   path: '/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketRoute = MarketRouteImport.update({
+  id: '/market',
+  path: '/market',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -91,6 +98,11 @@ const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
   path: '/shop/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShopOffersRoute = AuthenticatedShopOffersRouteImport.update({
+  id: '/shop/offers',
+  path: '/shop/offers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShopSettingsRoute =
   AuthenticatedShopSettingsRouteImport.update({
     id: '/shop/settings',
@@ -109,10 +121,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
+  '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
+  '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/driver/': typeof AuthenticatedDriverIndexRoute
@@ -125,10 +139,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
+  '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
+  '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/driver': typeof AuthenticatedDriverIndexRoute
@@ -143,10 +159,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
+  '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
+  '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
   '/_authenticated/shop/settings': typeof AuthenticatedShopSettingsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
@@ -161,10 +179,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
+    | '/market'
     | '/privacy'
     | '/terms'
     | '/onboarding'
     | '/driver/settings'
+    | '/shop/offers'
     | '/shop/settings'
     | '/admin/'
     | '/driver/'
@@ -177,10 +197,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
+    | '/market'
     | '/privacy'
     | '/terms'
     | '/onboarding'
     | '/driver/settings'
+    | '/shop/offers'
     | '/shop/settings'
     | '/admin'
     | '/driver'
@@ -194,10 +216,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
+    | '/market'
     | '/privacy'
     | '/terms'
     | '/_authenticated/onboarding'
     | '/_authenticated/driver/settings'
+    | '/_authenticated/shop/offers'
     | '/_authenticated/shop/settings'
     | '/_authenticated/admin/'
     | '/_authenticated/driver/'
@@ -212,6 +236,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
+  MarketRoute: typeof MarketRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ApiPublicPushSendRoute: typeof ApiPublicPushSendRoute
@@ -259,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/delete-account'
       fullPath: '/delete-account'
       preLoaderRoute: typeof DeleteAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/market': {
+      id: '/market'
+      path: '/market'
+      fullPath: '/market'
+      preLoaderRoute: typeof MarketRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -310,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shop/offers': {
+      id: '/_authenticated/shop/offers'
+      path: '/shop/offers'
+      fullPath: '/shop/offers'
+      preLoaderRoute: typeof AuthenticatedShopOffersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shop/settings': {
       id: '/_authenticated/shop/settings'
       path: '/shop/settings'
@@ -330,6 +369,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedDriverSettingsRoute: typeof AuthenticatedDriverSettingsRoute
+  AuthenticatedShopOffersRoute: typeof AuthenticatedShopOffersRoute
   AuthenticatedShopSettingsRoute: typeof AuthenticatedShopSettingsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedDriverIndexRoute: typeof AuthenticatedDriverIndexRoute
@@ -339,6 +379,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedDriverSettingsRoute: AuthenticatedDriverSettingsRoute,
+  AuthenticatedShopOffersRoute: AuthenticatedShopOffersRoute,
   AuthenticatedShopSettingsRoute: AuthenticatedShopSettingsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedDriverIndexRoute: AuthenticatedDriverIndexRoute,
@@ -355,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   DeleteAccountRoute: DeleteAccountRoute,
+  MarketRoute: MarketRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ApiPublicPushSendRoute: ApiPublicPushSendRoute,
