@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
+import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -54,6 +55,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
 const DeleteAccountRoute = DeleteAccountRouteImport.update({
   id: '/delete-account',
   path: '/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeliveryRoute = DeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketRoute = MarketRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
+  '/delivery': typeof DeliveryRoute
   '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
+  '/delivery': typeof DeliveryRoute
   '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/delete-account': typeof DeleteAccountRoute
+  '/delivery': typeof DeliveryRoute
   '/market': typeof MarketRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
+    | '/delivery'
     | '/market'
     | '/privacy'
     | '/terms'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
+    | '/delivery'
     | '/market'
     | '/privacy'
     | '/terms'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/delete-account'
+    | '/delivery'
     | '/market'
     | '/privacy'
     | '/terms'
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
+  DeliveryRoute: typeof DeliveryRoute
   MarketRoute: typeof MarketRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       path: '/delete-account'
       fullPath: '/delete-account'
       preLoaderRoute: typeof DeleteAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delivery': {
+      id: '/delivery'
+      path: '/delivery'
+      fullPath: '/delivery'
+      preLoaderRoute: typeof DeliveryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/market': {
@@ -396,6 +416,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   DeleteAccountRoute: DeleteAccountRoute,
+  DeliveryRoute: DeliveryRoute,
   MarketRoute: MarketRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
