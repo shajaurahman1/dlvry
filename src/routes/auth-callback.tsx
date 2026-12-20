@@ -2,6 +2,7 @@ import { pageHead } from "@/lib/metadata";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,14 +17,29 @@ export const Route = createFileRoute("/auth-callback")({ head: () => pageHead("A
 
 function AuthCallbackPage() {
   const navigate = useNavigate();
+  const { user, roles, activeRole, loading } = useAuth();
   const processed = useRef(false);
   const [isRecovery, setIsRecovery] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [recoverySuccess, setRecoverySuccess] = useState(false);
   const [showAppThanks, setShowAppThanks] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Once the session is established, send the person straight to their
+  // dashboard — or, for a brand-new account, straight into shop setup —
+  // instead of bouncing through the Market homepage first.
+  useEffect(() => {
+    if (!signedIn || loading || !user) return;
+    if (roles.includes("admin")) navigate({ to: "/admin", replace: true });
+    else if (activeRole === "driver" && roles.includes("driver")) navigate({ to: "/driver", replace: true });
+    else if (activeRole === "shopkeeper" && roles.includes("shopkeeper")) navigate({ to: "/shop", replace: true });
+    else if (roles.includes("shopkeeper")) navigate({ to: "/shop", replace: true });
+    else if (roles.includes("driver")) navigate({ to: "/driver", replace: true });
+    else navigate({ to: "/onboarding", replace: true, search: { role: "shopkeeper" } });
+  }, [signedIn, loading, user, roles, activeRole, navigate]);
 
   useEffect(() => {
     if (processed.current) return;
@@ -71,7 +87,7 @@ function AuthCallbackPage() {
           if (isRecoveryFlow) {
             setIsRecovery(true);
           } else {
-            navigate({ to: "/", replace: true });
+            setSignedIn(true);
           }
         }
       } else if (accessToken && refreshToken) {
@@ -93,7 +109,7 @@ function AuthCallbackPage() {
           if (isRecoveryFlow) {
             setIsRecovery(true);
           } else {
-            navigate({ to: "/", replace: true });
+            setSignedIn(true);
           }
         }
       } else {
@@ -112,7 +128,7 @@ function AuthCallbackPage() {
           if (isRecoveryFlow) {
             setIsRecovery(true);
           } else {
-            navigate({ to: "/", replace: true });
+            setSignedIn(true);
           }
         } else {
           if (isRecoveryFlow) {

@@ -16,7 +16,6 @@ import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { MadeByFooter } from "@/components/site-footer";
 import { useNativeShell } from "@/lib/native";
-import { SplashScreen } from "@/components/brand/splash-screen";
 import { UpdateChecker } from "@/components/update-checker";
 
 function NotFoundComponent() {
@@ -118,7 +117,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <SplashScreen />
         <UpdateChecker />
         <Outlet />
         <MadeByFooter />
