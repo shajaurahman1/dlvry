@@ -304,13 +304,13 @@ function MarketHome() {
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-navy">
         <div className="mx-auto w-full max-w-[1600px]">
-          <div className="relative aspect-[1672/941] w-full">
+          <div className="relative h-[380px] w-full sm:h-[440px] md:h-[500px] lg:h-[540px] xl:h-[580px]">
             <img
               src={heroCollage}
               alt="Fresh groceries, meat, fish, bakery, fashion and hardware from shops near you"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-bottom"
             />
-            <div className="absolute inset-0 flex flex-col items-start justify-start px-5 pt-[7%] sm:px-8 md:pt-[8%]">
+            <div className="absolute inset-0 flex flex-col items-start justify-start px-5 pt-8 sm:px-8 sm:pt-10 md:pt-12">
               <img
                 src={marketWordmark}
                 alt="Moveby Market"
