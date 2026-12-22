@@ -314,12 +314,12 @@ function MarketHome() {
               <img
                 src={marketWordmark}
                 alt="Moveby Market"
-                className="h-5 w-auto object-contain brightness-0 invert sm:h-6 md:h-7"
+                className="h-14 w-auto object-contain brightness-0 invert sm:h-20 md:h-24 lg:h-28"
               />
               <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70 sm:text-[11px]">
                 Local offers marketplace
               </p>
-              <h1 className="font-hero mt-1 text-6xl leading-none tracking-wide text-white sm:text-7xl md:text-8xl lg:text-9xl">
+              <h1 className="font-hero mt-1 text-lg leading-none tracking-wide text-white sm:text-xl md:text-2xl">
                 NEARBY
               </h1>
               <Link
