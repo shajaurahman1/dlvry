@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import marketWordmark from "@/assets/moveby-market-wordmark.webp";
+import heroCollage from "@/assets/market/hero-collage.webp";
 import { useAuth } from "@/lib/auth";
 import { useLiveLocation } from "@/lib/geo";
 import {
@@ -300,26 +301,49 @@ function MarketHome() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5">
-        {/* Hero */}
-        <section className="pt-8 pb-8 md:pt-10">
-          <img src={marketWordmark} alt="Moveby Market" className="h-10 w-auto object-contain md:h-12" />
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-            Local offers marketplace
-          </p>
-          <h1 className="font-display mt-2 text-4xl leading-[1.1] text-foreground md:text-5xl">
-            Fresh deals, <span className="font-serif-italic font-normal text-primary">right next door.</span>
-          </h1>
-          {activeSearch && (
-            <button
-              type="button"
-              onClick={() => runSearch("")}
-              className="mt-3 text-xs font-medium text-link underline"
-            >
-              Clear search, show nearby instead
-            </button>
-          )}
-        </section>
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden bg-navy">
+        <div className="mx-auto w-full max-w-[1600px]">
+          <div className="relative aspect-[1672/941] w-full">
+            <img
+              src={heroCollage}
+              alt="Fresh groceries, meat, fish, bakery, fashion and hardware from shops near you"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 flex flex-col items-start justify-start px-5 pt-[7%] sm:px-8 md:pt-[8%]">
+              <img
+                src={marketWordmark}
+                alt="Moveby Market"
+                className="h-5 w-auto object-contain brightness-0 invert sm:h-6 md:h-7"
+              />
+              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70 sm:text-[11px]">
+                Local offers marketplace
+              </p>
+              <h1 className="font-display mt-1 text-5xl leading-none text-white sm:text-6xl md:text-7xl lg:text-8xl">
+                NEARBY
+              </h1>
+              <Link
+                to="/"
+                hash="browse"
+                className="market-tap mt-4 inline-flex rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 sm:mt-5 sm:px-6 sm:py-2.5 sm:text-sm"
+              >
+                Explore Market
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-5xl px-5 pt-6">
+        {activeSearch && (
+          <button
+            type="button"
+            onClick={() => runSearch("")}
+            className="mt-4 text-xs font-medium text-link underline"
+          >
+            Clear search, show nearby instead
+          </button>
+        )}
 
         {conversation && (
           <div className="market-card-enter card-soft relative mt-2 mb-6 overflow-hidden p-4">
