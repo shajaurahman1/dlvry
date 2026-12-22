@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import marketWordmark from "@/assets/moveby-market-wordmark.webp";
+import heroCollage from "@/assets/market/hero-collage.webp";
 import { useAuth } from "@/lib/auth";
 import { useLiveLocation } from "@/lib/geo";
 import {
@@ -300,26 +301,53 @@ function MarketHome() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 pb-shell">
-        {/* Hero */}
-        <section className="pt-8 pb-8 md:pt-10">
-          <img src={marketWordmark} alt="Moveby Market" className="h-10 w-auto object-contain md:h-12" />
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-            Local offers marketplace
-          </p>
-          <h1 className="font-display mt-2 text-4xl leading-[1.1] text-foreground md:text-5xl">
-            Fresh deals, <span className="font-serif-italic font-normal text-primary">right next door.</span>
-          </h1>
-          {activeSearch && (
-            <button
-              type="button"
-              onClick={() => runSearch("")}
-              className="mt-3 text-xs font-medium text-link underline"
-            >
-              Clear search, show nearby instead
-            </button>
-          )}
-        </section>
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden bg-navy">
+        <div className="mx-auto w-full max-w-[1600px]">
+          <div className="relative aspect-[1672/941] w-full">
+            <img
+              src={heroCollage}
+              alt="Fresh groceries, meat, fish, bakery, fashion and hardware from shops near you"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 flex flex-col items-start justify-start px-5 pt-[7%] sm:px-8 md:pt-[8%]">
+              <img
+                src={marketWordmark}
+                alt="Moveby Market"
+                className="h-5 w-auto object-contain brightness-0 invert sm:h-6 md:h-7"
+              />
+              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70 sm:text-[11px]">
+                Local offers marketplace
+              </p>
+              <h1 className="font-hero mt-1 text-6xl leading-none tracking-wide text-white sm:text-7xl md:text-8xl lg:text-9xl">
+                NEARBY
+              </h1>
+              <Link
+                to="/"
+                hash="browse"
+                className="market-tap mt-4 inline-flex rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 sm:mt-5 sm:px-6 sm:py-2.5 sm:text-sm"
+              >
+                Explore Market
+              </Link>
+            </div>
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 md:h-32"
+              style={{ background: "linear-gradient(to bottom, transparent, var(--color-background))" }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-5xl px-5 pt-6">
+        {activeSearch && (
+          <button
+            type="button"
+            onClick={() => runSearch("")}
+            className="mt-4 text-xs font-medium text-link underline"
+          >
+            Clear search, show nearby instead
+          </button>
+        )}
 
         {conversation && (
           <div className="market-card-enter card-soft relative mt-2 mb-6 overflow-hidden p-4">
@@ -443,19 +471,25 @@ function MarketHome() {
           <DeliveryPromo />
         </div>
 
-        {/* Trust row */}
-        <section className="grid gap-3 py-6 sm:grid-cols-3">
-          {TRUST_POINTS.map((t) => (
-            <div key={t.title} className="card-soft p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
-                <t.Icon className="h-5 w-5" />
-              </span>
-              <p className="mt-3 text-sm font-bold">{t.title}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{t.body}</p>
-            </div>
-          ))}
-        </section>
       </main>
+
+      {/* Trust band */}
+      <section className="mt-6 bg-navy pt-12 pb-shell">
+        <div className="mx-auto max-w-5xl px-5">
+          <h2 className="font-display text-center text-2xl text-white">Why neighbours choose MOVEBY</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            {TRUST_POINTS.map((t) => (
+              <div key={t.title} className="market-lift flex flex-col items-center text-center">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <t.Icon className="h-6 w-6" />
+                </span>
+                <p className="mt-4 text-sm font-bold text-white">{t.title}</p>
+                <p className="mt-1.5 text-xs text-white/60">{t.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
