@@ -21,12 +21,12 @@ export function AppShell({
   const navigate = useNavigate();
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 bg-navy">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-5 py-4">
           <div className="flex items-center gap-2">
             <BackButton />
             <Link to="/">
-              <DlvryLogo className="text-xl" />
+              <DlvryLogo className="text-xl" tone="light" />
             </Link>
           </div>
           <div className="flex items-center gap-2">
@@ -36,7 +36,7 @@ export function AppShell({
                 await signOut();
                 navigate({ to: "/" });
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full bg-navy-light px-3 py-1.5 text-xs font-medium text-white/80 transition hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" /> Sign out
             </button>

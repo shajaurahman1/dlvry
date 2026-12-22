@@ -244,15 +244,15 @@ function MarketHome() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
+      <header className="sticky top-0 z-40 bg-navy">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 pt-3">
           <Link to="/" className="flex items-center gap-2">
-            <DlvryLogo className="text-base" />
+            <DlvryLogo className="text-base" tone="light" />
           </Link>
           {!user ? (
             <Link
               to="/auth"
-              className="market-tap rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-accent"
+              className="market-tap shrink-0 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-secondary-foreground hover:bg-secondary/90"
             >
               Sign in as a shopkeeper
             </Link>
@@ -260,17 +260,40 @@ function MarketHome() {
             <Link
               to="/onboarding"
               search={{ role: "shopkeeper" }}
-              className="market-tap rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-accent"
+              className="market-tap shrink-0 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-secondary-foreground hover:bg-secondary/90"
             >
               List your shop
             </Link>
           ) : null}
         </div>
+        <div className="mx-auto max-w-5xl px-5 pb-3 pt-2.5">
+          <form
+            className="flex gap-0"
+            onSubmit={(e) => {
+              e.preventDefault();
+              runSearch(keyword);
+            }}
+          >
+            <Input
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder='Search "beef", a shop name…'
+              className="h-11 rounded-l-md rounded-r-none border-0 bg-card pl-4 text-foreground"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="market-tap grid h-11 w-12 shrink-0 place-items-center rounded-r-md bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+          </form>
+        </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5">
+      <main className="mx-auto max-w-5xl px-5 pb-shell">
         {/* Hero */}
-        <section className="pt-10 pb-8 md:pt-14">
+        <section className="pt-8 pb-8 md:pt-10">
           <img src={marketWordmark} alt="Moveby Market" className="h-10 w-auto object-contain md:h-12" />
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
             Local offers marketplace
@@ -278,34 +301,11 @@ function MarketHome() {
           <h1 className="font-display mt-2 text-4xl leading-[1.1] text-foreground md:text-5xl">
             Fresh deals, <span className="font-serif-italic font-normal text-primary">right next door.</span>
           </h1>
-          <form
-            className="mt-6 flex max-w-md gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              runSearch(keyword);
-            }}
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder='Search "beef", a shop name…'
-                className="h-11 rounded-full border-border bg-card pl-10"
-              />
-            </div>
-            <button
-              type="submit"
-              className="market-tap shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-            >
-              Search
-            </button>
-          </form>
           {activeSearch && (
             <button
               type="button"
               onClick={() => runSearch("")}
-              className="mt-2 text-xs font-medium text-primary underline"
+              className="mt-3 text-xs font-medium text-link underline"
             >
               Clear search, show nearby instead
             </button>
@@ -409,7 +409,7 @@ function MarketHome() {
         </section>
 
         {/* Browse the market */}
-        <section className="py-6">
+        <section id="browse" className="scroll-mt-28 py-6">
           <h2 className="font-display mb-3 text-lg text-foreground">Browse the market</h2>
           <div className="flex flex-col gap-3">
             {MARKET_FEED.map((item, i) => {
@@ -452,7 +452,7 @@ function MarketHome() {
         </section>
 
         {/* Trust row */}
-        <section className="grid gap-3 py-6 pb-20 sm:grid-cols-3">
+        <section className="grid gap-3 py-6 sm:grid-cols-3">
           {TRUST_POINTS.map((t) => (
             <div key={t.title} className="card-soft p-5">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">

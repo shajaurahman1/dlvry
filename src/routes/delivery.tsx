@@ -68,24 +68,26 @@ function DeliveryLanding() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <DlvryLogo className="text-2xl" />
-        <div className="flex items-center gap-2">
-          <Button
-            asChild
-            className="market-tap h-auto gap-1.5 rounded-full bg-[#1D5C3A] px-4 py-2 font-bold text-white hover:bg-[#1D5C3A]/90"
-          >
-            <Link to="/">
-              <ArrowLeftRight className="h-3.5 w-3.5" /> Moveby Market
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="rounded-full"><Link to="/auth">
-            Sign in
-          </Link></Button>
+      <header className="bg-navy">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+          <DlvryLogo className="text-2xl" tone="light" />
+          <div className="flex items-center gap-2">
+            <Button
+              asChild
+              className="market-tap h-auto gap-1.5 rounded-full bg-navy-light px-4 py-2 font-bold text-white hover:bg-navy-light/80"
+            >
+              <Link to="/">
+                <ArrowLeftRight className="h-3.5 w-3.5" /> Moveby Market
+              </Link>
+            </Button>
+            <Button asChild className="rounded-full bg-secondary font-bold text-secondary-foreground hover:bg-secondary/90">
+              <Link to="/auth">Sign in</Link>
+            </Button>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6">
+      <main className="mx-auto max-w-6xl px-6 pb-shell">
         <section className="pt-10 pb-14 text-center md:pt-12 md:pb-16">
           <h1 className="mb-7 flex justify-center"><Link to="/delivery" aria-label="MOVEBY home"><DlvryLogo className="home-logo" /></Link></h1>
           <p className="font-serif-italic text-lg text-muted-foreground">

@@ -95,15 +95,15 @@ function CategoryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 bg-navy">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3">
           <Link to="/" className="flex items-center gap-2">
-            <DlvryLogo className="text-base" />
+            <DlvryLogo className="text-base" tone="light" />
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 pt-8 pb-20">
+      <main className="mx-auto max-w-5xl px-5 pt-8 pb-shell">
         <Link
           to="/"
           className="market-tap inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
