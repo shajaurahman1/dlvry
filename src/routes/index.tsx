@@ -319,7 +319,7 @@ function MarketHome() {
               <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70 sm:text-[11px]">
                 Local offers marketplace
               </p>
-              <h1 className="font-display mt-1 text-5xl leading-none text-white sm:text-6xl md:text-7xl lg:text-8xl">
+              <h1 className="font-hero mt-1 text-6xl leading-none tracking-wide text-white sm:text-7xl md:text-8xl lg:text-9xl">
                 NEARBY
               </h1>
               <Link
