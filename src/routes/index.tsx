@@ -330,6 +330,10 @@ function MarketHome() {
                 Explore Market
               </Link>
             </div>
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 md:h-32"
+              style={{ background: "linear-gradient(to bottom, transparent, var(--color-background))" }}
+            />
           </div>
         </div>
       </section>
