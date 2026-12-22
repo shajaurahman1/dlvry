@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_role: Database["public"]["Enums"]["app_role"]
           created_at?: string
@@ -45,6 +46,7 @@ export type Database = {
           target_id: string | null
           target_type: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
@@ -75,6 +77,7 @@ export type Database = {
           support_number: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delivery_radius_km?: number
@@ -107,6 +110,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           body: string
@@ -148,6 +152,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -200,6 +205,7 @@ export type Database = {
           verification_notes: string | null
           verification_status: Database["public"]["Enums"]["verification_status"]
         }
+        ComputedFields: never
         Insert: {
           approval_status?: Database["public"]["Enums"]["approval_status"]
           available_cash?: number
@@ -278,6 +284,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -315,6 +322,7 @@ export type Database = {
           order_id: string
           status: Database["public"]["Enums"]["order_status"]
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           created_at?: string
@@ -375,6 +383,7 @@ export type Database = {
           total_amount: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           cancel_reason?: string | null
@@ -405,7 +414,7 @@ export type Database = {
           reached_shop_at?: string | null
           shop_id: string
           status?: Database["public"]["Enums"]["order_status"]
-          total_amount?: number | null
+          total_amount?: never
           updated_at?: string
         }
         Update: {
@@ -438,7 +447,7 @@ export type Database = {
           reached_shop_at?: string | null
           shop_id?: string
           status?: Database["public"]["Enums"]["order_status"]
-          total_amount?: number | null
+          total_amount?: never
           updated_at?: string
         }
         Relationships: [
@@ -469,6 +478,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -501,6 +511,7 @@ export type Database = {
           review: string | null
           stars: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -552,6 +563,7 @@ export type Database = {
           updated_at: string
           verification_status: Database["public"]["Enums"]["verification_status"]
         }
+        ComputedFields: never
         Insert: {
           address: string
           approval_status?: Database["public"]["Enums"]["approval_status"]
@@ -605,6 +617,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -636,9 +649,12 @@ export type Database = {
         }
         Returns: Json
       }
-      expire_stale_orders: { Args: never; Returns: undefined }
+      expire_stale_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           delivery_radius_km: number
@@ -666,7 +682,7 @@ export type Database = {
         Args: { lat1: number; lat2: number; lon1: number; lon2: number }
         Returns: number
       }
-      is_active_driver: { Args: never; Returns: boolean }
+      is_active_driver: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_driver_of_order_shop: { Args: { _shop: string }; Returns: boolean }
       is_order_counterparty: { Args: { _other: string }; Returns: boolean }
       is_shop_of_order_driver: { Args: { _driver: string }; Returns: boolean }
