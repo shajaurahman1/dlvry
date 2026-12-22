@@ -165,6 +165,9 @@
 .bottom-nav-item { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-block: 8px 6px; color: var(--color-muted-foreground); }
 .bottom-nav-item[data-active="true"] { color: var(--navy); }
 .bottom-nav-item[data-active="true"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; border-radius: 0 0 4px 4px; background: var(--color-primary); transform: translateX(-50%); }
+.hscroll { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { scroll-snap-align: start; }
 .moveby-logo img { transition: transform 350ms ease; }
 a:hover .moveby-logo img, button:hover .moveby-logo img { transform: translateY(-3px) rotate(-2deg) scale(1.04); }
 a:active .moveby-logo img, button:active .moveby-logo img { transform: scale(0.96); }

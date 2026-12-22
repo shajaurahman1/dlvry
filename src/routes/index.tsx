@@ -17,7 +17,7 @@ import { errorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
-import { MARKET_CATEGORIES, type MarketCategory } from "@/lib/market-categories";
+import { MARKET_CATEGORIES } from "@/lib/market-categories";
 import {
   Search,
   ArrowRight,
@@ -83,22 +83,6 @@ const COMPLEMENTS: Record<string, { phrase: string; related: string[] }> = {
   egg: { phrase: "Egg curry or omelette?", related: ["onion", "tomato", "chilli", "bread"] },
   bread: { phrase: "Fresh bread today?", related: ["butter", "jam", "egg", "milk"] },
 };
-
-type MarketFeedItem =
-  | { kind: "category"; data: MarketCategory }
-  | { kind: "shopkeeper-promo" }
-  | { kind: "delivery-promo" };
-
-const MARKET_FEED: MarketFeedItem[] = [
-  { kind: "category", data: MARKET_CATEGORIES[0] },
-  { kind: "category", data: MARKET_CATEGORIES[1] },
-  { kind: "category", data: MARKET_CATEGORIES[2] },
-  { kind: "shopkeeper-promo" },
-  { kind: "category", data: MARKET_CATEGORIES[3] },
-  { kind: "category", data: MARKET_CATEGORIES[4] },
-  { kind: "delivery-promo" },
-  { kind: "category", data: MARKET_CATEGORIES[5] },
-];
 
 function MarketHome() {
   const { user, roles, activeRole, loading } = useAuth();
@@ -246,9 +230,19 @@ function MarketHome() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 bg-navy">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 pt-3">
-          <Link to="/" className="flex items-center gap-2">
-            <DlvryLogo className="text-base" tone="light" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="flex items-center gap-2">
+              <DlvryLogo className="text-base" tone="light" />
+            </Link>
+            <div className="hidden leading-tight sm:block">
+              <p className="flex items-center gap-1 text-[11px] text-white/70">
+                <MapPin className="h-3 w-3" /> Deliver to
+              </p>
+              <p className="text-xs font-bold text-white">
+                {loc.status === "granted" ? "Your area, within 3 km" : "Kerala"}
+              </p>
+            </div>
+          </div>
           {!user ? (
             <Link
               to="/auth"
@@ -274,11 +268,26 @@ function MarketHome() {
               runSearch(keyword);
             }}
           >
+            <select
+              aria-label="Category"
+              onChange={(e) => {
+                if (e.target.value) runSearch(e.target.value);
+              }}
+              defaultValue=""
+              className="market-tap hidden shrink-0 rounded-l-md border-0 border-r border-border bg-muted px-2 text-xs font-semibold text-foreground sm:block"
+            >
+              <option value="">All</option>
+              {MARKET_CATEGORIES.map((c) => (
+                <option key={c.slug} value={c.label}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
             <Input
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder='Search "beef", a shop name…'
-              className="h-11 rounded-l-md rounded-r-none border-0 bg-card pl-4 text-foreground"
+              className="h-11 rounded-l-md rounded-r-none border-0 bg-card pl-4 text-foreground sm:rounded-l-none"
             />
             <button
               type="submit"
@@ -393,16 +402,17 @@ function MarketHome() {
             </div>
           )}
 
-          {loc.status === "granted" && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {loc.status === "granted" && offers.length > 0 && (
+            <div className="hscroll -mx-5 px-5 pb-2">
               {offers.map((o, i) => (
-                <OfferCard
-                  key={o.id}
-                  offer={o}
-                  index={i}
-                  following={following.has(o.shop_id)}
-                  onToggleFollow={() => toggleFollow(o.shop_id)}
-                />
+                <div key={o.id} className="w-56 shrink-0">
+                  <OfferCard
+                    offer={o}
+                    index={i}
+                    following={following.has(o.shop_id)}
+                    onToggleFollow={() => toggleFollow(o.shop_id)}
+                  />
+                </div>
               ))}
             </div>
           )}
@@ -411,45 +421,27 @@ function MarketHome() {
         {/* Browse the market */}
         <section id="browse" className="scroll-mt-28 py-6">
           <h2 className="font-display mb-3 text-lg text-foreground">Browse the market</h2>
-          <div className="flex flex-col gap-3">
-            {MARKET_FEED.map((item, i) => {
-              if (item.kind === "category") {
-                const c = item.data;
-                return (
-                  <Link
-                    key={c.slug}
-                    to="/market/$category"
-                    params={{ category: c.slug }}
-                    style={{ animationDelay: `${i * 40}ms` }}
-                    className={`market-tap market-card-enter flex items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-r p-5 shadow-sm ${c.gradient}`}
-                  >
-                    <div>
-                      <p className="font-display text-xl text-white sm:text-2xl">{c.label}</p>
-                      <p className="mt-1 text-xs font-medium text-white/80">
-                        Tap to browse {c.label.toLowerCase()} nearby
-                      </p>
-                    </div>
-                    <img
-                      src={c.photo}
-                      alt=""
-                      className="h-20 w-20 shrink-0 rounded-2xl object-cover shadow-md"
-                    />
-                  </Link>
-                );
-              }
-              if (item.kind === "shopkeeper-promo") {
-                return (
-                  <ShopkeeperPromo
-                    key="shopkeeper-promo"
-                    signedIn={!!user}
-                    needsRole={!!user && roles.length === 0}
-                  />
-                );
-              }
-              return <DeliveryPromo key="delivery-promo" />;
-            })}
+          <div className="hscroll -mx-5 px-5 pb-2">
+            {MARKET_CATEGORIES.map((c, i) => (
+              <Link
+                key={c.slug}
+                to="/market/$category"
+                params={{ category: c.slug }}
+                style={{ animationDelay: `${i * 40}ms` }}
+                className="market-tap market-card-enter card-soft w-32 shrink-0 overflow-hidden"
+              >
+                <img src={c.photo} alt="" className="h-28 w-full object-cover" />
+                <div className={`h-1.5 bg-gradient-to-r ${c.gradient}`} />
+                <p className="px-2.5 py-2 text-center text-sm font-bold text-foreground">{c.label}</p>
+              </Link>
+            ))}
           </div>
         </section>
+
+        <div className="flex flex-col gap-4 py-2">
+          <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />
+          <DeliveryPromo />
+        </div>
 
         {/* Trust row */}
         <section className="grid gap-3 py-6 sm:grid-cols-3">
