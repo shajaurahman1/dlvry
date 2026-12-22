@@ -4,6 +4,10 @@ import fishPhoto from "@/assets/market/fish.webp";
 import bakeryPhoto from "@/assets/market/bakery.webp";
 import fashionPhoto from "@/assets/market/fashion.webp";
 import hardwarePhoto from "@/assets/market/hardware.webp";
+import foodPhoto from "@/assets/market/food.webp";
+import tuitionPhoto from "@/assets/market/tuition.webp";
+import electronicsPhoto from "@/assets/market/electronics.webp";
+import shoesPhoto from "@/assets/market/shoes.webp";
 
 export interface MarketCategory {
   slug: string;
@@ -55,6 +59,34 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
     photo: hardwarePhoto,
     gradient: "from-violet-400 to-indigo-600",
     keywords: ["hardware", "tool"],
+  },
+  {
+    slug: "food",
+    label: "Food",
+    photo: foodPhoto,
+    gradient: "from-orange-400 to-red-500",
+    keywords: ["food", "restaurant", "meal", "biryani", "curry", "parotta"],
+  },
+  {
+    slug: "tuition",
+    label: "Tuition",
+    photo: tuitionPhoto,
+    gradient: "from-blue-400 to-indigo-500",
+    keywords: ["tuition", "tutor", "class", "coaching", "school"],
+  },
+  {
+    slug: "electronics",
+    label: "Electronics",
+    photo: electronicsPhoto,
+    gradient: "from-slate-500 to-slate-700",
+    keywords: ["electronics", "phone", "mobile", "laptop", "gadget"],
+  },
+  {
+    slug: "shoes",
+    label: "Shoes",
+    photo: shoesPhoto,
+    gradient: "from-amber-500 to-orange-600",
+    keywords: ["shoes", "footwear", "sneaker", "sandal", "chappal"],
   },
 ];
 
