@@ -300,7 +300,7 @@ function MarketHome() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 pb-shell">
+      <main className="mx-auto max-w-5xl px-5">
         {/* Hero */}
         <section className="pt-8 pb-8 md:pt-10">
           <img src={marketWordmark} alt="Moveby Market" className="h-10 w-auto object-contain md:h-12" />
@@ -443,19 +443,25 @@ function MarketHome() {
           <DeliveryPromo />
         </div>
 
-        {/* Trust row */}
-        <section className="grid gap-3 py-6 sm:grid-cols-3">
-          {TRUST_POINTS.map((t) => (
-            <div key={t.title} className="card-soft p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
-                <t.Icon className="h-5 w-5" />
-              </span>
-              <p className="mt-3 text-sm font-bold">{t.title}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{t.body}</p>
-            </div>
-          ))}
-        </section>
       </main>
+
+      {/* Trust band */}
+      <section className="mt-6 bg-navy pt-12 pb-shell">
+        <div className="mx-auto max-w-5xl px-5">
+          <h2 className="font-display text-center text-2xl text-white">Why neighbours choose MOVEBY</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            {TRUST_POINTS.map((t) => (
+              <div key={t.title} className="market-lift flex flex-col items-center text-center">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <t.Icon className="h-6 w-6" />
+                </span>
+                <p className="mt-4 text-sm font-bold text-white">{t.title}</p>
+                <p className="mt-1.5 text-xs text-white/60">{t.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

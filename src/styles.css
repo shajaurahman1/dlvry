@@ -185,9 +185,17 @@ a:active .moveby-logo img, button:active .moveby-logo img { transform: scale(0.9
 .market-bell-pop { animation: market-pop 360ms cubic-bezier(.34,1.56,.64,1) both; }
 .market-tap { transition: transform 150ms ease, box-shadow 150ms ease; }
 .market-tap:active { transform: scale(0.95); }
+.market-lift { transition: transform 220ms cubic-bezier(.16,1,.3,1); }
+@media (hover: hover) { .market-lift:hover { transform: translateY(-3px); } }
+.card-soft.market-tap, .card-elevated.market-tap { transition: transform 150ms ease, box-shadow 220ms ease; }
+@media (hover: hover) {
+  .card-soft.market-tap:hover, .card-elevated.market-tap:hover { transform: translateY(-3px); box-shadow: var(--shadow-elevated); }
+}
 @media (max-width: 640px) { .home-logo { font-size: 48px; } .story-wheel { height: 450px; } .story-slide { flex-basis: 250px; padding-inline: 2px; } .story-card { padding: 22px; } }
 @media (prefers-reduced-motion: reduce) {
   .moveby-logo img { transition: none; }
   .market-card-enter, .market-bell-pop { animation: none; }
   .market-tap:active { transform: none; }
+  .market-lift, .card-soft.market-tap, .card-elevated.market-tap { transition: none; }
+  .market-lift:hover, .card-soft.market-tap:hover, .card-elevated.market-tap:hover { transform: none; }
 }
