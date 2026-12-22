@@ -45,6 +45,9 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --color-link: var(--link);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", "Apple Garamond", ui-serif, Georgia, serif;
@@ -57,37 +60,42 @@
 :root {
   --radius: 0.875rem;
 
-  /* MOVEBY palette */
-  --background: oklch(0.972 0.012 90); /* #F7F4ED beige */
-  --foreground: oklch(0.185 0 0); /* #1A1A1A */
+  /* MOVEBY palette — Amazon-inspired: navy chrome, orange accent, light-gray canvas */
+  --background: #EAEDED; /* Amazon canvas gray */
+  --foreground: #0F1111; /* Amazon near-black text */
 
-  --card: oklch(1 0 0); /* white */
-  --card-foreground: oklch(0.185 0 0);
+  --card: #FFFFFF;
+  --card-foreground: #0F1111;
 
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.185 0 0);
+  --popover: #FFFFFF;
+  --popover-foreground: #0F1111;
 
-  --primary: oklch(0.464 0.115 148); /* #2E7D32 green */
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #FF9900; /* Amazon orange */
+  --primary-foreground: #0F1111;
 
-  --secondary: oklch(0.6 0.147 148); /* #4CAF50 */
-  --secondary-foreground: oklch(0.985 0 0);
+  --secondary: #FFD814; /* Amazon "Add to cart" yellow */
+  --secondary-foreground: #0F1111;
 
-  --muted: oklch(0.955 0.012 90);
-  --muted-foreground: oklch(0.5 0 0); /* #666 */
+  --muted: #F0F2F2;
+  --muted-foreground: #565959; /* Amazon secondary text gray */
 
-  --accent: oklch(0.955 0.014 90);
-  --accent-foreground: oklch(0.185 0 0);
+  --accent: #F0F2F2;
+  --accent-foreground: #0F1111;
 
-  --destructive: oklch(0.541 0.202 27); /* #D32F2F */
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive: #B12704; /* Amazon price red */
+  --destructive-foreground: #FFFFFF;
 
-  --success: oklch(0.464 0.115 148);
-  --warning: oklch(0.78 0.148 79); /* #F9A825 */
+  --success: #007600; /* Amazon in-stock green */
+  --warning: #F9A825;
 
-  --border: oklch(0.905 0.012 84); /* #E8E3D8 */
-  --input: oklch(0.905 0.012 84);
-  --ring: oklch(0.464 0.115 148);
+  --border: #D5D9D9; /* Amazon hairline gray */
+  --input: #D5D9D9;
+  --ring: #FF9900;
+
+  /* Amazon chrome */
+  --navy: #131921;
+  --navy-light: #232F3E;
+  --link: #007185;
 }
 
 @layer base {
@@ -153,6 +161,13 @@
   padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
 
+.bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; background: var(--color-card); border-top: 1px solid var(--color-border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bottom-nav-item { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-block: 8px 6px; color: var(--color-muted-foreground); }
+.bottom-nav-item[data-active="true"] { color: var(--navy); }
+.bottom-nav-item[data-active="true"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; border-radius: 0 0 4px 4px; background: var(--color-primary); transform: translateX(-50%); }
+.hscroll { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { scroll-snap-align: start; }
 .moveby-logo img { transition: transform 350ms ease; }
 a:hover .moveby-logo img, button:hover .moveby-logo img { transform: translateY(-3px) rotate(-2deg) scale(1.04); }
 a:active .moveby-logo img, button:active .moveby-logo img { transform: scale(0.96); }

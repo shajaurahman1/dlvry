@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { MadeByFooter } from "@/components/site-footer";
 import { useNativeShell } from "@/lib/native";
 import { UpdateChecker } from "@/components/update-checker";
+import { BottomNav } from "@/components/bottom-nav";
 
 function NotFoundComponent() {
   return (
@@ -64,7 +65,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#F7F4ED" },
+      { name: "theme-color", content: "#131921" },
       { title: "MOVEBY — Hyperlocal delivery, connected." },
       {
         name: "description",
@@ -120,6 +121,7 @@ function RootComponent() {
         <UpdateChecker />
         <Outlet />
         <MadeByFooter />
+        <BottomNav />
         <Toaster position="top-center" />
       </AuthProvider>
     </QueryClientProvider>
