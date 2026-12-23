@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
 
 const MAX_ACTIVE_OFFERS = 3;
 
@@ -270,6 +271,39 @@ export const getShopProfile = createServerFn({ method: "GET" })
       })),
     };
   });
+
+interface ServicePosterRow {
+  id: string;
+  shop_id: string;
+  item_name: string;
+  price: number;
+  unit: string | null;
+  posted_at: string;
+  shop_name: string;
+  shop_category: string;
+  currency: string | null;
+}
+
+// Powers the home page's rotating service-poster carousel — any active
+// offer from a shop signed up under a service category (tuition, plumber,
+// ...) gets shown as a poster, newest first, instead of a plain offer card.
+export const listServicePosters = createServerFn({ method: "GET" }).handler(async () => {
+  const { db } = await import("@/integrations/turso/client.server");
+  const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+  const placeholders = SERVICE_SHOP_CATEGORY_SLUGS.map(() => "?").join(", ");
+  const res = await db.execute({
+    sql: `SELECT o.id, o.shop_id, o.item_name, o.price, o.unit, o.posted_at,
+                 s.shop_name, s.shop_category, s.currency
+          FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
+          WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+            AND s.approval_status = 'approved'
+            AND s.shop_category IN (${placeholders})
+          ORDER BY o.posted_at DESC
+          LIMIT 20`,
+    args: SERVICE_SHOP_CATEGORY_SLUGS,
+  });
+  return toPlainRows(res.rows) as unknown as ServicePosterRow[];
+});
 
 // ---- Following a shop ----
 

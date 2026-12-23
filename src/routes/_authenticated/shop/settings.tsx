@@ -179,6 +179,10 @@ function ShopSettings() {
                   "bakery",
                   "stationery",
                   "electronics",
+                  "tuition",
+                  "plumber",
+                  "electrician",
+                  "salon",
                   "other",
                 ].map((c) => (
                   <SelectItem key={c} value={c} className="capitalize">
