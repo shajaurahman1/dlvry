@@ -238,6 +238,7 @@ interface OfferDetailRow {
   posted_at: string;
   expires_at: string;
   shop_name: string;
+  shop_category: string;
   shop_phone: string | null;
   address: string;
   latitude: number;
@@ -260,7 +261,7 @@ export const getOffer = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT o.*, s.shop_name, s.shop_phone, s.address, s.latitude, s.longitude,
+      sql: `SELECT o.*, s.shop_name, s.shop_category, s.shop_phone, s.address, s.latitude, s.longitude,
                    s.shop_photo_url, s.rating_avg, s.rating_count, s.currency
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.id = ? AND s.approval_status = 'approved'`,

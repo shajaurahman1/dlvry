@@ -150,15 +150,30 @@ export interface ServiceCategory {
 // carousel instead of a plain offer card, since "₹500/hr" reads nothing
 // like a price-per-kg grocery offer.
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
-  { slug: "tuition", label: "Tuition", headline: "Tuition available", gradient: "from-blue-600 to-indigo-700" },
-  { slug: "plumber", label: "Plumbing", headline: "Plumber available", gradient: "from-sky-600 to-blue-800" },
+  {
+    slug: "tuition",
+    label: "Tuition",
+    headline: "Tuition available",
+    gradient: "from-blue-600 to-indigo-700",
+  },
+  {
+    slug: "plumber",
+    label: "Plumbing",
+    headline: "Plumber available",
+    gradient: "from-sky-600 to-blue-800",
+  },
   {
     slug: "electrician",
     label: "Electrical work",
     headline: "Electrician available",
     gradient: "from-blue-700 to-slate-900",
   },
-  { slug: "salon", label: "Salon", headline: "Salon available", gradient: "from-indigo-600 to-blue-800" },
+  {
+    slug: "salon",
+    label: "Salon",
+    headline: "Salon available",
+    gradient: "from-indigo-600 to-blue-800",
+  },
   {
     slug: "blood-donation",
     label: "Blood donation",
@@ -175,22 +190,33 @@ export interface ShopCategoryOption {
   value: string;
   label: string;
   icon: LucideIcon;
+  /** What to call the "name" field for this business type, e.g. "Tuition name" instead of "Shop name". */
+  nameLabel: string;
 }
 
 export const SHOP_CATEGORY_OPTIONS: ShopCategoryOption[] = [
-  { value: "grocery", label: "Grocery", icon: ShoppingBasket },
-  { value: "pharmacy", label: "Pharmacy", icon: Pill },
-  { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed },
-  { value: "bakery", label: "Bakery", icon: Croissant },
-  { value: "stationery", label: "Stationery", icon: PenTool },
-  { value: "electronics", label: "Electronics", icon: Smartphone },
-  { value: "tuition", label: "Tuition", icon: GraduationCap },
-  { value: "plumber", label: "Plumber", icon: Wrench },
-  { value: "electrician", label: "Electrician", icon: Zap },
-  { value: "salon", label: "Salon", icon: Scissors },
-  { value: "blood-donation", label: "Blood donation", icon: Droplet },
-  { value: "other", label: "Other", icon: MoreHorizontal },
+  { value: "grocery", label: "Grocery", icon: ShoppingBasket, nameLabel: "Shop name" },
+  { value: "pharmacy", label: "Pharmacy", icon: Pill, nameLabel: "Pharmacy name" },
+  { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed, nameLabel: "Restaurant name" },
+  { value: "bakery", label: "Bakery", icon: Croissant, nameLabel: "Bakery name" },
+  { value: "stationery", label: "Stationery", icon: PenTool, nameLabel: "Shop name" },
+  { value: "electronics", label: "Electronics", icon: Smartphone, nameLabel: "Shop name" },
+  { value: "tuition", label: "Tuition", icon: GraduationCap, nameLabel: "Tuition name" },
+  { value: "plumber", label: "Plumber", icon: Wrench, nameLabel: "Business name" },
+  { value: "electrician", label: "Electrician", icon: Zap, nameLabel: "Business name" },
+  { value: "salon", label: "Salon", icon: Scissors, nameLabel: "Salon name" },
+  { value: "blood-donation", label: "Blood donation", icon: Droplet, nameLabel: "Center name" },
+  { value: "other", label: "Other", icon: MoreHorizontal, nameLabel: "Business name" },
 ];
+
+/** Looks up the right "name" field label for a business type, falling back for a free-typed custom type. */
+export function nameLabelForCategory(categoryValue: string): string {
+  return SHOP_CATEGORY_OPTIONS.find((o) => o.value === categoryValue)?.nameLabel ?? "Business name";
+}
+
+export function getShopCategoryOption(categoryValue: string): ShopCategoryOption | undefined {
+  return SHOP_CATEGORY_OPTIONS.find((o) => o.value === categoryValue);
+}
 
 export function getServiceCategoryBySlug(slug: string): ServiceCategory | undefined {
   return SERVICE_CATEGORIES.find((c) => c.slug === slug);
@@ -248,7 +274,8 @@ const WORD_CORRECTIONS: Record<string, string> = {
 
 function titleCaseLike(original: string, corrected: string): string {
   if (!original) return corrected;
-  const firstIsUpper = original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase();
+  const firstIsUpper =
+    original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase();
   return firstIsUpper ? corrected[0].toUpperCase() + corrected.slice(1) : corrected;
 }
 
@@ -341,6 +368,7 @@ export function recognizeItem(rawName: string): RecognizedItem {
   const correctedName = autocorrectItemName(rawName);
   const term = correctedName.toLowerCase();
   const exact = categoriesInMatchOrder().find((c) => c.keywords.some((k) => term.includes(k)));
-  const category = exact ?? fuzzyCategoryMatch(term) ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
+  const category =
+    exact ?? fuzzyCategoryMatch(term) ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
   return { correctedName, category };
 }
