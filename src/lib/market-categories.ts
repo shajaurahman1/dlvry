@@ -144,9 +144,32 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     gradient: "from-blue-700 to-slate-900",
   },
   { slug: "salon", label: "Salon", headline: "Salon available", gradient: "from-indigo-600 to-blue-800" },
+  {
+    slug: "blood-donation",
+    label: "Blood donation",
+    headline: "Blood donors available",
+    gradient: "from-red-600 to-rose-800",
+  },
 ];
 
 export const SERVICE_SHOP_CATEGORY_SLUGS = SERVICE_CATEGORIES.map((c) => c.slug);
+
+// Shared by the shop signup form and shop settings page so the list of
+// pickable shop categories can't drift out of sync between the two.
+export const SHOP_CATEGORY_OPTIONS: { value: string; label: string }[] = [
+  { value: "grocery", label: "Grocery" },
+  { value: "pharmacy", label: "Pharmacy" },
+  { value: "restaurant", label: "Restaurant" },
+  { value: "bakery", label: "Bakery" },
+  { value: "stationery", label: "Stationery" },
+  { value: "electronics", label: "Electronics" },
+  { value: "tuition", label: "Tuition" },
+  { value: "plumber", label: "Plumber" },
+  { value: "electrician", label: "Electrician" },
+  { value: "salon", label: "Salon" },
+  { value: "blood-donation", label: "Blood donation" },
+  { value: "other", label: "Other" },
+];
 
 export function getServiceCategoryBySlug(slug: string): ServiceCategory | undefined {
   return SERVICE_CATEGORIES.find((c) => c.slug === slug);

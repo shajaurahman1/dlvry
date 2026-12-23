@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/metadata";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import marketWordmark from "@/assets/moveby-market-wordmark.webp";
@@ -87,8 +87,7 @@ const COMPLEMENTS: Record<string, { phrase: string; related: string[] }> = {
 };
 
 function MarketHome() {
-  const { user, roles, activeRole, loading } = useAuth();
-  const navigate = useNavigate();
+  const { user, roles, loading } = useAuth();
   const loc = useLiveLocation(false);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loadingOffers, setLoadingOffers] = useState(false);
@@ -105,18 +104,6 @@ function MarketHome() {
 
   const coordsRef = useRef<{ lat: number; lng: number } | null>(null);
   if (loc.status === "granted" && loc.coords) coordsRef.current = loc.coords;
-
-  useEffect(() => {
-    if (!loading && user && roles.length > 0) {
-      if (roles.includes("admin")) navigate({ to: "/admin", replace: true });
-      else if (activeRole === "driver" && roles.includes("driver"))
-        navigate({ to: "/driver", replace: true });
-      else if (activeRole === "shopkeeper" && roles.includes("shopkeeper"))
-        navigate({ to: "/shop", replace: true });
-      else if (roles.includes("shopkeeper")) navigate({ to: "/shop", replace: true });
-      else if (roles.includes("driver")) navigate({ to: "/driver", replace: true });
-    }
-  }, [user, roles, activeRole, loading, navigate]);
 
   useEffect(() => {
     if (!user) return;
@@ -220,7 +207,7 @@ function MarketHome() {
     return { phrase, matches, nearbyShops };
   }, [activeSearch, lastSearch, offers]);
 
-  if (loading || (user && roles.length > 0)) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <DlvryLogo className="animate-pulse text-4xl" />

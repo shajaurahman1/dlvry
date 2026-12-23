@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { CURRENCIES, currencyForCountry, timeAgo } from "@/lib/orders";
+import { SHOP_CATEGORY_OPTIONS } from "@/lib/market-categories";
 import type { PickedLocation } from "@/components/location-picker";
 import { UserX, QrCode, ChevronRight, Store } from "lucide-react";
 
@@ -172,21 +173,9 @@ function ShopSettings() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {[
-                  "grocery",
-                  "pharmacy",
-                  "restaurant",
-                  "bakery",
-                  "stationery",
-                  "electronics",
-                  "tuition",
-                  "plumber",
-                  "electrician",
-                  "salon",
-                  "other",
-                ].map((c) => (
-                  <SelectItem key={c} value={c} className="capitalize">
-                    {c}
+                {SHOP_CATEGORY_OPTIONS.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
                   </SelectItem>
                 ))}
               </SelectContent>

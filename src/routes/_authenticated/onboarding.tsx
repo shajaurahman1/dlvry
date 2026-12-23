@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
 import { currencyForCountry } from "@/lib/orders";
 import { getPositionOnce, reverseGeocodeLookup } from "@/lib/geo";
+import { SHOP_CATEGORY_OPTIONS } from "@/lib/market-categories";
 import type { PickedLocation } from "@/components/location-picker";
 
 const LocationPicker = lazy(() =>
@@ -189,21 +190,9 @@ function ShopkeeperForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {[
-                "grocery",
-                "pharmacy",
-                "restaurant",
-                "bakery",
-                "stationery",
-                "electronics",
-                "tuition",
-                "plumber",
-                "electrician",
-                "salon",
-                "other",
-              ].map((c) => (
-                <SelectItem key={c} value={c} className="capitalize">
-                  {c}
+              {SHOP_CATEGORY_OPTIONS.map((c) => (
+                <SelectItem key={c.value} value={c.value}>
+                  {c.label}
                 </SelectItem>
               ))}
             </SelectContent>
