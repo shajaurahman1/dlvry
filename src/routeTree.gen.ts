@@ -28,6 +28,7 @@ import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authe
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop/index'
 import { Route as AuthenticatedShopOffersRouteImport } from './routes/_authenticated/shop/offers'
 import { Route as AuthenticatedShopSettingsRouteImport } from './routes/_authenticated/shop/settings'
+import { Route as MarketOfferIdRouteImport } from './routes/market/offer/$id'
 import { Route as ApiPublicPushSendRouteImport } from './routes/api/public/push/send'
 
 const IndexRoute = IndexRouteImport.update({
@@ -127,6 +128,11 @@ const AuthenticatedShopSettingsRoute =
     path: '/shop/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const MarketOfferIdRoute = MarketOfferIdRouteImport.update({
+  id: '/offer/$id',
+  path: '/offer/$id',
+  getParentRoute: () => MarketRouteRoute,
+} as any)
 const ApiPublicPushSendRoute = ApiPublicPushSendRouteImport.update({
   id: '/api/public/push/send',
   path: '/api/public/push/send',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
+  '/market/offer/$id': typeof MarketOfferIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/driver/': typeof AuthenticatedDriverIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
+  '/market/offer/$id': typeof MarketOfferIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/driver': typeof AuthenticatedDriverIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
   '/_authenticated/shop/settings': typeof AuthenticatedShopSettingsRoute
+  '/market/offer/$id': typeof MarketOfferIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/driver/settings'
     | '/shop/offers'
     | '/shop/settings'
+    | '/market/offer/$id'
     | '/admin/'
     | '/driver/'
     | '/shop/'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/driver/settings'
     | '/shop/offers'
     | '/shop/settings'
+    | '/market/offer/$id'
     | '/admin'
     | '/driver'
     | '/shop'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/_authenticated/driver/settings'
     | '/_authenticated/shop/offers'
     | '/_authenticated/shop/settings'
+    | '/market/offer/$id'
     | '/_authenticated/admin/'
     | '/_authenticated/driver/'
     | '/_authenticated/shop/'
@@ -412,6 +424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/market/offer/$id': {
+      id: '/market/offer/$id'
+      path: '/offer/$id'
+      fullPath: '/market/offer/$id'
+      preLoaderRoute: typeof MarketOfferIdRouteImport
+      parentRoute: typeof MarketRouteRoute
+    }
     '/api/public/push/send': {
       id: '/api/public/push/send'
       path: '/api/public/push/send'
@@ -448,11 +467,13 @@ const AuthenticatedRouteRouteWithChildren =
 interface MarketRouteRouteChildren {
   MarketCategoryRoute: typeof MarketCategoryRoute
   MarketIndexRoute: typeof MarketIndexRoute
+  MarketOfferIdRoute: typeof MarketOfferIdRoute
 }
 
 const MarketRouteRouteChildren: MarketRouteRouteChildren = {
   MarketCategoryRoute: MarketCategoryRoute,
   MarketIndexRoute: MarketIndexRoute,
+  MarketOfferIdRoute: MarketOfferIdRoute,
 }
 
 const MarketRouteRouteWithChildren = MarketRouteRoute._addFileChildren(

@@ -166,6 +166,56 @@ export const searchOffers = createServerFn({ method: "GET" })
       .slice(0, 60);
   });
 
+interface OfferDetailRow {
+  id: string;
+  shop_id: string;
+  item_name: string;
+  price: number;
+  unit: string | null;
+  duration: string;
+  posted_at: string;
+  expires_at: string;
+  shop_name: string;
+  shop_phone: string | null;
+  address: string;
+  latitude: number;
+  longitude: number;
+  shop_photo_url: string | null;
+  rating_avg: number;
+  rating_count: number;
+  currency: string | null;
+}
+
+const OfferDetailInput = z.object({
+  id: z.string().min(1),
+  lat: z.number().optional(),
+  lng: z.number().optional(),
+});
+
+export const getOffer = createServerFn({ method: "GET" })
+  .validator((input: z.infer<typeof OfferDetailInput>) => OfferDetailInput.parse(input))
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const res = await db.execute({
+      sql: `SELECT o.*, s.shop_name, s.shop_phone, s.address, s.latitude, s.longitude,
+                   s.shop_photo_url, s.rating_avg, s.rating_count, s.currency
+            FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
+            WHERE o.id = ? AND s.approval_status = 'approved'`,
+      args: [data.id],
+    });
+    const rows = toPlainRows(res.rows) as unknown as OfferDetailRow[];
+    const o = rows[0];
+    if (!o) throw new Error("Offer not found");
+    return {
+      ...o,
+      distance_km:
+        data.lat != null && data.lng != null
+          ? haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude))
+          : null,
+    };
+  });
+
 // ---- Following a shop ----
 
 export const followShop = createServerFn({ method: "POST" })

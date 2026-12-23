@@ -1,0 +1,245 @@
+import { pageHead } from "@/lib/metadata";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { DlvryLogo } from "@/components/brand/logo";
+import { useAuth } from "@/lib/auth";
+import { useLiveLocation } from "@/lib/geo";
+import { getOffer, followShop, unfollowShop, listFollowedShopIds } from "@/lib/offers.functions";
+import { errorMessage } from "@/lib/utils";
+import { fmtCurrency } from "@/lib/orders";
+import { toast } from "sonner";
+import { DURATION_LABEL } from "@/components/market/offer-card";
+import { guessCategory } from "@/lib/market-categories";
+import { formatDistanceToNow } from "date-fns";
+import { ArrowLeft, Bell, MapPin, Navigation, Phone, Share2, Star, Truck } from "lucide-react";
+
+export const Route = createFileRoute("/market/offer/$id")({
+  head: () => pageHead("Offer", "Local shop offer on MOVEBY Market.", "/market", { noindex: true }),
+  component: OfferDetailPage,
+});
+
+interface OfferDetail {
+  id: string;
+  shop_id: string;
+  item_name: string;
+  price: number;
+  unit: string | null;
+  duration: "day" | "week" | "month";
+  posted_at: string;
+  expires_at: string;
+  shop_name: string;
+  shop_phone: string | null;
+  address: string;
+  latitude: number;
+  longitude: number;
+  shop_photo_url: string | null;
+  rating_avg: number;
+  rating_count: number;
+  currency: string | null;
+  distance_km: number | null;
+}
+
+function OfferDetailPage() {
+  const { id } = Route.useParams();
+  const { user } = useAuth();
+  const loc = useLiveLocation(false);
+  const [offer, setOffer] = useState<OfferDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [busyFollow, setBusyFollow] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    void listFollowedShopIds()
+      .then((ids) => setFollowing((ids as string[]).includes(offer?.shop_id ?? "")))
+      .catch(() => {});
+  }, [user, offer?.shop_id]);
+
+  useEffect(() => {
+    setLoading(true);
+    const coords = loc.status === "granted" ? loc.coords : undefined;
+    getOffer({ data: { id, lat: coords?.lat, lng: coords?.lng } })
+      .then((res) => setOffer(res as unknown as OfferDetail))
+      .catch((err) => {
+        setNotFound(true);
+        toast.error(errorMessage(err, "Couldn't load this offer."));
+      })
+      .finally(() => setLoading(false));
+  }, [id, loc.status, loc.coords?.lat, loc.coords?.lng]);
+
+  const toggleFollow = async () => {
+    if (!offer) return;
+    if (!user) {
+      toast("Sign in to follow a shop", {
+        description: "You'll get notified when they post a new offer.",
+      });
+      return;
+    }
+    const prev = following;
+    setFollowing(!prev);
+    setBusyFollow(true);
+    try {
+      if (prev) await unfollowShop({ data: { shopId: offer.shop_id } });
+      else await followShop({ data: { shopId: offer.shop_id } });
+    } catch (err) {
+      setFollowing(prev);
+      toast.error(errorMessage(err, "Couldn't update follow."));
+    } finally {
+      setBusyFollow(false);
+    }
+  };
+
+  const share = async () => {
+    const url = window.location.href;
+    const text = offer ? `${offer.item_name} — ${offer.shop_name} on MOVEBY Market` : "MOVEBY Market";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: text, url });
+      } catch {
+        // user cancelled the share sheet — nothing to do
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy the link");
+    }
+  };
+
+  const navigateTo = () => {
+    if (!offer) return;
+    window.open(
+      `https://www.google.com/maps/dir/?api=1&destination=${offer.latitude},${offer.longitude}`,
+      "_blank",
+    );
+  };
+
+  const photo = offer ? guessCategory(offer.item_name).photo : undefined;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-40 bg-navy">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 px-5 py-3">
+          <Link to="/" className="flex items-center gap-2">
+            <DlvryLogo className="text-base" tone="light" />
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-2xl px-5 pt-8 pb-shell">
+        <Link
+          to="/"
+          className="market-tap inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Market
+        </Link>
+
+        {loading && (
+          <div className="card-soft mt-4 p-8 text-center text-sm text-muted-foreground">Loading…</div>
+        )}
+
+        {!loading && notFound && (
+          <div className="card-soft mt-4 p-8 text-center text-sm text-muted-foreground">
+            This offer isn't available anymore.
+          </div>
+        )}
+
+        {!loading && offer && (
+          <div className="market-card-enter mt-4 overflow-hidden rounded-3xl bg-card shadow-sm">
+            <div className="h-48 w-full overflow-hidden sm:h-64">
+              <img
+                src={offer.shop_photo_url || photo}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-muted-foreground">{offer.shop_name}</p>
+                  <h1 className="font-display mt-0.5 text-2xl text-foreground">{offer.item_name}</h1>
+                </div>
+                <button
+                  type="button"
+                  disabled={busyFollow}
+                  aria-label={following ? `Unfollow ${offer.shop_name}` : `Follow ${offer.shop_name}`}
+                  onClick={toggleFollow}
+                  className={`market-tap grid h-9 w-9 shrink-0 place-items-center rounded-full ${
+                    following ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  <Bell className="h-4 w-4" fill={following ? "currentColor" : "none"} />
+                </button>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-xl font-bold text-primary">
+                  {fmtCurrency(offer.price, offer.currency)}
+                  {offer.unit ? `/${offer.unit}` : ""}
+                </span>
+                <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+                  {DURATION_LABEL[offer.duration]}
+                </span>
+              </div>
+
+              <div className="mt-4 space-y-2 text-sm text-muted-foreground">
+                {offer.distance_km != null && (
+                  <p className="flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4 shrink-0" /> {offer.distance_km.toFixed(1)} km away
+                  </p>
+                )}
+                <p className="flex items-start gap-1.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {offer.address}
+                </p>
+                {offer.rating_count > 0 && (
+                  <p className="flex items-center gap-1.5">
+                    <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />
+                    {offer.rating_avg.toFixed(1)} ({offer.rating_count} ratings)
+                  </p>
+                )}
+                <p>
+                  Posted {formatDistanceToNow(new Date(offer.posted_at), { addSuffix: true })} · Ends{" "}
+                  {formatDistanceToNow(new Date(offer.expires_at), { addSuffix: true })}
+                </p>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                {offer.shop_phone && (
+                  <a
+                    href={`tel:${offer.shop_phone}`}
+                    className="market-tap inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+                  >
+                    <Phone className="h-3.5 w-3.5" /> Call shop
+                  </a>
+                )}
+                <Link
+                  to="/delivery"
+                  className="market-tap inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold"
+                >
+                  <Truck className="h-3.5 w-3.5" /> Delivery available
+                </Link>
+                <button
+                  type="button"
+                  onClick={navigateTo}
+                  className="market-tap inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold"
+                >
+                  <Navigation className="h-3.5 w-3.5" /> Directions
+                </button>
+                <button
+                  type="button"
+                  onClick={share}
+                  className="market-tap inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold"
+                >
+                  <Share2 className="h-3.5 w-3.5" /> Share
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
