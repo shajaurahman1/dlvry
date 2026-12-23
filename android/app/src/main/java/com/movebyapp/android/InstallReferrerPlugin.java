@@ -6,8 +6,8 @@ import com.android.installreferrer.api.ReferrerDetails;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.getcapacitor.annotation.PluginMethod;
 
 // Reads back the Play Store "referrer" string a fresh install was tagged
 // with (see the QR poster in the web app, which encodes referrer=shop=<id>
