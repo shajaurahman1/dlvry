@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 import { fmtCurrency } from "@/lib/orders";
 import { guessCategory } from "@/lib/market-categories";
@@ -36,8 +37,10 @@ export function OfferCard({
   const { photo } = guessCategory(offer.item_name);
 
   return (
-    <div
-      className="market-card-enter card-soft market-tap overflow-hidden"
+    <Link
+      to="/market/offer/$id"
+      params={{ id: offer.id }}
+      className="market-card-enter card-soft market-tap block overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
       <div className="h-28 w-full overflow-hidden">
@@ -52,7 +55,9 @@ export function OfferCard({
           <button
             type="button"
             aria-label={following ? `Unfollow ${offer.shop_name}` : `Follow ${offer.shop_name}`}
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
               setPop(true);
               onToggleFollow();
               setTimeout(() => setPop(false), 380);
@@ -75,6 +80,6 @@ export function OfferCard({
           {DURATION_LABEL[offer.duration]}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }
