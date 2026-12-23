@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createOffer, listMyOffers, deleteOffer } from "@/lib/offers.functions";
+import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
@@ -63,6 +64,13 @@ function ShopOffers() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const shopCategory = (shop?.shop_category as string | undefined) ?? "";
+  const isServiceShop = SERVICE_SHOP_CATEGORY_SLUGS.includes(shopCategory);
+
+  useEffect(() => {
+    if (shopCategory === "tuition") setDuration("month");
+  }, [shopCategory]);
 
   const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -155,7 +163,7 @@ function ShopOffers() {
               id="item_name"
               value={itemName}
               onChange={(e) => setItemName(e.target.value)}
-              placeholder="e.g. Beef, fresh cut"
+              placeholder={isServiceShop ? "e.g. Home tutoring, Grade 10" : "e.g. Beef, fresh cut"}
               maxLength={80}
               disabled={slotsLeft <= 0}
             />
@@ -212,7 +220,7 @@ function ShopOffers() {
                 id="unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                placeholder="kg, pack…"
+                placeholder={isServiceShop ? "hr, visit, month…" : "kg, pack…"}
                 maxLength={20}
                 disabled={slotsLeft <= 0}
               />

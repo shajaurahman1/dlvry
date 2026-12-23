@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { DURATION_LABEL } from "@/components/market/offer-card";
 import { getCategoryBySlug } from "@/lib/market-categories";
 import { formatDistanceToNow } from "date-fns";
-import { ArrowLeft, Bell, ImageOff, MapPin, Navigation, Phone, Share2, Star, Truck } from "lucide-react";
+import { ArrowLeft, Bell, ImageOff, MapPin, Navigation, Phone, Share2, Star } from "lucide-react";
 
 export const Route = createFileRoute("/market/offer/$id")({
   head: () => pageHead("Offer", "Local shop offer on MOVEBY Market.", "/market", { noindex: true }),
@@ -220,12 +220,6 @@ function OfferDetailPage() {
                     <Phone className="h-3.5 w-3.5" /> Call shop
                   </a>
                 )}
-                <Link
-                  to="/delivery"
-                  className="market-tap inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold"
-                >
-                  <Truck className="h-3.5 w-3.5" /> Delivery available
-                </Link>
                 <button
                   type="button"
                   onClick={navigateTo}

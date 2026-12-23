@@ -10,6 +10,12 @@ const MAX_PHOTO_DATA_URL_LENGTH = 400_000;
 
 const MAX_ACTIVE_OFFERS = 3;
 
+// Service shops (tuition, plumber, ...) post offers too, but those only ever
+// show as a poster in the home page's service carousel — a "/hr" or
+// "/visit" price reads nothing like a grocery offer, so they're excluded
+// from every other offer listing.
+const EXCLUDE_SERVICE_SHOPS_SQL = `s.shop_category NOT IN (${SERVICE_SHOP_CATEGORY_SLUGS.map(() => "?").join(", ")})`;
+
 const DURATION_MODIFIER: Record<"day" | "week" | "month", string> = {
   day: "+1 day",
   week: "+7 days",
@@ -140,7 +146,9 @@ export const nearbyOffers = createServerFn({ method: "GET" })
       sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
-              AND s.approval_status = 'approved'`,
+              AND s.approval_status = 'approved'
+              AND ${EXCLUDE_SERVICE_SHOPS_SQL}`,
+      args: SERVICE_SHOP_CATEGORY_SLUGS,
     });
     const rows = toPlainRows(res.rows) as unknown as OfferRow[];
     return rows
@@ -169,8 +177,9 @@ export const searchOffers = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND ${EXCLUDE_SERVICE_SHOPS_SQL}
               AND (o.item_name LIKE ? OR s.shop_name LIKE ?)`,
-      args: [`%${data.keyword}%`, `%${data.keyword}%`],
+      args: [...SERVICE_SHOP_CATEGORY_SLUGS, `%${data.keyword}%`, `%${data.keyword}%`],
     });
     const rows = toPlainRows(res.rows) as unknown as OfferRow[];
     return rows
@@ -202,8 +211,9 @@ export const offersByCategory = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND ${EXCLUDE_SERVICE_SHOPS_SQL}
               AND o.category = ?`,
-      args: [data.category],
+      args: [...SERVICE_SHOP_CATEGORY_SLUGS, data.category],
     });
     const rows = toPlainRows(res.rows) as unknown as OfferRow[];
     return rows
