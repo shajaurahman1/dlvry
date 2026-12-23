@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/metadata";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
@@ -190,23 +190,27 @@ function ShopOffers() {
       <div className="mt-6 space-y-2">
         {active.map((o) => (
           <div key={o.id} className="card-soft flex items-center justify-between p-4">
-            <div className="flex items-center gap-3">
+            <Link
+              to="/market/offer/$id"
+              params={{ id: o.id }}
+              className="flex min-w-0 flex-1 items-center gap-3"
+            >
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                 <Tag className="h-4 w-4" />
               </span>
-              <div>
-                <p className="text-sm font-semibold">{o.item_name}</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{o.item_name}</p>
                 <p className="text-xs text-muted-foreground">
                   {fmtCurrency(o.price)}
                   {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
                 </p>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               aria-label={`Remove ${o.item_name}`}
               onClick={() => remove(o.id)}
-              className="rounded-full p-2 text-muted-foreground hover:text-destructive"
+              className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />
             </button>
