@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
+import { Route as BloodRouteImport } from './routes/blood'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as MarketRouteRouteImport } from './routes/market/route'
@@ -55,6 +56,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth-callback',
   path: '/auth-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BloodRoute = BloodRouteImport.update({
+  id: '/blood',
+  path: '/blood',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeleteAccountRoute = DeleteAccountRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
+  '/blood': typeof BloodRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
   '/privacy': typeof PrivacyRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
+  '/blood': typeof BloodRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
   '/privacy': typeof PrivacyRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
+  '/blood': typeof BloodRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
   '/privacy': typeof PrivacyRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/auth-callback'
+    | '/blood'
     | '/delete-account'
     | '/delivery'
     | '/privacy'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/auth-callback'
+    | '/blood'
     | '/delete-account'
     | '/delivery'
     | '/privacy'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/auth-callback'
+    | '/blood'
     | '/delete-account'
     | '/delivery'
     | '/privacy'
@@ -307,6 +319,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  BloodRoute: typeof BloodRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DeliveryRoute: typeof DeliveryRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -349,6 +362,13 @@ declare module '@tanstack/react-router' {
       path: '/auth-callback'
       fullPath: '/auth-callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blood': {
+      id: '/blood'
+      path: '/blood'
+      fullPath: '/blood'
+      preLoaderRoute: typeof BloodRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/delete-account': {
@@ -530,6 +550,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  BloodRoute: BloodRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DeliveryRoute: DeliveryRoute,
   PrivacyRoute: PrivacyRoute,
