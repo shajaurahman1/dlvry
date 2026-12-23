@@ -17,12 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Store, Bike } from "lucide-react";
+import { Store, Bike, Sparkles, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
 import { currencyForCountry } from "@/lib/orders";
 import { getPositionOnce, reverseGeocodeLookup } from "@/lib/geo";
 import { BusinessTypeWheel } from "@/components/business-type-wheel";
+import { nameLabelForCategory, getShopCategoryOption } from "@/lib/market-categories";
 import type { PickedLocation } from "@/components/location-picker";
 
 const LocationPicker = lazy(() =>
@@ -34,7 +35,12 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
     role: s.role === "shopkeeper" || s.role === "driver" ? s.role : undefined,
   }),
   head: () =>
-    pageHead("Set up your profile", "Set up your shop or delivery partner profile on MOVEBY.", "/onboarding", { noindex: true }),
+    pageHead(
+      "Set up your profile",
+      "Set up your shop or delivery partner profile on MOVEBY.",
+      "/onboarding",
+      { noindex: true },
+    ),
   component: Onboarding,
 });
 
@@ -122,7 +128,7 @@ function ShopkeeperForm({
 }) {
   const [f, setF] = useState({
     shop_name: "",
-    shop_category: "grocery",
+    shop_category: "",
     address: "",
     phone: "",
     whatsapp: "",
@@ -130,6 +136,9 @@ function ShopkeeperForm({
     currency: "INR",
   });
   const [coords, setCoords] = useState<PickedLocation | null>(null);
+  const [step, setStep] = useState<"category" | "building" | "form">("category");
+  const nameLabel = nameLabelForCategory(f.shop_category);
+  const chosenOption = getShopCategoryOption(f.shop_category);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,20 +184,44 @@ function ShopkeeperForm({
       setBusy(false);
     }
   };
+  if (step === "category") {
+    return (
+      <CategoryPickerOverlay
+        value={f.shop_category}
+        onChange={(v) => setF({ ...f, shop_category: v })}
+        onContinue={() => setStep("building")}
+      />
+    );
+  }
+
+  if (step === "building") {
+    return <BuildingYourSpaceOverlay onDone={() => setStep("form")} />;
+  }
+
   return (
     <AppShell title="Shop details" subtitle="Tell us about your shop">
       <form onSubmit={submit} className="card-elevated space-y-5 p-8">
-        <Field label="Shop name">
+        {chosenOption && (
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-muted/40 px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <chosenOption.icon className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold">{chosenOption.label}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep("category")}
+              className="market-tap inline-flex items-center gap-1 text-xs font-medium text-primary"
+            >
+              <Pencil className="h-3 w-3" /> Change
+            </button>
+          </div>
+        )}
+        <Field label={nameLabel}>
           <Input
             value={f.shop_name}
             onChange={(e) => setF({ ...f, shop_name: e.target.value })}
+            placeholder={nameLabel}
             required
-          />
-        </Field>
-        <Field label="What kind of business are you?">
-          <BusinessTypeWheel
-            value={f.shop_category}
-            onChange={(v) => setF({ ...f, shop_category: v })}
           />
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
@@ -431,6 +464,66 @@ function DriverForm({
         </Button>
       </form>
     </AppShell>
+  );
+}
+
+function CategoryPickerOverlay({
+  value,
+  onChange,
+  onContinue,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onContinue: () => void;
+}) {
+  return (
+    <AppShell title="What's your business?" subtitle="Pick one — you can change it anytime">
+      <div className="relative">
+        <div className="pointer-events-none absolute -inset-x-6 -top-10 h-40 rounded-full bg-primary/10 blur-3xl" />
+        <div className="card-elevated relative space-y-5 border border-border/60 bg-card/80 p-8 backdrop-blur-xl">
+          <BusinessTypeWheel value={value} onChange={onChange} />
+          <Button
+            type="button"
+            disabled={!value.trim()}
+            onClick={onContinue}
+            className="h-11 w-full rounded-full font-semibold"
+          >
+            Continue
+          </Button>
+        </div>
+      </div>
+    </AppShell>
+  );
+}
+
+function BuildingYourSpaceOverlay({ onDone }: { onDone: () => void }) {
+  const [filled, setFilled] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setFilled(true));
+    const t = setTimeout(onDone, 2800);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-background">
+      <div className="flex flex-col items-center gap-5 px-8 text-center">
+        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/10">
+          <Sparkles className="h-8 w-8 animate-pulse text-primary" />
+        </div>
+        <p className="font-display text-xl text-foreground">Building your space…</p>
+        <div className="h-1.5 w-56 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-[2600ms] ease-out"
+            style={{ width: filled ? "100%" : "4%" }}
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
