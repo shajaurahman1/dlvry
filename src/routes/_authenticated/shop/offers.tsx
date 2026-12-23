@@ -16,8 +16,9 @@ import {
 import { createOffer, listMyOffers, deleteOffer } from "@/lib/offers.functions";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
+import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { toast } from "sonner";
-import { Trash2, Tag } from "lucide-react";
+import { Trash2, Tag, ImagePlus, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shop/offers")({
   head: () =>
@@ -35,6 +36,7 @@ type Duration = "day" | "week" | "month";
 interface Offer {
   id: string;
   item_name: string;
+  photo_url: string | null;
   price: number;
   unit: string | null;
   duration: Duration;
@@ -58,7 +60,23 @@ function ShopOffers() {
   const [price, setPrice] = useState("");
   const [unit, setUnit] = useState("");
   const [duration, setDuration] = useState<Duration>("day");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      setPhoto(await resizeImageToDataUrl(file));
+    } catch {
+      toast.error("Couldn't read that photo — try another one.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (loading) return;
@@ -88,12 +106,19 @@ function ShopOffers() {
     setBusy(true);
     try {
       await createOffer({
-        data: { item_name: itemName.trim(), price: priceNum, unit: unit.trim() || undefined, duration },
+        data: {
+          item_name: itemName.trim(),
+          price: priceNum,
+          unit: unit.trim() || undefined,
+          duration,
+          photo: photo ?? undefined,
+        },
       });
       toast.success("Offer posted");
       setItemName("");
       setPrice("");
       setUnit("");
+      setPhoto(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -134,6 +159,39 @@ function ShopOffers() {
               maxLength={80}
               disabled={slotsLeft <= 0}
             />
+          </div>
+          <div>
+            <Label>Photo (optional)</Label>
+            <div className="mt-1.5">
+              {photo ? (
+                <div className="relative h-32 w-32 overflow-hidden rounded-xl">
+                  <img src={photo} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setPhoto(null)}
+                    aria-label="Remove photo"
+                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <label className="market-tap flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground">
+                  <ImagePlus className="h-5 w-5" />
+                  <span className="text-[11px] font-medium">{photoBusy ? "Loading…" : "Add photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={slotsLeft <= 0 || photoBusy}
+                    onChange={pickPhoto}
+                  />
+                </label>
+              )}
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                A real photo of what you're selling — no stock photos are used here.
+              </p>
+            </div>
           </div>
           <div className="flex gap-3">
             <div className="flex-1">
@@ -195,9 +253,17 @@ function ShopOffers() {
               params={{ id: o.id }}
               className="flex min-w-0 flex-1 items-center gap-3"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                <Tag className="h-4 w-4" />
-              </span>
+              {o.photo_url ? (
+                <img
+                  src={o.photo_url}
+                  alt=""
+                  className="h-9 w-9 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                  <Tag className="h-4 w-4" />
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{o.item_name}</p>
                 <p className="text-xs text-muted-foreground">

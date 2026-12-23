@@ -50,6 +50,7 @@ import {
   ShieldCheck,
   Trash2,
   FileText,
+  Store,
 } from "lucide-react";
 import { OrderDetailsReport } from "@/components/order-details-report";
 import {
@@ -481,7 +482,14 @@ function DriverDashboard() {
             </div>
           </div>
 
-          <div className="mb-6 flex flex-wrap justify-end gap-2">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/market" })}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <Store className="h-3.5 w-3.5" /> Browse Moveby Market
+            </button>
             <Button
               variant="outline"
               className="rounded-full"

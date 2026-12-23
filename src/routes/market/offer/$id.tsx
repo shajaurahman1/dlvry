@@ -9,9 +9,9 @@ import { errorMessage } from "@/lib/utils";
 import { fmtCurrency } from "@/lib/orders";
 import { toast } from "sonner";
 import { DURATION_LABEL } from "@/components/market/offer-card";
-import { guessCategory } from "@/lib/market-categories";
+import { getCategoryBySlug } from "@/lib/market-categories";
 import { formatDistanceToNow } from "date-fns";
-import { ArrowLeft, Bell, MapPin, Navigation, Phone, Share2, Star, Truck } from "lucide-react";
+import { ArrowLeft, Bell, ImageOff, MapPin, Navigation, Phone, Share2, Star, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/market/offer/$id")({
   head: () => pageHead("Offer", "Local shop offer on MOVEBY Market.", "/market", { noindex: true }),
@@ -22,6 +22,8 @@ interface OfferDetail {
   id: string;
   shop_id: string;
   item_name: string;
+  category: string | null;
+  photo_url: string | null;
   price: number;
   unit: string | null;
   duration: "day" | "week" | "month";
@@ -117,7 +119,8 @@ function OfferDetailPage() {
     );
   };
 
-  const photo = offer ? guessCategory(offer.item_name).photo : undefined;
+  const photo = offer?.photo_url || offer?.shop_photo_url || undefined;
+  const gradient = offer ? (getCategoryBySlug(offer.category ?? "")?.gradient ?? "from-slate-400 to-slate-600") : "";
 
   return (
     <div className="min-h-screen bg-background">
@@ -150,11 +153,13 @@ function OfferDetailPage() {
         {!loading && offer && (
           <div className="market-card-enter mt-4 overflow-hidden rounded-3xl bg-card shadow-sm">
             <div className="h-48 w-full overflow-hidden sm:h-64">
-              <img
-                src={offer.shop_photo_url || photo}
-                alt=""
-                className="h-full w-full object-cover"
-              />
+              {photo ? (
+                <img src={photo} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <div className={`grid h-full w-full place-items-center bg-gradient-to-br ${gradient}`}>
+                  <ImageOff className="h-10 w-10 text-white/70" />
+                </div>
+              )}
             </div>
             <div className="p-5">
               <div className="flex items-start justify-between gap-2">

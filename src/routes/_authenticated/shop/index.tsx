@@ -55,6 +55,7 @@ import {
   FileText,
   UserX,
   ShoppingBasket,
+  Store,
 } from "lucide-react";
 import { OrderDetailsReport } from "@/components/order-details-report";
 import {
@@ -245,11 +246,18 @@ function ShopDashboard() {
       {/* Kept out of AppShell's title row (which doesn't wrap) so this
           doesn't get squeezed next to "Dispatch" and force the page to
           scroll sideways on narrow screens. */}
-      <div className="mb-6 flex justify-end">
+      <div className="mb-6 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/market" })}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          <Store className="h-3.5 w-3.5" /> Browse Moveby Market
+        </button>
         <Button
           variant="outline"
           size="icon"
-          className="h-11 w-11 rounded-full"
+          className="h-11 w-11 shrink-0 rounded-full"
           onClick={() => navigate({ to: "/shop/settings" })}
           aria-label="Edit shop"
         >
@@ -320,7 +328,7 @@ function ShopDashboard() {
         className="mb-8 h-16 w-full rounded-2xl text-base font-bold shadow-soft"
         onClick={() => navigate({ to: "/shop/offers" })}
       >
-        <ShoppingBasket className="mr-2 h-5 w-5" /> MARKET OFFERS
+        <ShoppingBasket className="mr-2 h-5 w-5" /> LIST A NEW OFFER
       </Button>
 
       {/* Stats grid */}

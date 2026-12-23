@@ -1,7 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
+import { SERVICE_SHOP_CATEGORY_SLUGS, recognizeItem } from "@/lib/market-categories";
+
+// A resized JPEG data URL from the client (see shop/offers.tsx) lands well
+// under this; it's really a backstop against someone posting an
+// unresized/raw photo and bloating every offer list response.
+const MAX_PHOTO_DATA_URL_LENGTH = 400_000;
 
 const MAX_ACTIVE_OFFERS = 3;
 
@@ -26,6 +31,11 @@ const OfferInput = z.object({
   price: z.number().positive(),
   unit: z.string().trim().max(20).optional(),
   duration: z.enum(["day", "week", "month"]),
+  photo: z
+    .string()
+    .max(MAX_PHOTO_DATA_URL_LENGTH)
+    .regex(/^data:image\/(jpeg|png|webp);base64,/)
+    .optional(),
 });
 
 // ---- Shop side: post and manage offers ----
@@ -50,21 +60,25 @@ export const createOffer = createServerFn({ method: "POST" })
       );
     }
 
+    const { correctedName, category } = recognizeItem(data.item_name);
+
     const id = crypto.randomUUID();
     await db.execute({
-      sql: `INSERT INTO offers (id, shop_id, item_name, price, unit, duration, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
+      sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
       args: [
         id,
         context.userId,
-        data.item_name,
+        correctedName,
+        category.slug,
+        data.photo ?? null,
         data.price,
         data.unit ?? null,
         data.duration,
         DURATION_MODIFIER[data.duration],
       ],
     });
-    return { id };
+    return { id, item_name: correctedName };
   });
 
 export const listMyOffers = createServerFn({ method: "GET" })
@@ -104,6 +118,8 @@ interface OfferRow {
   id: string;
   shop_id: string;
   item_name: string;
+  category: string | null;
+  photo_url: string | null;
   price: number;
   unit: string | null;
   duration: string;
@@ -167,10 +183,45 @@ export const searchOffers = createServerFn({ method: "GET" })
       .slice(0, 60);
   });
 
+const CategoryInput = z.object({
+  lat: z.number(),
+  lng: z.number(),
+  category: z.string().trim().min(1).max(40),
+});
+
+// Offers are tagged with a category once, at post time, by recognizeItem —
+// see createOffer. Browsing a category is then a plain lookup against that
+// stored value instead of re-guessing from keywords on every page load.
+export const offersByCategory = createServerFn({ method: "GET" })
+  .validator((input: z.infer<typeof CategoryInput>) => CategoryInput.parse(input))
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const res = await db.execute({
+      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
+            FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
+            WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              AND s.approval_status = 'approved'
+              AND o.category = ?`,
+      args: [data.category],
+    });
+    const rows = toPlainRows(res.rows) as unknown as OfferRow[];
+    return rows
+      .map((o) => ({
+        ...o,
+        distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
+      }))
+      .filter((o) => o.distance_km <= 25)
+      .sort((a, b) => a.distance_km - b.distance_km)
+      .slice(0, 60);
+  });
+
 interface OfferDetailRow {
   id: string;
   shop_id: string;
   item_name: string;
+  category: string | null;
+  photo_url: string | null;
   price: number;
   unit: string | null;
   duration: string;
@@ -246,7 +297,7 @@ export const getShopProfile = createServerFn({ method: "GET" })
     if (!shop) throw new Error("Shop not found");
 
     const offersRes = await db.execute({
-      sql: `SELECT id, shop_id, item_name, price, unit, duration, posted_at, expires_at
+      sql: `SELECT id, shop_id, item_name, category, photo_url, price, unit, duration, posted_at, expires_at
             FROM offers
             WHERE shop_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
             ORDER BY posted_at DESC`,
@@ -256,6 +307,8 @@ export const getShopProfile = createServerFn({ method: "GET" })
       id: string;
       shop_id: string;
       item_name: string;
+      category: string | null;
+      photo_url: string | null;
       price: number;
       unit: string | null;
       duration: string;
