@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout code
@@ -31,12 +33,12 @@ jobs:
 
       - name: Build web app
         env:
-          VITE_SUPABASE_PROJECT_ID: "uzccsguniafwnedlpsmg"
-          VITE_SUPABASE_PUBLISHABLE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6Y2NzZ3VuaWFmd25lZGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDQzOTQsImV4cCI6MjA5ODU4MDM5NH0.twtoMlF7yHo2af3NCwdyRJTSj2MN_3vhfJ29TGSbjCk"
-          VITE_SUPABASE_URL: "https://c--db2a9864-11eb-49a0-8d48-e654e736409e-prod.lovable.cloud"
-          SUPABASE_URL: "https://c--db2a9864-11eb-49a0-8d48-e654e736409e-prod.lovable.cloud"
+          VITE_SUPABASE_PROJECT_ID: "iouwjbxwdrvdxqxwwrnx"
+          VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_nfUng1bum5isrPIezJwmpQ_7QtQErag"
+          VITE_SUPABASE_URL: "https://iouwjbxwdrvdxqxwwrnx.supabase.co"
+          SUPABASE_URL: "https://iouwjbxwdrvdxqxwwrnx.supabase.co"
           SUPABASE_SERVICE_ROLE_KEY: "dummy"
-          SUPABASE_PUBLISHABLE_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6Y2NzZ3VuaWFmd25lZGxwc21nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDQzOTQsImV4cCI6MjA5ODU4MDM5NH0.twtoMlF7yHo2af3NCwdyRJTSj2MN_3vhfJ29TGSbjCk"
+          SUPABASE_PUBLISHABLE_KEY: "sb_publishable_nfUng1bum5isrPIezJwmpQ_7QtQErag"
           # The Android build ships a static client bundle with no server behind it,
           # so every server function call (all Turso-backed data calls) is rewritten
           # at runtime to hit this deployed origin instead of a relative path — see
@@ -91,3 +93,20 @@ jobs:
         with:
           name: app-release.aab
           path: android/app/build/outputs/bundle/release/app-release.aab
+
+      # actions/upload-artifact stores on Azure Blob Storage, which some
+      # environments (including Claude's own sandbox) can't reach. A GitHub
+      # Release asset is served from a different, more widely-reachable host,
+      # so publish one too.
+      - name: Publish build to a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-build-${{ github.run_number }}"
+          gh release create "$TAG" \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            android/app/build/outputs/bundle/release/app-release.aab \
+            --repo "${{ github.repository }}" \
+            --title "Android build #${{ github.run_number }}" \
+            --notes "Automated build from commit ${{ github.sha }}." \
+            --prerelease
