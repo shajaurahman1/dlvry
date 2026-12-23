@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout code
@@ -91,3 +93,20 @@ jobs:
         with:
           name: app-release.aab
           path: android/app/build/outputs/bundle/release/app-release.aab
+
+      # actions/upload-artifact stores on Azure Blob Storage, which some
+      # environments (including Claude's own sandbox) can't reach. A GitHub
+      # Release asset is served from a different, more widely-reachable host,
+      # so publish one too.
+      - name: Publish build to a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-build-${{ github.run_number }}"
+          gh release create "$TAG" \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            android/app/build/outputs/bundle/release/app-release.aab \
+            --repo "${{ github.repository }}" \
+            --title "Android build #${{ github.run_number }}" \
+            --notes "Automated build from commit ${{ github.sha }}." \
+            --prerelease
