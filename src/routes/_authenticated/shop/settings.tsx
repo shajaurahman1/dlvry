@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/metadata";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { useAuth } from "@/lib/auth";
 import { getMyShop, upsertMyShop, listBlockedDrivers, unblockDriver } from "@/lib/shop.functions";
@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 import { CURRENCIES, currencyForCountry, timeAgo } from "@/lib/orders";
 import type { PickedLocation } from "@/components/location-picker";
-import { UserX } from "lucide-react";
+import { UserX, QrCode, ChevronRight } from "lucide-react";
 
 const LocationPicker = lazy(() =>
   import("@/components/location-picker").then((m) => ({ default: m.LocationPicker })),
@@ -327,6 +327,24 @@ function ShopSettings() {
           </Button>
         </div>
       </form>
+
+      <div className="mt-8">
+        <Link
+          to="/shop/qr-poster"
+          className="market-tap card-soft flex items-center gap-3 p-4"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <QrCode className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Your shop's QR poster</p>
+            <p className="text-xs text-muted-foreground">
+              Download and print — customers scan it to see your offers
+            </p>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </Link>
+      </div>
 
       <div className="mt-8">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">

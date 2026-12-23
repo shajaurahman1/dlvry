@@ -11,7 +11,7 @@ export interface Offer {
   price: number;
   unit: string | null;
   duration: "day" | "week" | "month";
-  distance_km: number;
+  distance_km: number | null;
   shop_name: string;
   currency: string | null;
 }
@@ -74,7 +74,9 @@ export function OfferCard({
             {fmtCurrency(offer.price, offer.currency)}
             {offer.unit ? `/${offer.unit}` : ""}
           </span>
-          <span className="text-xs text-muted-foreground">· {offer.distance_km.toFixed(1)} km</span>
+          {offer.distance_km != null && (
+            <span className="text-xs text-muted-foreground">· {offer.distance_km.toFixed(1)} km</span>
+          )}
         </div>
         <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
           {DURATION_LABEL[offer.duration]}
