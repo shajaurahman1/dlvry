@@ -65,7 +65,22 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
     label: "Food",
     photo: foodPhoto,
     gradient: "from-orange-400 to-red-500",
-    keywords: ["food", "restaurant", "meal", "biryani", "curry", "parotta"],
+    keywords: [
+      "food",
+      "restaurant",
+      "meal",
+      "biryani",
+      "curry",
+      "parotta",
+      "shawarma",
+      "kebab",
+      "roll",
+      "sandwich",
+      "burger",
+      "pizza",
+      "noodles",
+      "snack",
+    ],
   },
   {
     slug: "tuition",
@@ -92,7 +107,11 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
 
 export function guessCategory(itemName: string): MarketCategory {
   const term = itemName.toLowerCase();
-  return MARKET_CATEGORIES.find((c) => c.keywords.some((k) => term.includes(k))) ?? MARKET_CATEGORIES[0];
+  const match = MARKET_CATEGORIES.find((c) => c.keywords.some((k) => term.includes(k)));
+  // Falling back to the first category (Grocery) for anything unrecognized
+  // made unrelated items — a shawarma, a haircut — look grocery-themed for
+  // no reason. Food is the safer generic bucket on a shop-offers app.
+  return match ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
 }
 
 export function getCategoryBySlug(slug: string): MarketCategory | undefined {
