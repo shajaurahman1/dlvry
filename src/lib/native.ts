@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { isNativeApp } from "@/lib/platform";
 import { initPushNotifications } from "@/lib/push";
+import { consumeInstallReferrerShopId } from "@/lib/install-referrer";
 
 const ROOT_PATHS = ["/", "/auth", "/onboarding", "/shop", "/driver", "/admin"];
 
@@ -20,6 +21,10 @@ export function useNativeShell() {
     initPushNotifications();
     let remove: (() => void) | undefined;
     let lastBackPress = 0;
+
+    void consumeInstallReferrerShopId().then((shopId) => {
+      if (shopId) router.navigate({ to: "/market/shop/$id", params: { id: shopId } });
+    });
 
     void (async () => {
       try {

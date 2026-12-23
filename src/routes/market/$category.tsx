@@ -59,7 +59,9 @@ function CategoryPage() {
         for (const res of results) {
           for (const o of res as unknown as Offer[]) byId.set(o.id, o);
         }
-        setOffers(Array.from(byId.values()).sort((a, b) => a.distance_km - b.distance_km));
+        setOffers(
+          Array.from(byId.values()).sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0)),
+        );
       })
       .catch((err) => toast.error(errorMessage(err, "Couldn't load offers.")))
       .finally(() => setLoadingOffers(false));

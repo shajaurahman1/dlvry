@@ -27,8 +27,10 @@ import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authenticated/driver/settings'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop/index'
 import { Route as AuthenticatedShopOffersRouteImport } from './routes/_authenticated/shop/offers'
+import { Route as AuthenticatedShopQrPosterRouteImport } from './routes/_authenticated/shop/qr-poster'
 import { Route as AuthenticatedShopSettingsRouteImport } from './routes/_authenticated/shop/settings'
 import { Route as MarketOfferIdRouteImport } from './routes/market/offer/$id'
+import { Route as MarketShopIdRouteImport } from './routes/market/shop/$id'
 import { Route as ApiPublicPushSendRouteImport } from './routes/api/public/push/send'
 
 const IndexRoute = IndexRouteImport.update({
@@ -122,6 +124,12 @@ const AuthenticatedShopOffersRoute = AuthenticatedShopOffersRouteImport.update({
   path: '/shop/offers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShopQrPosterRoute =
+  AuthenticatedShopQrPosterRouteImport.update({
+    id: '/shop/qr-poster',
+    path: '/shop/qr-poster',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedShopSettingsRoute =
   AuthenticatedShopSettingsRouteImport.update({
     id: '/shop/settings',
@@ -131,6 +139,11 @@ const AuthenticatedShopSettingsRoute =
 const MarketOfferIdRoute = MarketOfferIdRouteImport.update({
   id: '/offer/$id',
   path: '/offer/$id',
+  getParentRoute: () => MarketRouteRoute,
+} as any)
+const MarketShopIdRoute = MarketShopIdRouteImport.update({
+  id: '/shop/$id',
+  path: '/shop/$id',
   getParentRoute: () => MarketRouteRoute,
 } as any)
 const ApiPublicPushSendRoute = ApiPublicPushSendRouteImport.update({
@@ -154,8 +167,10 @@ export interface FileRoutesByFullPath {
   '/market/': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
+  '/shop/qr-poster': typeof AuthenticatedShopQrPosterRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
   '/market/offer/$id': typeof MarketOfferIdRoute
+  '/market/shop/$id': typeof MarketShopIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/driver/': typeof AuthenticatedDriverIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
@@ -175,8 +190,10 @@ export interface FileRoutesByTo {
   '/market': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
+  '/shop/qr-poster': typeof AuthenticatedShopQrPosterRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
   '/market/offer/$id': typeof MarketOfferIdRoute
+  '/market/shop/$id': typeof MarketShopIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/driver': typeof AuthenticatedDriverIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
@@ -199,8 +216,10 @@ export interface FileRoutesById {
   '/market/': typeof MarketIndexRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
+  '/_authenticated/shop/qr-poster': typeof AuthenticatedShopQrPosterRoute
   '/_authenticated/shop/settings': typeof AuthenticatedShopSettingsRoute
   '/market/offer/$id': typeof MarketOfferIdRoute
+  '/market/shop/$id': typeof MarketShopIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
@@ -223,8 +242,10 @@ export interface FileRouteTypes {
     | '/market/'
     | '/driver/settings'
     | '/shop/offers'
+    | '/shop/qr-poster'
     | '/shop/settings'
     | '/market/offer/$id'
+    | '/market/shop/$id'
     | '/admin/'
     | '/driver/'
     | '/shop/'
@@ -244,8 +265,10 @@ export interface FileRouteTypes {
     | '/market'
     | '/driver/settings'
     | '/shop/offers'
+    | '/shop/qr-poster'
     | '/shop/settings'
     | '/market/offer/$id'
+    | '/market/shop/$id'
     | '/admin'
     | '/driver'
     | '/shop'
@@ -267,8 +290,10 @@ export interface FileRouteTypes {
     | '/market/'
     | '/_authenticated/driver/settings'
     | '/_authenticated/shop/offers'
+    | '/_authenticated/shop/qr-poster'
     | '/_authenticated/shop/settings'
     | '/market/offer/$id'
+    | '/market/shop/$id'
     | '/_authenticated/admin/'
     | '/_authenticated/driver/'
     | '/_authenticated/shop/'
@@ -417,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopOffersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shop/qr-poster': {
+      id: '/_authenticated/shop/qr-poster'
+      path: '/shop/qr-poster'
+      fullPath: '/shop/qr-poster'
+      preLoaderRoute: typeof AuthenticatedShopQrPosterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shop/settings': {
       id: '/_authenticated/shop/settings'
       path: '/shop/settings'
@@ -429,6 +461,13 @@ declare module '@tanstack/react-router' {
       path: '/offer/$id'
       fullPath: '/market/offer/$id'
       preLoaderRoute: typeof MarketOfferIdRouteImport
+      parentRoute: typeof MarketRouteRoute
+    }
+    '/market/shop/$id': {
+      id: '/market/shop/$id'
+      path: '/shop/$id'
+      fullPath: '/market/shop/$id'
+      preLoaderRoute: typeof MarketShopIdRouteImport
       parentRoute: typeof MarketRouteRoute
     }
     '/api/public/push/send': {
@@ -445,6 +484,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedDriverSettingsRoute: typeof AuthenticatedDriverSettingsRoute
   AuthenticatedShopOffersRoute: typeof AuthenticatedShopOffersRoute
+  AuthenticatedShopQrPosterRoute: typeof AuthenticatedShopQrPosterRoute
   AuthenticatedShopSettingsRoute: typeof AuthenticatedShopSettingsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedDriverIndexRoute: typeof AuthenticatedDriverIndexRoute
@@ -455,6 +495,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedDriverSettingsRoute: AuthenticatedDriverSettingsRoute,
   AuthenticatedShopOffersRoute: AuthenticatedShopOffersRoute,
+  AuthenticatedShopQrPosterRoute: AuthenticatedShopQrPosterRoute,
   AuthenticatedShopSettingsRoute: AuthenticatedShopSettingsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedDriverIndexRoute: AuthenticatedDriverIndexRoute,
@@ -468,12 +509,14 @@ interface MarketRouteRouteChildren {
   MarketCategoryRoute: typeof MarketCategoryRoute
   MarketIndexRoute: typeof MarketIndexRoute
   MarketOfferIdRoute: typeof MarketOfferIdRoute
+  MarketShopIdRoute: typeof MarketShopIdRoute
 }
 
 const MarketRouteRouteChildren: MarketRouteRouteChildren = {
   MarketCategoryRoute: MarketCategoryRoute,
   MarketIndexRoute: MarketIndexRoute,
   MarketOfferIdRoute: MarketOfferIdRoute,
+  MarketShopIdRoute: MarketShopIdRoute,
 }
 
 const MarketRouteRouteWithChildren = MarketRouteRoute._addFileChildren(

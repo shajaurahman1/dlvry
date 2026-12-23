@@ -216,6 +216,61 @@ export const getOffer = createServerFn({ method: "GET" })
     };
   });
 
+interface ShopProfileRow {
+  id: string;
+  shop_name: string;
+  shop_category: string;
+  address: string;
+  shop_phone: string | null;
+  shop_photo_url: string | null;
+  rating_avg: number;
+  rating_count: number;
+  currency: string | null;
+}
+
+const ShopProfileInput = z.object({ id: z.string().min(1) });
+
+export const getShopProfile = createServerFn({ method: "GET" })
+  .validator((input: z.infer<typeof ShopProfileInput>) => ShopProfileInput.parse(input))
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const shopRes = await db.execute({
+      sql: `SELECT id, shop_name, shop_category, address, shop_phone, shop_photo_url,
+                   rating_avg, rating_count, currency
+            FROM shopkeepers WHERE id = ? AND approval_status = 'approved'`,
+      args: [data.id],
+    });
+    const shop = (toPlainRows(shopRes.rows) as unknown as ShopProfileRow[])[0];
+    if (!shop) throw new Error("Shop not found");
+
+    const offersRes = await db.execute({
+      sql: `SELECT id, shop_id, item_name, price, unit, duration, posted_at, expires_at
+            FROM offers
+            WHERE shop_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+            ORDER BY posted_at DESC`,
+      args: [data.id],
+    });
+    const offers = toPlainRows(offersRes.rows) as unknown as Array<{
+      id: string;
+      shop_id: string;
+      item_name: string;
+      price: number;
+      unit: string | null;
+      duration: string;
+    }>;
+
+    return {
+      shop,
+      offers: offers.map((o) => ({
+        ...o,
+        shop_name: shop.shop_name,
+        currency: shop.currency,
+        distance_km: null as number | null,
+      })),
+    };
+  });
+
 // ---- Following a shop ----
 
 export const followShop = createServerFn({ method: "POST" })

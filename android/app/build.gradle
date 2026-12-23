@@ -70,6 +70,11 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Lets a fresh install read back the "referrer" string Play Store was given
+    // on the install link (see InstallReferrerPlugin), so a QR code that sends
+    // a new user through the Play Store install flow can still land them on
+    // the specific shop's page afterward, on first launch.
+    implementation "com.android.installreferrer:installreferrer:2.2"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
