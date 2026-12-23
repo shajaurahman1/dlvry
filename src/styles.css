@@ -199,6 +199,12 @@ a:active .moveby-logo img, button:active .moveby-logo img { transform: scale(0.9
   .card-soft.market-tap:hover, .card-elevated.market-tap:hover { transform: translateY(-3px); box-shadow: var(--shadow-elevated); }
 }
 @media (max-width: 640px) { .home-logo { font-size: 48px; } .story-wheel { height: 450px; } .story-slide { flex-basis: 250px; padding-inline: 2px; } .story-card { padding: 22px; } }
+.poster-wheel { overflow: hidden; cursor: grab; touch-action: pan-y pinch-zoom; mask-image: linear-gradient(to right, transparent, var(--foreground) 6%, var(--foreground) 94%, transparent); }
+.poster-wheel:active { cursor: grabbing; }
+.poster-wheel:focus-visible { outline: 2px solid var(--ring); outline-offset: 5px; }
+.poster-track { display: flex; }
+.poster-slide { flex: 0 0 280px; min-width: 0; padding: 4px 10px; }
+.poster-card { border-radius: 2rem; padding: 28px; color: #fff; box-shadow: var(--shadow-elevated); }
 @media (prefers-reduced-motion: reduce) {
   .moveby-logo img { transition: none; }
   .market-card-enter, .market-bell-pop { animation: none; }

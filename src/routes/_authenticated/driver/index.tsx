@@ -18,7 +18,6 @@ import {
   clearDriverHistory,
   getNearbyActiveShopCount,
 } from "@/lib/orders.functions";
-import { RoleSwitchButton } from "@/components/role-switch-button";
 import { AppShell } from "@/components/app-shell";
 import { NotificationPromptCard } from "@/components/notification-prompt-card";
 import { BatteryOptimizationPrompt } from "@/components/battery-optimization-prompt";
@@ -483,7 +482,6 @@ function DriverDashboard() {
           </div>
 
           <div className="mb-6 flex flex-wrap justify-end gap-2">
-            <RoleSwitchButton targetRole="shopkeeper" />
             <Button
               variant="outline"
               className="rounded-full"

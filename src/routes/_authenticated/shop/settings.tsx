@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 import { CURRENCIES, currencyForCountry, timeAgo } from "@/lib/orders";
 import type { PickedLocation } from "@/components/location-picker";
-import { UserX, QrCode, ChevronRight } from "lucide-react";
+import { UserX, QrCode, ChevronRight, Store } from "lucide-react";
 
 const LocationPicker = lazy(() =>
   import("@/components/location-picker").then((m) => ({ default: m.LocationPicker })),
@@ -179,6 +179,10 @@ function ShopSettings() {
                   "bakery",
                   "stationery",
                   "electronics",
+                  "tuition",
+                  "plumber",
+                  "electrician",
+                  "salon",
                   "other",
                 ].map((c) => (
                   <SelectItem key={c} value={c} className="capitalize">
@@ -328,7 +332,7 @@ function ShopSettings() {
         </div>
       </form>
 
-      <div className="mt-8">
+      <div className="mt-8 space-y-2">
         <Link
           to="/shop/qr-poster"
           className="market-tap card-soft flex items-center gap-3 p-4"
@@ -341,6 +345,16 @@ function ShopSettings() {
             <p className="text-xs text-muted-foreground">
               Download and print — customers scan it to see your offers
             </p>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </Link>
+        <Link to="/market" className="market-tap card-soft flex items-center gap-3 p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <Store className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Browse Moveby Market</p>
+            <p className="text-xs text-muted-foreground">See what customers see</p>
           </div>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         </Link>

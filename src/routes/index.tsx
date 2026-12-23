@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
+import { ServicePosterCarousel } from "@/components/market/service-poster-carousel";
 import {
   Search,
   ArrowRight,
@@ -465,6 +466,8 @@ function MarketHome() {
             ))}
           </div>
         </section>
+
+        <ServicePosterCarousel />
 
         <div className="flex flex-col gap-4 py-2">
           <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />

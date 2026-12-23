@@ -15,7 +15,6 @@ import {
   expireStaleOrders,
   getNearbyOnlineDriverCount,
 } from "@/lib/orders.functions";
-import { RoleSwitchButton } from "@/components/role-switch-button";
 import { AppShell } from "@/components/app-shell";
 import { NotificationPromptCard } from "@/components/notification-prompt-card";
 import { Button } from "@/components/ui/button";
@@ -243,18 +242,10 @@ function ShopDashboard() {
       }
     >
       <NotificationPromptCard />
-      {/* Kept out of AppShell's title row (which doesn't wrap) so these
-          don't get squeezed next to "Dispatch" and force the page to
+      {/* Kept out of AppShell's title row (which doesn't wrap) so this
+          doesn't get squeezed next to "Dispatch" and force the page to
           scroll sideways on narrow screens. */}
-      <div className="mb-6 flex flex-wrap justify-end gap-2">
-        <RoleSwitchButton targetRole="driver" />
-        <Button
-          variant="outline"
-          className="h-11 rounded-full px-4 text-xs font-semibold sm:text-sm"
-          onClick={() => navigate({ to: "/shop/offers" })}
-        >
-          <ShoppingBasket className="mr-1.5 h-4 w-4" /> Market offers
-        </Button>
+      <div className="mb-6 flex justify-end">
         <Button
           variant="outline"
           size="icon"
@@ -323,6 +314,14 @@ function ShopDashboard() {
           />
         </DialogContent>
       </Dialog>
+
+      <Button
+        variant="secondary"
+        className="mb-8 h-16 w-full rounded-2xl text-base font-bold shadow-soft"
+        onClick={() => navigate({ to: "/shop/offers" })}
+      >
+        <ShoppingBasket className="mr-2 h-5 w-5" /> MARKET OFFERS
+      </Button>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
