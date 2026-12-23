@@ -205,6 +205,11 @@ a:active .moveby-logo img, button:active .moveby-logo img { transform: scale(0.9
 .poster-track { display: flex; }
 .poster-slide { flex: 0 0 280px; min-width: 0; padding: 4px 10px; }
 .poster-card { border-radius: 2rem; padding: 28px; color: #fff; box-shadow: var(--shadow-elevated); }
+.biztype-wheel { overflow: hidden; cursor: grab; touch-action: pan-y pinch-zoom; mask-image: linear-gradient(to right, transparent, var(--foreground) 4%, var(--foreground) 96%, transparent); }
+.biztype-wheel:active { cursor: grabbing; }
+.biztype-wheel:focus-visible { outline: 2px solid var(--ring); outline-offset: 5px; }
+.biztype-track { display: flex; }
+.biztype-slide { flex: 0 0 84px; min-width: 0; padding: 2px 6px; }
 @media (prefers-reduced-motion: reduce) {
   .moveby-logo img { transition: none; }
   .market-card-enter, .market-bell-pop { animation: none; }
