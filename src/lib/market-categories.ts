@@ -8,6 +8,21 @@ import foodPhoto from "@/assets/market/food.webp";
 import tuitionPhoto from "@/assets/market/tuition.webp";
 import electronicsPhoto from "@/assets/market/electronics.webp";
 import shoesPhoto from "@/assets/market/shoes.webp";
+import {
+  ShoppingBasket,
+  Pill,
+  UtensilsCrossed,
+  Croissant,
+  PenTool,
+  Smartphone,
+  GraduationCap,
+  Wrench,
+  Zap,
+  Scissors,
+  Droplet,
+  MoreHorizontal,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface MarketCategory {
   slug: string;
@@ -156,19 +171,25 @@ export const SERVICE_SHOP_CATEGORY_SLUGS = SERVICE_CATEGORIES.map((c) => c.slug)
 
 // Shared by the shop signup form and shop settings page so the list of
 // pickable shop categories can't drift out of sync between the two.
-export const SHOP_CATEGORY_OPTIONS: { value: string; label: string }[] = [
-  { value: "grocery", label: "Grocery" },
-  { value: "pharmacy", label: "Pharmacy" },
-  { value: "restaurant", label: "Restaurant" },
-  { value: "bakery", label: "Bakery" },
-  { value: "stationery", label: "Stationery" },
-  { value: "electronics", label: "Electronics" },
-  { value: "tuition", label: "Tuition" },
-  { value: "plumber", label: "Plumber" },
-  { value: "electrician", label: "Electrician" },
-  { value: "salon", label: "Salon" },
-  { value: "blood-donation", label: "Blood donation" },
-  { value: "other", label: "Other" },
+export interface ShopCategoryOption {
+  value: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+export const SHOP_CATEGORY_OPTIONS: ShopCategoryOption[] = [
+  { value: "grocery", label: "Grocery", icon: ShoppingBasket },
+  { value: "pharmacy", label: "Pharmacy", icon: Pill },
+  { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed },
+  { value: "bakery", label: "Bakery", icon: Croissant },
+  { value: "stationery", label: "Stationery", icon: PenTool },
+  { value: "electronics", label: "Electronics", icon: Smartphone },
+  { value: "tuition", label: "Tuition", icon: GraduationCap },
+  { value: "plumber", label: "Plumber", icon: Wrench },
+  { value: "electrician", label: "Electrician", icon: Zap },
+  { value: "salon", label: "Salon", icon: Scissors },
+  { value: "blood-donation", label: "Blood donation", icon: Droplet },
+  { value: "other", label: "Other", icon: MoreHorizontal },
 ];
 
 export function getServiceCategoryBySlug(slug: string): ServiceCategory | undefined {

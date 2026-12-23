@@ -237,7 +237,7 @@ function MarketHome() {
               to="/auth"
               className="market-tap shrink-0 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-secondary-foreground hover:bg-secondary/90"
             >
-              Sign in as a shopkeeper
+              List your venture
             </Link>
           ) : roles.length === 0 ? (
             <Link
@@ -245,7 +245,7 @@ function MarketHome() {
               search={{ role: "shopkeeper" }}
               className="market-tap shrink-0 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-secondary-foreground hover:bg-secondary/90"
             >
-              List your shop
+              List your venture
             </Link>
           ) : null}
         </div>
@@ -491,22 +491,24 @@ function ShopkeeperPromo({ signedIn, needsRole }: { signedIn: boolean; needsRole
       <span className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
         <Store className="h-5 w-5" />
       </span>
-      <p className="font-display text-lg text-foreground">Would you like to join as a shopkeeper?</p>
-      <p className="-mt-2 text-sm text-muted-foreground">List your offers and reach everyone nearby.</p>
+      <p className="font-display text-lg text-foreground">Got a business, skill, or service?</p>
+      <p className="-mt-2 text-sm text-muted-foreground">
+        Shop, tuition, plumbing, salon, blood donation drive — list it and reach everyone nearby.
+      </p>
       {signedIn ? (
         <Link
           to="/onboarding"
           search={{ role: "shopkeeper" }}
           className="market-tap rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
-          List your shop
+          List your venture
         </Link>
       ) : (
         <Link
           to="/auth"
           className="market-tap rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
-          Sign in as a shopkeeper
+          List your venture
         </Link>
       )}
     </div>

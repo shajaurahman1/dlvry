@@ -69,6 +69,7 @@ import {
   TERMINAL_STATUSES,
 } from "@/lib/orders";
 import { toast } from "sonner";
+import { SERVICE_SHOP_CATEGORY_SLUGS, getServiceCategoryBySlug } from "@/lib/market-categories";
 import type { PickedLocation } from "@/components/location-picker";
 
 const LocationPicker = lazy(() =>
@@ -134,18 +135,25 @@ function ShopDashboard() {
 
   const load = async () => {
     if (!user) return;
-    // Expiring stale "searching" orders used to only happen as a side effect
-    // of a driver's dashboard polling — if no driver happened to be online
-    // at the time, a shop's own expired order just sat there forever with
-    // no driver ever coming. The shop polls too, so it can do this itself.
-    void expireStaleOrders().catch(() => {});
-    const [s, o] = await Promise.all([getMyShop(), listShopOrders()]);
+    const s = await getMyShop();
     setShop(s as Shop | null);
-    setOrders((o ?? []) as unknown as Order[]);
+    // Service businesses (tuition, plumbing, ...) don't dispatch deliveries,
+    // so skip the order-dispatch data entirely — nothing below reads it.
+    const category = (s as Shop | null)?.shop_category;
+    if (!category || !SERVICE_SHOP_CATEGORY_SLUGS.includes(category)) {
+      // Expiring stale "searching" orders used to only happen as a side
+      // effect of a driver's dashboard polling — if no driver happened to
+      // be online at the time, a shop's own expired order just sat there
+      // forever with no driver ever coming. The shop polls too, so it can
+      // do this itself.
+      void expireStaleOrders().catch(() => {});
+      const o = await listShopOrders();
+      setOrders((o ?? []) as unknown as Order[]);
+      void getNearbyOnlineDriverCount()
+        .then((r) => setNearbyDrivers(r.count))
+        .catch(() => {});
+    }
     setDataLoading(false);
-    void getNearbyOnlineDriverCount()
-      .then((r) => setNearbyDrivers(r.count))
-      .catch(() => {});
   };
 
   useEffect(() => {
@@ -221,6 +229,95 @@ function ShopDashboard() {
           <Button className="mt-4 rounded-full" onClick={() => navigate({ to: "/onboarding" })}>
             Set up shop
           </Button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  // A service business (tuition, plumbing, electrician, salon, blood
+  // donation) doesn't take delivery calls or dispatch drivers — its whole
+  // reason to be here is posting offers, so it gets a different dashboard
+  // entirely instead of a "Dispatch" screen with nothing to dispatch.
+  const isServiceShop = SERVICE_SHOP_CATEGORY_SLUGS.includes(shop.shop_category);
+  const serviceCategory = isServiceShop ? getServiceCategoryBySlug(shop.shop_category) : undefined;
+
+  if (isServiceShop) {
+    return (
+      <AppShell subtitle={shop.shop_name} title="My offers">
+        <NotificationPromptCard />
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/market" })}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            <Store className="h-3.5 w-3.5" /> Browse Moveby Market
+          </button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-11 w-11 shrink-0 rounded-full"
+            onClick={() => navigate({ to: "/shop/settings" })}
+            aria-label="Edit shop"
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="card-elevated mb-6 flex items-center gap-4 p-5">
+          {shop.shop_photo_url ? (
+            <img
+              src={shop.shop_photo_url}
+              alt={shop.shop_name}
+              className="h-14 w-14 rounded-2xl object-cover"
+            />
+          ) : (
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-lg font-black text-primary">
+              {shop.shop_name.charAt(0)}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-lg font-bold">{shop.shop_name}</p>
+            <p className="text-xs capitalize text-muted-foreground">
+              {serviceCategory?.label ?? shop.shop_category}
+            </p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+              shop.approval_status === "blocked"
+                ? "bg-destructive/10 text-destructive"
+                : "bg-primary/15 text-primary"
+            }`}
+          >
+            {shop.approval_status === "blocked" ? "Blocked" : "Active"}
+          </span>
+        </div>
+
+        {shop.approval_status === "blocked" && (
+          <div className="mb-6 card-soft border-destructive/40 bg-destructive/10 p-4">
+            <p className="text-sm font-medium">Your account has been blocked</p>
+            <p className="mt-1 text-xs text-muted-foreground">Please contact support.</p>
+          </div>
+        )}
+
+        <Button
+          disabled={shop.approval_status === "blocked"}
+          className={`mb-6 h-16 w-full rounded-2xl bg-gradient-to-br text-base font-bold text-white shadow-soft hover:opacity-90 ${
+            serviceCategory?.gradient ?? "from-primary to-primary"
+          }`}
+          onClick={() => navigate({ to: "/shop/offers" })}
+        >
+          <ShoppingBasket className="mr-2 h-5 w-5" /> LIST A NEW OFFER
+        </Button>
+
+        <div className="card-soft p-5 text-sm text-muted-foreground">
+          <p className="font-semibold text-foreground">
+            This is where {serviceCategory?.label ?? "your service"} reaches the neighborhood.
+          </p>
+          <p className="mt-1.5">
+            Post up to 3 offers at a time — each one shows up in the home page's service carousel
+            and stays live for as long as you set, no stock photos or delivery dispatch needed.
+          </p>
         </div>
       </AppShell>
     );

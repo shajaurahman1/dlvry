@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
 import { currencyForCountry } from "@/lib/orders";
 import { getPositionOnce, reverseGeocodeLookup } from "@/lib/geo";
-import { SHOP_CATEGORY_OPTIONS } from "@/lib/market-categories";
+import { BusinessTypeWheel } from "@/components/business-type-wheel";
 import type { PickedLocation } from "@/components/location-picker";
 
 const LocationPicker = lazy(() =>
@@ -136,6 +136,7 @@ function ShopkeeperForm({
     if (!coords) return toast.error("Choose your shop location (GPS or map) first");
     if (!f.shop_name.trim() || !f.address.trim())
       return toast.error("Shop name and address are required");
+    if (!f.shop_category.trim()) return toast.error("Tell us what kind of business you are");
     setBusy(true);
     try {
       // Sequential, not concurrent: two server-fn calls fired together via
@@ -148,7 +149,7 @@ function ShopkeeperForm({
       await upsertMyShop({
         data: {
           shop_name: f.shop_name,
-          shop_category: f.shop_category,
+          shop_category: f.shop_category.trim(),
           address: f.address,
           latitude: coords.lat,
           longitude: coords.lng,
@@ -184,19 +185,11 @@ function ShopkeeperForm({
             required
           />
         </Field>
-        <Field label="Category">
-          <Select value={f.shop_category} onValueChange={(v) => setF({ ...f, shop_category: v })}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SHOP_CATEGORY_OPTIONS.map((c) => (
-                <SelectItem key={c.value} value={c.value}>
-                  {c.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <Field label="What kind of business are you?">
+          <BusinessTypeWheel
+            value={f.shop_category}
+            onChange={(v) => setF({ ...f, shop_category: v })}
+          />
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Phone">

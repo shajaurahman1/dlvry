@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { CURRENCIES, currencyForCountry, timeAgo } from "@/lib/orders";
-import { SHOP_CATEGORY_OPTIONS } from "@/lib/market-categories";
+import { BusinessTypeWheel } from "@/components/business-type-wheel";
 import type { PickedLocation } from "@/components/location-picker";
 import { UserX, QrCode, ChevronRight, Store } from "lucide-react";
 
@@ -114,6 +114,7 @@ function ShopSettings() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!shop || !coords) return;
+    if (!form.shop_category.trim()) return toast.error("Tell us what kind of business you are");
     setBusy(true);
     try {
       await updateProfile({
@@ -123,7 +124,7 @@ function ShopSettings() {
         data: {
           shop_name: form.shop_name,
           address: form.address,
-          shop_category: form.shop_category,
+          shop_category: form.shop_category.trim(),
           owner_name: form.owner_name || undefined,
           shop_phone: form.shop_phone || undefined,
           gst_number: form.gst_number || undefined,
@@ -162,25 +163,16 @@ function ShopSettings() {
             required
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <Label className="text-sm font-medium">Category</Label>
-            <Select
+        <div>
+          <Label className="text-sm font-medium">What kind of business are you?</Label>
+          <div className="mt-1.5">
+            <BusinessTypeWheel
               value={form.shop_category}
-              onValueChange={(v) => setForm({ ...form, shop_category: v })}
-            >
-              <SelectTrigger className="mt-1.5">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SHOP_CATEGORY_OPTIONS.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(v) => setForm({ ...form, shop_category: v })}
+            />
           </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
           <div>
             <Label className="text-sm font-medium">Currency</Label>
             <Select value={form.currency} onValueChange={(v) => setForm({ ...form, currency: v })}>
