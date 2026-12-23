@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import { useAuth } from "@/lib/auth";
 import { useLiveLocation } from "@/lib/geo";
-import { searchOffers, followShop, unfollowShop, listFollowedShopIds } from "@/lib/offers.functions";
+import { offersByCategory, followShop, unfollowShop, listFollowedShopIds } from "@/lib/offers.functions";
 import { errorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
@@ -51,18 +51,8 @@ function CategoryPage() {
     if (loc.status !== "granted" || !loc.coords) return;
     const c = loc.coords;
     setLoadingOffers(true);
-    Promise.all(
-      category.keywords.map((keyword) => searchOffers({ data: { lat: c.lat, lng: c.lng, keyword } })),
-    )
-      .then((results) => {
-        const byId = new Map<string, Offer>();
-        for (const res of results) {
-          for (const o of res as unknown as Offer[]) byId.set(o.id, o);
-        }
-        setOffers(
-          Array.from(byId.values()).sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0)),
-        );
-      })
+    offersByCategory({ data: { lat: c.lat, lng: c.lng, category: category.slug } })
+      .then((res) => setOffers(res as unknown as Offer[]))
       .catch((err) => toast.error(errorMessage(err, "Couldn't load offers.")))
       .finally(() => setLoadingOffers(false));
   }, [loc.status, loc.coords?.lat, loc.coords?.lng, category]);

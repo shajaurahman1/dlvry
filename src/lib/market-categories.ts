@@ -80,6 +80,21 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
       "pizza",
       "noodles",
       "snack",
+      // Cooking-style words — these mark a prepared dish rather than a raw
+      // ingredient, so "chicken 65" or "beef fry" route here instead of
+      // Meat/Fish/Grocery even though they also contain a raw-ingredient word.
+      "fry",
+      "fried",
+      "roast",
+      "masala",
+      "gravy",
+      "tikka",
+      "cutlet",
+      "stew",
+      "thoran",
+      "varutharacha",
+      "ularthiyathu",
+      "65",
     ],
   },
   {
@@ -129,23 +144,182 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     gradient: "from-blue-700 to-slate-900",
   },
   { slug: "salon", label: "Salon", headline: "Salon available", gradient: "from-indigo-600 to-blue-800" },
+  {
+    slug: "blood-donation",
+    label: "Blood donation",
+    headline: "Blood donors available",
+    gradient: "from-red-600 to-rose-800",
+  },
 ];
 
 export const SERVICE_SHOP_CATEGORY_SLUGS = SERVICE_CATEGORIES.map((c) => c.slug);
+
+// Shared by the shop signup form and shop settings page so the list of
+// pickable shop categories can't drift out of sync between the two.
+export const SHOP_CATEGORY_OPTIONS: { value: string; label: string }[] = [
+  { value: "grocery", label: "Grocery" },
+  { value: "pharmacy", label: "Pharmacy" },
+  { value: "restaurant", label: "Restaurant" },
+  { value: "bakery", label: "Bakery" },
+  { value: "stationery", label: "Stationery" },
+  { value: "electronics", label: "Electronics" },
+  { value: "tuition", label: "Tuition" },
+  { value: "plumber", label: "Plumber" },
+  { value: "electrician", label: "Electrician" },
+  { value: "salon", label: "Salon" },
+  { value: "blood-donation", label: "Blood donation" },
+  { value: "other", label: "Other" },
+];
 
 export function getServiceCategoryBySlug(slug: string): ServiceCategory | undefined {
   return SERVICE_CATEGORIES.find((c) => c.slug === slug);
 }
 
-export function guessCategory(itemName: string): MarketCategory {
-  const term = itemName.toLowerCase();
-  const match = MARKET_CATEGORIES.find((c) => c.keywords.some((k) => term.includes(k)));
-  // Falling back to the first category (Grocery) for anything unrecognized
-  // made unrelated items — a shawarma, a haircut — look grocery-themed for
-  // no reason. Food is the safer generic bucket on a shop-offers app.
-  return match ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
-}
-
 export function getCategoryBySlug(slug: string): MarketCategory | undefined {
   return MARKET_CATEGORIES.find((c) => c.slug === slug);
+}
+
+// ---- Recognition + autocorrect ----
+// A shopkeeper typing their own item name is the only input here — no
+// category dropdown, no fixed item list — so two things can go wrong:
+// a common misspelling ("shawerma") reads as a different word entirely,
+// and a correctly-spelled-but-unlisted word (a dish we've never seen)
+// has nothing to match against. WORD_CORRECTIONS fixes the first by
+// rewriting known misspellings to their standard spelling before anything
+// else runs; fuzzyCategoryMatch fixes the second with small-edit-distance
+// matching against each category's own keyword list, so close variants we
+// didn't anticipate still land in the right section instead of the
+// catch-all Food bucket.
+const WORD_CORRECTIONS: Record<string, string> = {
+  shawerma: "shawarma",
+  shawrma: "shawarma",
+  shourma: "shawarma",
+  shoarma: "shawarma",
+  sharwama: "shawarma",
+  shawarama: "shawarma",
+  briyani: "biryani",
+  biriyani: "biryani",
+  biriani: "biryani",
+  buriyani: "biryani",
+  beriyani: "biryani",
+  porotta: "parotta",
+  parota: "parotta",
+  porota: "parotta",
+  kabab: "kebab",
+  kebabs: "kebab",
+  burgar: "burger",
+  pizzaa: "pizza",
+  piza: "pizza",
+  sandwhich: "sandwich",
+  sandwitch: "sandwich",
+  nudles: "noodles",
+  noodels: "noodles",
+  vegtable: "vegetable",
+  vegtables: "vegetables",
+  tution: "tuition",
+  tuiton: "tuition",
+  electrician: "electrician",
+  electritian: "electrician",
+  elctrician: "electrician",
+  plummer: "plumber",
+  plumer: "plumber",
+};
+
+function titleCaseLike(original: string, corrected: string): string {
+  if (!original) return corrected;
+  const firstIsUpper = original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase();
+  return firstIsUpper ? corrected[0].toUpperCase() + corrected.slice(1) : corrected;
+}
+
+/** Rewrites known misspellings to their standard spelling, word by word, keeping the rest of the text (spacing, casing of other words) untouched. */
+export function autocorrectItemName(rawName: string): string {
+  return rawName.replace(/[A-Za-z]+/g, (word) => {
+    const fix = WORD_CORRECTIONS[word.toLowerCase()];
+    return fix ? titleCaseLike(word, fix) : word;
+  });
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const row = [i];
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(row[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    prev = row;
+  }
+  return prev[n];
+}
+
+/**
+ * Catches close variants of a keyword that WORD_CORRECTIONS doesn't know
+ * about by name — a short edit distance scaled to word length. Both the
+ * input word and the keyword must be at least 6 letters before they're
+ * compared at all: short common words ("pork", "egg", "work", "fork") sit
+ * only 1 edit apart from each other, so fuzzy-matching them produces
+ * nonsense hits (a plumber's "work" nearly matching "pork"). Long, specific
+ * words ("chicken", "electrician", "vegetable") don't have that problem.
+ */
+function fuzzyCategoryMatch(term: string): MarketCategory | undefined {
+  const words = term.split(/\s+/).filter((w) => w.length >= 6);
+  let best: { category: MarketCategory; dist: number } | undefined;
+  for (const category of categoriesInMatchOrder()) {
+    for (const keyword of category.keywords) {
+      if (keyword.length < 6) continue;
+      const threshold = keyword.length <= 7 ? 1 : 2;
+      for (const word of words) {
+        const dist = levenshtein(word, keyword);
+        if (dist <= threshold && (!best || dist < best.dist)) best = { category, dist };
+      }
+    }
+  }
+  return best?.category;
+}
+
+// Checked in this order, not MARKET_CATEGORIES' own (display) order. A dish
+// name is a much stronger signal of what's actually being sold than a bare
+// ingredient word — "Chicken biryani" must land in Food, not Meat, even
+// though "chicken" is also a Meat keyword. Grocery/meat/fish/bakery's own
+// ingredient-style keywords go last so a prepared dish never loses to them.
+const CATEGORY_MATCH_PRIORITY = [
+  "food",
+  "tuition",
+  "fashion",
+  "hardware",
+  "electronics",
+  "shoes",
+  "bakery",
+  "grocery",
+  "meat",
+  "fish",
+];
+
+function categoriesInMatchOrder(): MarketCategory[] {
+  const bySlug = new Map(MARKET_CATEGORIES.map((c) => [c.slug, c] as const));
+  const ordered = CATEGORY_MATCH_PRIORITY.map((slug) => bySlug.get(slug)).filter(
+    (c): c is MarketCategory => !!c,
+  );
+  const remaining = MARKET_CATEGORIES.filter((c) => !CATEGORY_MATCH_PRIORITY.includes(c.slug));
+  return [...ordered, ...remaining];
+}
+
+export interface RecognizedItem {
+  /** The item name to store and display, with known misspellings fixed. */
+  correctedName: string;
+  category: MarketCategory;
+}
+
+/** Autocorrects the item name and works out which Market section it belongs in — exact keyword match first, then a typo-tolerant fallback, then the generic Food bucket. */
+export function recognizeItem(rawName: string): RecognizedItem {
+  const correctedName = autocorrectItemName(rawName);
+  const term = correctedName.toLowerCase();
+  const exact = categoriesInMatchOrder().find((c) => c.keywords.some((k) => term.includes(k)));
+  const category = exact ?? fuzzyCategoryMatch(term) ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
+  return { correctedName, category };
 }

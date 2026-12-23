@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
+import { Bell, ImageOff } from "lucide-react";
 import { fmtCurrency } from "@/lib/orders";
-import { guessCategory } from "@/lib/market-categories";
+import { getCategoryBySlug } from "@/lib/market-categories";
 
 export interface Offer {
   id: string;
   shop_id: string;
   item_name: string;
+  category: string | null;
+  photo_url: string | null;
   price: number;
   unit: string | null;
   duration: "day" | "week" | "month";
@@ -34,7 +36,7 @@ export function OfferCard({
   onToggleFollow: () => void;
 }) {
   const [pop, setPop] = useState(false);
-  const { photo } = guessCategory(offer.item_name);
+  const gradient = getCategoryBySlug(offer.category ?? "")?.gradient ?? "from-slate-400 to-slate-600";
 
   return (
     <Link
@@ -44,7 +46,13 @@ export function OfferCard({
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
       <div className="h-28 w-full overflow-hidden">
-        <img src={photo} alt="" className="h-full w-full object-cover" />
+        {offer.photo_url ? (
+          <img src={offer.photo_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <div className={`grid h-full w-full place-items-center bg-gradient-to-br ${gradient}`}>
+            <ImageOff className="h-6 w-6 text-white/70" />
+          </div>
+        )}
       </div>
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">

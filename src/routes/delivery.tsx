@@ -1,8 +1,7 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { DlvryLogo } from "@/components/brand/logo";
 import { ArrowLeftRight, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useEffect } from "react";
 import { StoryWheel } from "@/components/story-wheel";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/metadata";
@@ -42,23 +41,9 @@ export const Route = createFileRoute("/delivery")({
 });
 
 function DeliveryLanding() {
-  const { user, roles, activeRole, loading } = useAuth();
-  const navigate = useNavigate();
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    if (!loading && user) {
-      if (roles.includes("admin")) navigate({ to: "/admin", replace: true });
-      else if (activeRole === "driver" && roles.includes("driver"))
-        navigate({ to: "/driver", replace: true });
-      else if (activeRole === "shopkeeper" && roles.includes("shopkeeper"))
-        navigate({ to: "/shop", replace: true });
-      else if (roles.includes("shopkeeper")) navigate({ to: "/shop", replace: true });
-      else if (roles.includes("driver")) navigate({ to: "/driver", replace: true });
-      else navigate({ to: "/onboarding", replace: true });
-    }
-  }, [user, roles, activeRole, loading, navigate]);
-
-  if (loading || user) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <DlvryLogo className="animate-pulse text-4xl" />
