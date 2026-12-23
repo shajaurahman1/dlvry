@@ -174,6 +174,25 @@ CREATE INDEX IF NOT EXISTS offers_expires_idx ON offers(expires_at);
 CREATE INDEX IF NOT EXISTS shop_followers_user_idx ON shop_followers(user_id);
 CREATE INDEX IF NOT EXISTS shop_followers_shop_idx ON shop_followers(shop_id);
 
+-- A community blood-donor/blood-request board. Deliberately separate from
+-- shopkeepers/offers: this isn't a venture, just any signed-in person
+-- listing their own blood group to help, or posting a request with a
+-- hospital name. One active listing per kind per person (app-enforced).
+CREATE TABLE IF NOT EXISTS blood_entries (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ kind TEXT NOT NULL CHECK (kind IN ('donor','request')),
+ blood_group TEXT NOT NULL CHECK (blood_group IN ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
+ full_name TEXT NOT NULL, phone TEXT NOT NULL,
+ hospital_name TEXT, notes TEXT,
+ latitude REAL NOT NULL, longitude REAL NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS blood_entries_user_idx ON blood_entries(user_id);
+CREATE INDEX IF NOT EXISTS blood_entries_kind_idx ON blood_entries(kind);
+CREATE INDEX IF NOT EXISTS blood_entries_expires_idx ON blood_entries(expires_at);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);
