@@ -497,6 +497,28 @@ function MarketHome() {
           )}
         </section>
 
+        {/* Browse the market */}
+        <section id="browse" className="scroll-mt-28 py-6">
+          <h2 className="font-display mb-3 text-lg text-foreground">Browse the market</h2>
+          <div className="hscroll -mx-5 px-5 pb-2">
+            {MARKET_CATEGORIES.map((c, i) => (
+              <Link
+                key={c.slug}
+                to="/market/$category"
+                params={{ category: c.slug }}
+                style={{ animationDelay: `${i * 40}ms` }}
+                className="market-tap market-card-enter card-soft w-32 shrink-0 overflow-hidden"
+              >
+                <img src={c.photo} alt="" className="h-28 w-full object-cover" />
+                <div className={`h-1.5 bg-gradient-to-r ${c.gradient}`} />
+                <p className="px-2.5 py-2 text-center text-sm font-bold text-foreground">
+                  {c.label}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Services, card-style and nearby-only — distinct from the big poster
             carousel further down, which isn't filtered by distance */}
         {!activeSearch && loc.status === "granted" && serviceOffers.length > 0 && (
@@ -550,28 +572,6 @@ function MarketHome() {
             </div>
           </section>
         ))}
-
-        {/* Browse the market */}
-        <section id="browse" className="scroll-mt-28 py-6">
-          <h2 className="font-display mb-3 text-lg text-foreground">Browse the market</h2>
-          <div className="hscroll -mx-5 px-5 pb-2">
-            {MARKET_CATEGORIES.map((c, i) => (
-              <Link
-                key={c.slug}
-                to="/market/$category"
-                params={{ category: c.slug }}
-                style={{ animationDelay: `${i * 40}ms` }}
-                className="market-tap market-card-enter card-soft w-32 shrink-0 overflow-hidden"
-              >
-                <img src={c.photo} alt="" className="h-28 w-full object-cover" />
-                <div className={`h-1.5 bg-gradient-to-r ${c.gradient}`} />
-                <p className="px-2.5 py-2 text-center text-sm font-bold text-foreground">
-                  {c.label}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </section>
 
         <div className="flex flex-col gap-4 py-2">
           <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />
