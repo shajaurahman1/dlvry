@@ -26,12 +26,18 @@ function ServiceCategoryCard({ category }: { category: ServiceCategory }) {
   );
 }
 
+// Blood donation already has its own dedicated tab and flow (/blood, donor
+// vs request, no offer/price involved) — showing it again here as a plain
+// "nearby offers" category card would be a confusing second, weaker entry
+// point to the same thing.
+const DIRECTORY_CATEGORIES = SERVICE_CATEGORIES.filter((c) => c.slug !== "blood-donation");
+
 export function ServiceCategoryGrid() {
   return (
     <section className="py-6">
       <h2 className="font-display mb-3 text-lg text-foreground">Browse by service</h2>
       <div className="grid grid-cols-2 gap-3">
-        {SERVICE_CATEGORIES.map((c) => (
+        {DIRECTORY_CATEGORIES.map((c) => (
           <ServiceCategoryCard key={c.slug} category={c} />
         ))}
       </div>
