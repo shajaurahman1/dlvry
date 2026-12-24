@@ -158,7 +158,15 @@ CREATE TABLE IF NOT EXISTS offers (
  unit TEXT,
  duration TEXT NOT NULL CHECK (duration IN ('day','week','month')),
  posted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
- expires_at TEXT NOT NULL
+ expires_at TEXT NOT NULL,
+ -- Added directly against the live database (not via this file) at some point:
+ category TEXT,
+ photo_url TEXT,
+ -- true = a combo/special offer, shown on the home page and market feed;
+ -- false = a plain menu item (e.g. from a menu scan), shown only on the
+ -- shop's own profile page. Existing rows default to true so nothing that
+ -- was already visible disappears from the home page.
+ is_combo INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS shop_followers (

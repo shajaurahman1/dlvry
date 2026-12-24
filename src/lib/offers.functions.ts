@@ -2,13 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_SHOP_CATEGORY_SLUGS, recognizeItem } from "@/lib/market-categories";
+import { STOCK_PHOTO_PATHS, matchStockPhoto } from "@/lib/menu-stock-photos";
 
 // A resized JPEG data URL from the client (see shop/offers.tsx) lands well
 // under this; it's really a backstop against someone posting an
 // unresized/raw photo and bloating every offer list response.
 const MAX_PHOTO_DATA_URL_LENGTH = 400_000;
 
-const MAX_ACTIVE_OFFERS = 3;
+// Two different caps for two different kinds of row in the same table: a
+// combo/special offer is what shows up on the home page and market feed, so
+// it stays small; a plain menu item only ever shows on the shop's own
+// profile, so a restaurant can list a whole menu without bumping into it.
+const MAX_ACTIVE_COMBO_OFFERS = 10;
+const MAX_ACTIVE_MENU_ITEMS = 60;
 
 // Service shops (tuition, plumber, ...) post offers too, but those only ever
 // show as a poster in the home page's service carousel — a "/hr" or
@@ -42,6 +48,13 @@ const OfferInput = z.object({
     .max(MAX_PHOTO_DATA_URL_LENGTH)
     .regex(/^data:image\/(jpeg|png|webp);base64,/)
     .optional(),
+  // A fixed, server-known generic photo (see menu-stock-photos.ts) — never
+  // an arbitrary client-supplied path, so this stays a strict allowlist.
+  stock_photo: z.enum(STOCK_PHOTO_PATHS).optional(),
+  // true (the default) = a combo/special offer, shown on the home page and
+  // market feed like every offer always has been; false = a plain menu
+  // item from a menu scan, shown only on the shop's own profile page.
+  is_combo: z.boolean().default(true),
 });
 
 // ---- Shop side: post and manage offers ----
@@ -56,13 +69,16 @@ export const createOffer = createServerFn({ method: "POST" })
     await requireRole(context.userId, "shopkeeper");
     const { db } = await import("@/integrations/turso/client.server");
 
+    const cap = data.is_combo ? MAX_ACTIVE_COMBO_OFFERS : MAX_ACTIVE_MENU_ITEMS;
     const activeCount = await db.execute({
-      sql: "SELECT COUNT(*) AS n FROM offers WHERE shop_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-      args: [context.userId],
+      sql: "SELECT COUNT(*) AS n FROM offers WHERE shop_id = ? AND is_combo = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+      args: [context.userId, data.is_combo ? 1 : 0],
     });
-    if (Number(activeCount.rows[0]?.n ?? 0) >= MAX_ACTIVE_OFFERS) {
+    if (Number(activeCount.rows[0]?.n ?? 0) >= cap) {
       throw new Error(
-        `You already have ${MAX_ACTIVE_OFFERS} active offers. Remove one before adding another.`,
+        data.is_combo
+          ? `You already have ${cap} active offers. Remove one before adding another.`
+          : `You already have ${cap} menu items listed. Remove one before adding another.`,
       );
     }
 
@@ -70,18 +86,19 @@ export const createOffer = createServerFn({ method: "POST" })
 
     const id = crypto.randomUUID();
     await db.execute({
-      sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
+      sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?)`,
       args: [
         id,
         context.userId,
         correctedName,
         category.slug,
-        data.photo ?? null,
+        data.photo ?? data.stock_photo ?? null,
         data.price,
         data.unit ?? null,
         data.duration,
         DURATION_MODIFIER[data.duration],
+        data.is_combo ? 1 : 0,
       ],
     });
     return { id, item_name: correctedName };
@@ -108,10 +125,11 @@ const ScannedItem = z.object({
 const ScannedMenu = z.object({ items: z.array(ScannedItem).max(40) });
 
 // Reads a shopkeeper's menu photo with Gemini's free tier and turns it into
-// a plain list of {name, price, isCombo} — no photo matching or generation:
-// a combo mentioned on the menu (e.g. "6pc Bucket + Fries + Coke") becomes
-// one item with a combo-ish name, same as how the combo-trial page would
-// describe it, rather than its parts posted separately.
+// a plain list of {name, price, isCombo, stockPhoto} — a combo mentioned on
+// the menu (e.g. "6pc Bucket + Fries + Coke") becomes one item with a
+// combo-ish name rather than its parts posted separately. stockPhoto is a
+// best-effort match against a small generic photo library (see
+// menu-stock-photos.ts); most items won't match anything and get none.
 export const scanMenu = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: z.infer<typeof ScanMenuInput>) => ScanMenuInput.parse(input))
@@ -174,11 +192,15 @@ export const scanMenu = createServerFn({ method: "POST" })
       throw new Error("Couldn't find any priced items on that menu photo.");
     }
     return {
-      items: menu.data.items.map((i) => ({
-        name: i.name.slice(0, 80),
-        price: Math.round(i.price),
-        isCombo: i.isCombo,
-      })),
+      items: menu.data.items.map((i) => {
+        const name = i.name.slice(0, 80);
+        return {
+          name,
+          price: Math.round(i.price),
+          isCombo: i.isCombo,
+          stockPhoto: i.isCombo ? null : matchStockPhoto(name),
+        };
+      }),
     };
   });
 
@@ -189,8 +211,11 @@ export const listMyOffers = createServerFn({ method: "GET" })
       await import("@/integrations/turso/profile-helpers.server");
     await requireRole(context.userId, "shopkeeper");
     const { db } = await import("@/integrations/turso/client.server");
+    // A shop can now have up to MAX_ACTIVE_MENU_ITEMS (60) menu items plus
+    // MAX_ACTIVE_COMBO_OFFERS (10) combos at once — this limit just needs to
+    // comfortably cover that plus some recently-expired rows.
     const res = await db.execute({
-      sql: "SELECT * FROM offers WHERE shop_id = ? ORDER BY posted_at DESC LIMIT 20",
+      sql: "SELECT * FROM offers WHERE shop_id = ? ORDER BY posted_at DESC LIMIT 100",
       args: [context.userId],
     });
     return toPlainRows(res.rows);
@@ -242,6 +267,7 @@ export const nearbyOffers = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND o.is_combo = 1
               AND ${EXCLUDE_SERVICE_SHOPS_SQL}`,
       args: SERVICE_SHOP_CATEGORY_SLUGS,
     });
@@ -275,6 +301,7 @@ export const nearbyServiceOffers = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND o.is_combo = 1
               AND s.shop_category IN (${placeholders})`,
       args: SERVICE_SHOP_CATEGORY_SLUGS,
     });
@@ -305,6 +332,7 @@ export const searchOffers = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND o.is_combo = 1
               AND ${EXCLUDE_SERVICE_SHOPS_SQL}
               AND (o.item_name LIKE ? OR s.shop_name LIKE ?)`,
       args: [...SERVICE_SHOP_CATEGORY_SLUGS, `%${data.keyword}%`, `%${data.keyword}%`],
@@ -339,6 +367,7 @@ export const offersByCategory = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND o.is_combo = 1
               AND ${EXCLUDE_SERVICE_SHOPS_SQL}
               AND o.category = ?`,
       args: [...SERVICE_SHOP_CATEGORY_SLUGS, data.category],
@@ -374,6 +403,7 @@ export const offersByServiceCategory = createServerFn({ method: "GET" })
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
+              AND o.is_combo = 1
               AND s.shop_category = ?`,
       args: [data.category],
     });
@@ -470,10 +500,10 @@ export const getShopProfile = createServerFn({ method: "GET" })
     if (!shop) throw new Error("Shop not found");
 
     const offersRes = await db.execute({
-      sql: `SELECT id, shop_id, item_name, category, photo_url, price, unit, duration, posted_at, expires_at
+      sql: `SELECT id, shop_id, item_name, category, photo_url, price, unit, duration, posted_at, expires_at, is_combo
             FROM offers
             WHERE shop_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
-            ORDER BY posted_at DESC`,
+            ORDER BY is_combo DESC, posted_at DESC`,
       args: [data.id],
     });
     const offers = toPlainRows(offersRes.rows) as unknown as Array<{
@@ -485,6 +515,7 @@ export const getShopProfile = createServerFn({ method: "GET" })
       price: number;
       unit: string | null;
       duration: string;
+      is_combo: number;
     }>;
 
     return {

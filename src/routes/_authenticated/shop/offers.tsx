@@ -43,6 +43,7 @@ interface Offer {
   duration: Duration;
   posted_at: string;
   expires_at: string;
+  is_combo: number;
 }
 
 const DURATION_LABEL: Record<Duration, string> = {
@@ -51,7 +52,9 @@ const DURATION_LABEL: Record<Duration, string> = {
   month: "Month offer",
 };
 
-const MAX_ACTIVE = 3;
+// Mirrors MAX_ACTIVE_COMBO_OFFERS / MAX_ACTIVE_MENU_ITEMS in offers.functions.ts
+const MAX_COMBOS = 10;
+const MAX_MENU_ITEMS = 60;
 
 function ShopOffers() {
   const { shop, roles, loading } = useAuth();
@@ -63,6 +66,7 @@ function ShopOffers() {
   const [duration, setDuration] = useState<Duration>("day");
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [isCombo, setIsCombo] = useState(true);
   const [busy, setBusy] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
 
@@ -103,7 +107,11 @@ function ShopOffers() {
 
   const now = Date.now();
   const active = offers.filter((o) => new Date(o.expires_at).getTime() > now);
-  const slotsLeft = MAX_ACTIVE - active.length;
+  const activeCombos = active.filter((o) => o.is_combo);
+  const activeMenuItems = active.filter((o) => !o.is_combo);
+  const comboSlotsLeft = MAX_COMBOS - activeCombos.length;
+  const menuSlotsLeft = MAX_MENU_ITEMS - activeMenuItems.length;
+  const slotsLeft = isCombo ? comboSlotsLeft : menuSlotsLeft;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,9 +129,10 @@ function ShopOffers() {
           unit: unit.trim() || undefined,
           duration,
           photo: photo ?? undefined,
+          is_combo: isCombo,
         },
       });
-      toast.success("Offer posted");
+      toast.success(isCombo ? "Offer posted" : "Menu item added");
       setItemName("");
       setPrice("");
       setUnit("");
@@ -140,8 +149,8 @@ function ShopOffers() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (slotsLeft <= 0) {
-      toast.error("All 3 slots are in use — remove an offer first.");
+    if (comboSlotsLeft <= 0 && menuSlotsLeft <= 0) {
+      toast.error("You're out of slots for both menu items and specials — remove one first.");
       return;
     }
     setScanBusy(true);
@@ -151,20 +160,26 @@ function ShopOffers() {
       // matters more than file size.
       const menuPhoto = await resizeImageToDataUrl(file, { maxDimension: 1600, quality: 0.8 });
       const { items } = await scanMenu({ data: { photo: menuPhoto } });
-      const ordered = [...items].sort((a, b) => Number(b.isCombo) - Number(a.isCombo));
-      const toPost = ordered.slice(0, slotsLeft);
 
       let posted = 0;
-      for (const item of toPost) {
+      let comboRoom = comboSlotsLeft;
+      let menuRoom = menuSlotsLeft;
+      for (const item of items) {
+        const room = item.isCombo ? comboRoom : menuRoom;
+        if (room <= 0) continue;
         try {
           await createOffer({
             data: {
               item_name: item.name,
               price: item.price,
               duration: shopCategory === "tuition" ? "month" : "week",
+              is_combo: item.isCombo,
+              stock_photo: item.stockPhoto ?? undefined,
             },
           });
           posted += 1;
+          if (item.isCombo) comboRoom -= 1;
+          else menuRoom -= 1;
         } catch {
           // keep going — one bad item (e.g. a name recognizeItem rejects)
           // shouldn't sink the rest of the batch
@@ -176,11 +191,11 @@ function ShopOffers() {
         toast.error("Couldn't post anything from that menu — try a clearer photo.");
       } else if (skipped > 0) {
         toast.success(`Posted ${posted} item${posted === 1 ? "" : "s"} from your menu`, {
-          description: `${skipped} more didn't fit in your 3 active slots — remove an offer to post those too. No photos were added; add a real one per item if you'd like.`,
+          description: `${skipped} more didn't fit in your slots — remove something to post those too. A few items got a generic stand-in photo; everything else has none — add a real one per item if you'd like.`,
         });
       } else {
         toast.success(`Posted ${posted} item${posted === 1 ? "" : "s"} from your menu`, {
-          description: "No photos were added — add a real one per item if you'd like.",
+          description: "A few items got a generic stand-in photo; everything else has none.",
         });
       }
       void load();
@@ -216,7 +231,7 @@ function ShopOffers() {
         </div>
         <label
           className={`market-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
-            slotsLeft <= 0 || scanBusy
+            (comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy
               ? "cursor-not-allowed bg-muted text-muted-foreground"
               : "cursor-pointer bg-primary text-primary-foreground"
           }`}
@@ -226,18 +241,56 @@ function ShopOffers() {
             type="file"
             accept="image/*"
             className="hidden"
-            disabled={slotsLeft <= 0 || scanBusy}
+            disabled={(comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy}
             onChange={scanMenuPhoto}
           />
         </label>
       </div>
 
+      <Link to="/shop/combo" className="card-soft market-tap mt-4 flex items-center gap-3 p-4">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+          <Tag className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">Build a combo offer</p>
+          <p className="text-xs text-muted-foreground">
+            Tap together a few of your own menu items into one combo and set its price.
+          </p>
+        </div>
+      </Link>
+
       <div className="card-elevated mt-4 p-5">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">
-            {slotsLeft > 0 ? `${slotsLeft} of ${MAX_ACTIVE} slots free` : "All 3 slots are in use"}
+            {comboSlotsLeft} of {MAX_COMBOS} special slots · {menuSlotsLeft} of {MAX_MENU_ITEMS}{" "}
+            menu slots free
           </p>
         </div>
+        <div className="mt-3 flex gap-2 rounded-full bg-muted p-1">
+          <button
+            type="button"
+            onClick={() => setIsCombo(true)}
+            className={`market-tap flex-1 rounded-full py-1.5 text-xs font-semibold ${
+              isCombo ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+            }`}
+          >
+            Special / offer
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCombo(false)}
+            className={`market-tap flex-1 rounded-full py-1.5 text-xs font-semibold ${
+              !isCombo ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+            }`}
+          >
+            Plain menu item
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {isCombo
+            ? "Shows on the home page and search — for your specials and combo deals."
+            : "Shows only on your own shop page — for everything else on your menu."}
+        </p>
         <form onSubmit={submit} className="mt-4 space-y-4">
           <div>
             <Label htmlFor="item_name">What's on offer</Label>
@@ -332,54 +385,76 @@ function ShopOffers() {
             disabled={busy || slotsLeft <= 0}
             className="w-full rounded-full font-semibold"
           >
-            {slotsLeft <= 0 ? "Remove an offer to post a new one" : "Post offer"}
+            {slotsLeft <= 0
+              ? "Remove one to post a new one"
+              : isCombo
+                ? "Post offer"
+                : "Add menu item"}
           </Button>
         </form>
       </div>
 
-      <div className="mt-6 space-y-2">
-        {active.map((o) => (
-          <div key={o.id} className="card-soft flex items-center justify-between p-4">
-            <Link
-              to="/market/offer/$id"
-              params={{ id: o.id }}
-              className="flex min-w-0 flex-1 items-center gap-3"
-            >
-              {o.photo_url ? (
-                <img
-                  src={o.photo_url}
-                  alt=""
-                  className="h-9 w-9 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Tag className="h-4 w-4" />
-                </span>
-              )}
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{o.item_name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {fmtCurrency(o.price)}
-                  {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
-                </p>
-              </div>
-            </Link>
-            <button
-              type="button"
-              aria-label={`Remove ${o.item_name}`}
-              onClick={() => remove(o.id)}
-              className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
+      <h2 className="font-display mt-6 mb-2 text-sm text-foreground">
+        Specials &amp; offers — on your home page
+      </h2>
+      <div className="space-y-2">
+        {activeCombos.map((o) => (
+          <OfferRow key={o.id} offer={o} onRemove={() => remove(o.id)} />
         ))}
-        {active.length === 0 && (
-          <div className="card-soft p-8 text-center text-sm text-muted-foreground">
-            No active offers yet — post one above.
+        {activeCombos.length === 0 && (
+          <div className="card-soft p-6 text-center text-sm text-muted-foreground">
+            No specials yet — post one above or build a combo.
           </div>
         )}
       </div>
+
+      {(activeMenuItems.length > 0 || menuSlotsLeft < MAX_MENU_ITEMS) && (
+        <>
+          <h2 className="font-display mt-6 mb-2 text-sm text-foreground">
+            Menu — on your shop page only
+          </h2>
+          <div className="space-y-2">
+            {activeMenuItems.map((o) => (
+              <OfferRow key={o.id} offer={o} onRemove={() => remove(o.id)} />
+            ))}
+          </div>
+        </>
+      )}
     </AppShell>
+  );
+}
+
+function OfferRow({ offer: o, onRemove }: { offer: Offer; onRemove: () => void }) {
+  return (
+    <div className="card-soft flex items-center justify-between p-4">
+      <Link
+        to="/market/offer/$id"
+        params={{ id: o.id }}
+        className="flex min-w-0 flex-1 items-center gap-3"
+      >
+        {o.photo_url ? (
+          <img src={o.photo_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <Tag className="h-4 w-4" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{o.item_name}</p>
+          <p className="text-xs text-muted-foreground">
+            {fmtCurrency(o.price)}
+            {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
+          </p>
+        </div>
+      </Link>
+      <button
+        type="button"
+        aria-label={`Remove ${o.item_name}`}
+        onClick={onRemove}
+        className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-destructive"
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+    </div>
   );
 }
