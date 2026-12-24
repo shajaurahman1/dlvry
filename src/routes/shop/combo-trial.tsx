@@ -81,7 +81,16 @@ const ZONE_LABEL: Record<Zone, string> = {
   drink: "Drinks",
 };
 
-const MAX_BUCKET_THUMBS = 8;
+// Where an item lands in the single composed combo photo: the bucket and
+// fries box are their own destination images, everything else joins a
+// small cluster of its own item photos beside them.
+type Slot = "bucket" | "fries" | "main" | "side" | "drink";
+
+function slotFor(item: CatalogItem): Slot {
+  if (item.zone === "bucket") return "bucket";
+  if (item.zone === "side") return item.id === "fries" ? "fries" : "side";
+  return item.zone;
+}
 
 function buildComboName(counts: Record<string, number>): string {
   const parts: string[] = [];
@@ -158,16 +167,14 @@ function bounce(el: HTMLElement | null) {
 function ComboTrialPage() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const cardImgRefs = useRef<Record<string, HTMLImageElement | null>>({});
-  const bucketRef = useRef<HTMLDivElement | null>(null);
-  const zoneRefs = useRef<Record<Zone, HTMLDivElement | null>>({
+  const slotRefs = useRef<Record<Slot, HTMLDivElement | null>>({
     bucket: null,
+    fries: null,
     main: null,
     side: null,
     drink: null,
   });
-  const [bucketEntering, setBucketEntering] = useState(false);
-  const bucketVisible =
-    CATALOG.filter((c) => c.zone === "bucket").reduce((s, c) => s + (counts[c.id] ?? 0), 0) > 0;
+  const [entering, setEntering] = useState<Partial<Record<"bucket" | "fries", boolean>>>({});
 
   const total = useMemo(
     () => CATALOG.reduce((sum, c) => sum + (counts[c.id] ?? 0) * c.price, 0),
@@ -176,28 +183,37 @@ function ComboTrialPage() {
   const comboName = useMemo(() => buildComboName(counts), [counts]);
   const isEmpty = total === 0;
 
-  const addOne = (item: CatalogItem) => {
+  const slotTotals = useMemo(() => {
+    const totals: Record<Slot, number> = { bucket: 0, fries: 0, main: 0, side: 0, drink: 0 };
+    for (const c of CATALOG) totals[slotFor(c)] += counts[c.id] ?? 0;
+    return totals;
+  }, [counts]);
+
+  const flyToSlot = (item: CatalogItem, onLanded: () => void) => {
     const sourceEl = cardImgRefs.current[item.id];
-    const destEl = item.zone === "bucket" ? bucketRef.current : zoneRefs.current[item.zone];
+    const slot = slotFor(item);
+    const destEl = slotRefs.current[slot];
     if (!sourceEl || !destEl) return;
 
-    const commit = () => {
-      setCounts((prev) => ({ ...prev, [item.id]: (prev[item.id] ?? 0) + 1 }));
-      bounce(destEl);
-    };
-
-    if (item.zone === "bucket" && !bucketVisible) {
-      // First piece of the trip: the bucket itself appears before anything
-      // flies into it, so it reads as "a bucket shows up" rather than a
-      // piece floating in mid-air with nowhere to land yet.
-      setBucketEntering(true);
+    // The bucket and fries box are each a single destination image, so the
+    // first item for that slot makes the (still-empty-looking) box appear
+    // before anything flies in — otherwise there's nowhere visible to land.
+    if ((slot === "bucket" || slot === "fries") && slotTotals[slot] === 0) {
+      setEntering((prev) => ({ ...prev, [slot]: true }));
       window.setTimeout(() => {
-        setBucketEntering(false);
-        flyImage(sourceEl, destEl, item.image, commit);
-      }, 260);
+        setEntering((prev) => ({ ...prev, [slot]: false }));
+        flyImage(sourceEl, destEl, item.image, onLanded);
+      }, 220);
     } else {
-      flyImage(sourceEl, destEl, item.image, commit);
+      flyImage(sourceEl, destEl, item.image, onLanded);
     }
+  };
+
+  const addOne = (item: CatalogItem) => {
+    flyToSlot(item, () => {
+      setCounts((prev) => ({ ...prev, [item.id]: (prev[item.id] ?? 0) + 1 }));
+      bounce(slotRefs.current[slotFor(item)]);
+    });
   };
 
   const removeOne = (item: CatalogItem) => {
@@ -216,25 +232,11 @@ function ComboTrialPage() {
     const current = counts[item.id] ?? 0;
     if (n === current) return;
     if (n > current) {
-      const sourceEl = cardImgRefs.current[item.id];
-      const destEl = item.zone === "bucket" ? bucketRef.current : zoneRefs.current[item.zone];
-      if (sourceEl && destEl) {
-        const wasEmpty = item.zone === "bucket" && !bucketVisible;
-        const land = () => {
-          setCounts((prev) => ({ ...prev, [item.id]: n }));
-          bounce(destEl);
-        };
-        if (wasEmpty) {
-          setBucketEntering(true);
-          window.setTimeout(() => {
-            setBucketEntering(false);
-            flyImage(sourceEl, destEl, item.image, land);
-          }, 260);
-        } else {
-          flyImage(sourceEl, destEl, item.image, land);
-        }
-        return;
-      }
+      flyToSlot(item, () => {
+        setCounts((prev) => ({ ...prev, [item.id]: n }));
+        bounce(slotRefs.current[slotFor(item)]);
+      });
+      return;
     }
     setCounts((prev) => ({ ...prev, [item.id]: n }));
   };
@@ -246,16 +248,17 @@ function ComboTrialPage() {
       toast.error("Add at least one item first");
       return;
     }
-    toast.success("Trial combo built", {
+    toast.success("Combo ready", {
       description: `"${comboName}" — ₹${total}. This is a preview only; nothing was posted yet.`,
     });
   };
 
-  const bucketItems = CATALOG.filter((c) => c.zone === "bucket" && (counts[c.id] ?? 0) > 0);
-  const bucketTotal = bucketItems.reduce((s, c) => s + (counts[c.id] ?? 0), 0);
-  const bucketThumbs = bucketItems.flatMap((c) =>
-    Array.from({ length: Math.min(counts[c.id] ?? 0, MAX_BUCKET_THUMBS) }, () => c),
-  );
+  const clusterItems = (zone: Zone, excludeId?: string) =>
+    CATALOG.filter((c) => c.zone === zone && c.id !== excludeId && (counts[c.id] ?? 0) > 0);
+  const mainItems = clusterItems("main");
+  const sideExtraItems = clusterItems("side", "fries");
+  const drinkItems = clusterItems("drink");
+  const friesItem = CATALOG.find((c) => c.id === "fries")!;
 
   return (
     <div className="min-h-screen bg-background pb-shell">
@@ -303,85 +306,124 @@ function ComboTrialPage() {
             )}
           </div>
 
-          <div className="flex items-end gap-4 overflow-x-auto pb-1">
-            {/* Bucket zone */}
-            <div className="flex shrink-0 flex-col items-center gap-1">
-              <div
-                ref={bucketRef}
-                className={`relative grid h-24 w-24 shrink-0 place-items-center rounded-2xl border-2 border-dashed transition-all duration-300 ${
-                  bucketVisible || bucketEntering
-                    ? "border-transparent bg-amber-50"
-                    : "border-border/60 bg-muted/40"
-                }`}
-              >
-                {(bucketVisible || bucketEntering) && (
+          {/* One composed combo photo: bucket in the middle, fries and
+              drinks flanking it, anything else riding along the outside. */}
+          <div className="relative flex h-32 items-end justify-center gap-2 overflow-x-auto px-1 pb-1 sm:h-36 sm:gap-3">
+            {!isEmpty && (
+              <div className="pointer-events-none absolute inset-x-8 bottom-0 h-3 rounded-full bg-black/10 blur-md" />
+            )}
+            {isEmpty && (
+              <p className="absolute inset-0 flex items-center justify-center text-center text-xs text-muted-foreground">
+                Tap an item below to start building
+              </p>
+            )}
+
+            <div
+              ref={(el) => {
+                slotRefs.current.main = el;
+              }}
+              className="flex shrink-0 items-end gap-1"
+            >
+              {mainItems.map((c) => (
+                <div key={c.id} className="relative shrink-0">
+                  <img
+                    src={c.image}
+                    alt=""
+                    className="h-12 w-12 object-contain drop-shadow-md sm:h-14 sm:w-14"
+                  />
+                  {(counts[c.id] ?? 0) > 1 && (
+                    <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-primary text-[9px] font-black text-primary-foreground">
+                      {counts[c.id]}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div
+              ref={(el) => {
+                slotRefs.current.side = el;
+              }}
+              className="flex shrink-0 items-end gap-1"
+            >
+              {sideExtraItems.map((c) => (
+                <div key={c.id} className="relative shrink-0">
+                  <img
+                    src={c.image}
+                    alt=""
+                    className="h-10 w-10 object-contain drop-shadow-md sm:h-12 sm:w-12"
+                  />
+                  {(counts[c.id] ?? 0) > 1 && (
+                    <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-primary text-[9px] font-black text-primary-foreground">
+                      {counts[c.id]}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div
+              ref={(el) => {
+                slotRefs.current.fries = el;
+              }}
+              className="grid shrink-0 place-items-end"
+            >
+              {(slotTotals.fries > 0 || entering.fries) && (
+                <img
+                  src={friesItem.image}
+                  alt=""
+                  className={`h-16 w-16 object-contain drop-shadow-lg transition-all duration-200 sm:h-20 sm:w-20 ${
+                    entering.fries ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                  }`}
+                />
+              )}
+            </div>
+
+            <div
+              ref={(el) => {
+                slotRefs.current.bucket = el;
+              }}
+              className="relative grid shrink-0 place-items-end"
+            >
+              {(slotTotals.bucket > 0 || entering.bucket) && (
+                <>
                   <img
                     src={bucketOpen}
                     alt=""
-                    className={`absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)] rounded-xl object-cover transition-all duration-300 ${
-                      bucketEntering ? "scale-50 opacity-0" : "scale-100 opacity-100"
+                    className={`h-24 w-24 object-contain drop-shadow-xl transition-all duration-200 sm:h-28 sm:w-28 ${
+                      entering.bucket ? "scale-50 opacity-0" : "scale-100 opacity-100"
                     }`}
                   />
-                )}
-                {bucketVisible && (
-                  <div className="relative flex flex-wrap items-center justify-center gap-0.5 p-2">
-                    {bucketThumbs.slice(0, MAX_BUCKET_THUMBS).map((c, i) => (
-                      <img
-                        key={`${c.id}-${i}`}
-                        src={c.image}
-                        alt=""
-                        className="h-5 w-5 rounded-full border border-white/70 object-cover shadow-sm"
-                      />
-                    ))}
-                    {bucketTotal > MAX_BUCKET_THUMBS && (
-                      <span className="text-[10px] font-black text-amber-900">
-                        +{bucketTotal - MAX_BUCKET_THUMBS}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {!bucketVisible && !bucketEntering && (
-                  <span className="px-2 text-center text-[10px] text-muted-foreground">
-                    Bucket appears here
-                  </span>
-                )}
-              </div>
-              <span className="text-[10px] font-semibold text-muted-foreground">
-                {bucketVisible ? `${bucketTotal} pieces` : "Bucket"}
-              </span>
+                  {slotTotals.bucket > 0 && (
+                    <span className="absolute -right-1 top-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-black text-primary-foreground shadow">
+                      {slotTotals.bucket}pc
+                    </span>
+                  )}
+                </>
+              )}
             </div>
 
-            {/* Mains, sides, drinks — generic zone slots */}
-            {(["main", "side", "drink"] as const).map((zone) => {
-              const items = CATALOG.filter((c) => c.zone === zone && (counts[c.id] ?? 0) > 0);
-              return (
-                <div
-                  key={zone}
-                  ref={(el) => {
-                    zoneRefs.current[zone] = el;
-                  }}
-                  className="flex min-h-24 shrink-0 flex-wrap items-center gap-2 rounded-2xl border border-dashed border-border/60 bg-muted/30 p-2"
-                  style={{ minWidth: items.length > 0 ? undefined : 88 }}
-                >
-                  {items.length === 0 ? (
-                    <span className="px-2 text-[10px] text-muted-foreground">
-                      {ZONE_LABEL[zone]}
+            <div
+              ref={(el) => {
+                slotRefs.current.drink = el;
+              }}
+              className="flex shrink-0 items-end gap-1"
+            >
+              {drinkItems.map((c) => (
+                <div key={c.id} className="relative shrink-0">
+                  <img
+                    src={c.image}
+                    alt=""
+                    className="h-14 w-14 object-contain drop-shadow-md sm:h-16 sm:w-16"
+                  />
+                  {(counts[c.id] ?? 0) > 1 && (
+                    <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-primary text-[9px] font-black text-primary-foreground">
+                      {counts[c.id]}
                     </span>
-                  ) : (
-                    items.map((c) => (
-                      <div key={c.id} className="relative">
-                        <img src={c.image} alt="" className="h-14 w-14 rounded-xl object-cover" />
-                        {(counts[c.id] ?? 0) > 1 && (
-                          <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                            {counts[c.id]}
-                          </span>
-                        )}
-                      </div>
-                    ))
                   )}
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
 
           <Button
@@ -389,7 +431,7 @@ function ComboTrialPage() {
             disabled={isEmpty}
             className="h-11 w-full rounded-full font-bold"
           >
-            <Sparkles className="mr-1.5 h-4 w-4" /> Publish trial combo
+            <Sparkles className="mr-1.5 h-4 w-4" /> Publish combo offer
           </Button>
         </div>
 
