@@ -3,11 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import { useAuth } from "@/lib/auth";
-import { getShopProfile, followShop, unfollowShop, listFollowedShopIds } from "@/lib/offers.functions";
+import {
+  getShopProfile,
+  followShop,
+  unfollowShop,
+  listFollowedShopIds,
+} from "@/lib/offers.functions";
 import { errorMessage } from "@/lib/utils";
+import { fmtCurrency } from "@/lib/orders";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
-import { ArrowLeft, Bell, MapPin, Phone, Star } from "lucide-react";
+import { ArrowLeft, Bell, MapPin, Phone, Star, Tag } from "lucide-react";
 
 export const Route = createFileRoute("/market/shop/$id")({
   head: () => pageHead("Shop", "A local shop's current offers on MOVEBY Market.", "/market"),
@@ -25,11 +31,13 @@ interface Shop {
   rating_count: number;
 }
 
+type ProfileOffer = Offer & { is_combo: number };
+
 function ShopProfilePage() {
   const { id } = Route.useParams();
   const { user } = useAuth();
   const [shop, setShop] = useState<Shop | null>(null);
-  const [offers, setOffers] = useState<Offer[]>([]);
+  const [offers, setOffers] = useState<ProfileOffer[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -40,7 +48,7 @@ function ShopProfilePage() {
     getShopProfile({ data: { id } })
       .then((res) => {
         setShop(res.shop as unknown as Shop);
-        setOffers(res.offers as unknown as Offer[]);
+        setOffers(res.offers as unknown as ProfileOffer[]);
       })
       .catch((err) => {
         setNotFound(true);
@@ -96,7 +104,9 @@ function ShopProfilePage() {
         </Link>
 
         {loading && (
-          <div className="card-soft mt-4 p-8 text-center text-sm text-muted-foreground">Loading…</div>
+          <div className="card-soft mt-4 p-8 text-center text-sm text-muted-foreground">
+            Loading…
+          </div>
         )}
 
         {!loading && notFound && (
@@ -152,27 +162,67 @@ function ShopProfilePage() {
               )}
             </div>
 
-            <section className="py-6">
-              <h2 className="font-display mb-3 text-lg text-foreground">Current offers</h2>
-              {offers.length === 0 && (
-                <div className="card-soft p-8 text-center text-sm text-muted-foreground">
-                  No active offers right now — check back soon.
-                </div>
-              )}
-              {offers.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {offers.map((o, i) => (
-                    <OfferCard
-                      key={o.id}
-                      offer={o}
-                      index={i}
-                      following={following}
-                      onToggleFollow={toggleFollow}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
+            {(() => {
+              const combos = offers.filter((o) => o.is_combo);
+              const menuItems = offers.filter((o) => !o.is_combo);
+              return (
+                <>
+                  <section className="py-6">
+                    <h2 className="font-display mb-3 text-lg text-foreground">
+                      Offers &amp; combos
+                    </h2>
+                    {combos.length === 0 && (
+                      <div className="card-soft p-8 text-center text-sm text-muted-foreground">
+                        No active offers right now — check back soon.
+                      </div>
+                    )}
+                    {combos.length > 0 && (
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {combos.map((o, i) => (
+                          <OfferCard
+                            key={o.id}
+                            offer={o}
+                            index={i}
+                            following={following}
+                            onToggleFollow={toggleFollow}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  {menuItems.length > 0 && (
+                    <section className="pb-6">
+                      <h2 className="font-display mb-3 text-lg text-foreground">Menu</h2>
+                      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
+                        {menuItems.map((o) => (
+                          <div key={o.id} className="flex items-center gap-3 bg-card p-3">
+                            {o.photo_url ? (
+                              <img
+                                src={o.photo_url}
+                                alt=""
+                                className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                              />
+                            ) : (
+                              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+                                <Tag className="h-4 w-4" />
+                              </span>
+                            )}
+                            <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                              {o.item_name}
+                            </p>
+                            <span className="shrink-0 text-sm font-bold text-foreground">
+                              {fmtCurrency(o.price, o.currency)}
+                              {o.unit ? `/${o.unit}` : ""}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                </>
+              );
+            })()}
           </>
         )}
       </main>

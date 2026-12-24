@@ -29,6 +29,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
 import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authenticated/driver/settings'
 import { Route as AuthenticatedShopIndexRouteImport } from './routes/_authenticated/shop/index'
+import { Route as AuthenticatedShopComboRouteImport } from './routes/_authenticated/shop/combo'
 import { Route as AuthenticatedShopOffersRouteImport } from './routes/_authenticated/shop/offers'
 import { Route as AuthenticatedShopQrPosterRouteImport } from './routes/_authenticated/shop/qr-poster'
 import { Route as AuthenticatedShopSettingsRouteImport } from './routes/_authenticated/shop/settings'
@@ -137,6 +138,11 @@ const AuthenticatedShopIndexRoute = AuthenticatedShopIndexRouteImport.update({
   path: '/shop/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShopComboRoute = AuthenticatedShopComboRouteImport.update({
+  id: '/shop/combo',
+  path: '/shop/combo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShopOffersRoute = AuthenticatedShopOffersRouteImport.update({
   id: '/shop/offers',
   path: '/shop/offers',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market/': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
+  '/shop/combo': typeof AuthenticatedShopComboRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/qr-poster': typeof AuthenticatedShopQrPosterRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
+  '/shop/combo': typeof AuthenticatedShopComboRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
   '/shop/qr-poster': typeof AuthenticatedShopQrPosterRoute
   '/shop/settings': typeof AuthenticatedShopSettingsRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market/': typeof MarketIndexRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
+  '/_authenticated/shop/combo': typeof AuthenticatedShopComboRoute
   '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
   '/_authenticated/shop/qr-poster': typeof AuthenticatedShopQrPosterRoute
   '/_authenticated/shop/settings': typeof AuthenticatedShopSettingsRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/shop/combo-trial'
     | '/market/'
     | '/driver/settings'
+    | '/shop/combo'
     | '/shop/offers'
     | '/shop/qr-poster'
     | '/shop/settings'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/shop/combo-trial'
     | '/market'
     | '/driver/settings'
+    | '/shop/combo'
     | '/shop/offers'
     | '/shop/qr-poster'
     | '/shop/settings'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/shop/combo-trial'
     | '/market/'
     | '/_authenticated/driver/settings'
+    | '/_authenticated/shop/combo'
     | '/_authenticated/shop/offers'
     | '/_authenticated/shop/qr-poster'
     | '/_authenticated/shop/settings'
@@ -495,6 +507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shop/combo': {
+      id: '/_authenticated/shop/combo'
+      path: '/shop/combo'
+      fullPath: '/shop/combo'
+      preLoaderRoute: typeof AuthenticatedShopComboRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shop/offers': {
       id: '/_authenticated/shop/offers'
       path: '/shop/offers'
@@ -543,6 +562,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedDriverSettingsRoute: typeof AuthenticatedDriverSettingsRoute
+  AuthenticatedShopComboRoute: typeof AuthenticatedShopComboRoute
   AuthenticatedShopOffersRoute: typeof AuthenticatedShopOffersRoute
   AuthenticatedShopQrPosterRoute: typeof AuthenticatedShopQrPosterRoute
   AuthenticatedShopSettingsRoute: typeof AuthenticatedShopSettingsRoute
@@ -554,6 +574,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedDriverSettingsRoute: AuthenticatedDriverSettingsRoute,
+  AuthenticatedShopComboRoute: AuthenticatedShopComboRoute,
   AuthenticatedShopOffersRoute: AuthenticatedShopOffersRoute,
   AuthenticatedShopQrPosterRoute: AuthenticatedShopQrPosterRoute,
   AuthenticatedShopSettingsRoute: AuthenticatedShopSettingsRoute,
