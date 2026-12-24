@@ -21,8 +21,49 @@ import {
   Scissors,
   Droplet,
   MoreHorizontal,
+  Sparkles,
+  Trees,
+  Hammer,
+  PaintRoller,
+  Cog,
+  Shirt,
+  ChefHat,
+  Car,
+  Shield,
+  Baby,
+  Dog,
+  WashingMachine,
+  HardHat,
+  Flame,
+  Dumbbell,
+  Palette,
+  Camera,
+  Bug,
   type LucideIcon,
 } from "lucide-react";
+import tuitionServicePhoto from "@/assets/market/services/tuition.webp";
+import plumberPhoto from "@/assets/market/services/plumber.webp";
+import electricianPhoto from "@/assets/market/services/electrician.webp";
+import salonPhoto from "@/assets/market/services/salon.webp";
+import bloodDonationPhoto from "@/assets/market/services/blood-donation.webp";
+import cleaningPhoto from "@/assets/market/services/cleaning.webp";
+import gardeningPhoto from "@/assets/market/services/gardening.webp";
+import carpenterPhoto from "@/assets/market/services/carpenter.webp";
+import painterPhoto from "@/assets/market/services/painter.webp";
+import mechanicPhoto from "@/assets/market/services/mechanic.webp";
+import tailorPhoto from "@/assets/market/services/tailor.webp";
+import cateringPhoto from "@/assets/market/services/catering.webp";
+import driverPhoto from "@/assets/market/services/driver.webp";
+import securityPhoto from "@/assets/market/services/security.webp";
+import babysittingPhoto from "@/assets/market/services/babysitting.webp";
+import petGroomingPhoto from "@/assets/market/services/pet-grooming.webp";
+import laundryPhoto from "@/assets/market/services/laundry.webp";
+import masonPhoto from "@/assets/market/services/mason.webp";
+import welderPhoto from "@/assets/market/services/welder.webp";
+import fitnessTrainerPhoto from "@/assets/market/services/fitness-trainer.webp";
+import makeupArtistPhoto from "@/assets/market/services/makeup-artist.webp";
+import photographerPhoto from "@/assets/market/services/photographer.webp";
+import pestControlPhoto from "@/assets/market/services/pest-control.webp";
 
 export interface MarketCategory {
   slug: string;
@@ -142,6 +183,8 @@ export interface ServiceCategory {
   /** Big bold poster headline, e.g. "Tuition available". */
   headline: string;
   gradient: string;
+  /** Faded corner photo used by the home page's service-directory cards. */
+  photo: string;
 }
 
 // Service providers (tuition, plumbing, ...) sign up through the same shop
@@ -155,30 +198,161 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     label: "Tuition",
     headline: "Tuition available",
     gradient: "from-blue-600 to-indigo-700",
+    photo: tuitionServicePhoto,
   },
   {
     slug: "plumber",
     label: "Plumbing",
     headline: "Plumber available",
-    gradient: "from-sky-600 to-blue-800",
+    gradient: "from-sky-500 to-blue-700",
+    photo: plumberPhoto,
   },
   {
     slug: "electrician",
     label: "Electrical work",
     headline: "Electrician available",
-    gradient: "from-blue-700 to-slate-900",
+    gradient: "from-amber-600 to-orange-700",
+    photo: electricianPhoto,
   },
   {
     slug: "salon",
     label: "Salon",
     headline: "Salon available",
-    gradient: "from-indigo-600 to-blue-800",
+    gradient: "from-fuchsia-500 to-purple-700",
+    photo: salonPhoto,
   },
   {
     slug: "blood-donation",
     label: "Blood donation",
     headline: "Blood donors available",
     gradient: "from-red-600 to-rose-800",
+    photo: bloodDonationPhoto,
+  },
+  {
+    slug: "cleaning",
+    label: "Cleaning",
+    headline: "Cleaner available",
+    gradient: "from-cyan-500 to-teal-700",
+    photo: cleaningPhoto,
+  },
+  {
+    slug: "gardening",
+    label: "Gardening",
+    headline: "Gardener available",
+    gradient: "from-lime-500 to-green-700",
+    photo: gardeningPhoto,
+  },
+  {
+    slug: "carpenter",
+    label: "Carpentry",
+    headline: "Carpenter available",
+    gradient: "from-orange-600 to-amber-800",
+    photo: carpenterPhoto,
+  },
+  {
+    slug: "painter",
+    label: "Painting",
+    headline: "Painter available",
+    gradient: "from-violet-500 to-purple-700",
+    photo: painterPhoto,
+  },
+  {
+    slug: "mechanic",
+    label: "Mechanic",
+    headline: "Mechanic available",
+    gradient: "from-slate-600 to-zinc-800",
+    photo: mechanicPhoto,
+  },
+  {
+    slug: "tailor",
+    label: "Tailoring",
+    headline: "Tailor available",
+    gradient: "from-purple-600 to-violet-800",
+    photo: tailorPhoto,
+  },
+  {
+    slug: "catering",
+    label: "Catering",
+    headline: "Cook available",
+    gradient: "from-orange-500 to-red-600",
+    photo: cateringPhoto,
+  },
+  {
+    slug: "driver",
+    label: "Driver",
+    headline: "Driver available",
+    gradient: "from-blue-600 to-cyan-800",
+    photo: driverPhoto,
+  },
+  {
+    slug: "security",
+    label: "Security",
+    headline: "Security available",
+    gradient: "from-slate-700 to-blue-900",
+    photo: securityPhoto,
+  },
+  {
+    slug: "babysitting",
+    label: "Babysitting",
+    headline: "Babysitter available",
+    gradient: "from-pink-400 to-rose-600",
+    photo: babysittingPhoto,
+  },
+  {
+    slug: "pet-grooming",
+    label: "Pet grooming",
+    headline: "Pet groomer available",
+    gradient: "from-teal-500 to-cyan-700",
+    photo: petGroomingPhoto,
+  },
+  {
+    slug: "laundry",
+    label: "Laundry",
+    headline: "Laundry service available",
+    gradient: "from-sky-600 to-indigo-800",
+    photo: laundryPhoto,
+  },
+  {
+    slug: "mason",
+    label: "Masonry",
+    headline: "Mason available",
+    gradient: "from-stone-500 to-amber-700",
+    photo: masonPhoto,
+  },
+  {
+    slug: "welder",
+    label: "Welding",
+    headline: "Welder available",
+    gradient: "from-red-500 to-orange-700",
+    photo: welderPhoto,
+  },
+  {
+    slug: "fitness-trainer",
+    label: "Fitness training",
+    headline: "Fitness trainer available",
+    gradient: "from-emerald-500 to-teal-700",
+    photo: fitnessTrainerPhoto,
+  },
+  {
+    slug: "makeup-artist",
+    label: "Makeup artist",
+    headline: "Makeup artist available",
+    gradient: "from-fuchsia-600 to-pink-700",
+    photo: makeupArtistPhoto,
+  },
+  {
+    slug: "photographer",
+    label: "Photography",
+    headline: "Photographer available",
+    gradient: "from-indigo-600 to-slate-800",
+    photo: photographerPhoto,
+  },
+  {
+    slug: "pest-control",
+    label: "Pest control",
+    headline: "Pest control available",
+    gradient: "from-lime-600 to-emerald-800",
+    photo: pestControlPhoto,
   },
 ];
 
@@ -206,6 +380,29 @@ export const SHOP_CATEGORY_OPTIONS: ShopCategoryOption[] = [
   { value: "electrician", label: "Electrician", icon: Zap, nameLabel: "Business name" },
   { value: "salon", label: "Salon", icon: Scissors, nameLabel: "Salon name" },
   { value: "blood-donation", label: "Blood donation", icon: Droplet, nameLabel: "Center name" },
+  { value: "cleaning", label: "Cleaning", icon: Sparkles, nameLabel: "Business name" },
+  { value: "gardening", label: "Gardening", icon: Trees, nameLabel: "Business name" },
+  { value: "carpenter", label: "Carpenter", icon: Hammer, nameLabel: "Business name" },
+  { value: "painter", label: "Painter", icon: PaintRoller, nameLabel: "Business name" },
+  { value: "mechanic", label: "Mechanic", icon: Cog, nameLabel: "Business name" },
+  { value: "tailor", label: "Tailor", icon: Shirt, nameLabel: "Business name" },
+  { value: "catering", label: "Catering / cook", icon: ChefHat, nameLabel: "Business name" },
+  { value: "driver", label: "Driver", icon: Car, nameLabel: "Business name" },
+  { value: "security", label: "Security", icon: Shield, nameLabel: "Business name" },
+  { value: "babysitting", label: "Babysitting", icon: Baby, nameLabel: "Business name" },
+  { value: "pet-grooming", label: "Pet grooming", icon: Dog, nameLabel: "Business name" },
+  { value: "laundry", label: "Laundry", icon: WashingMachine, nameLabel: "Business name" },
+  { value: "mason", label: "Mason", icon: HardHat, nameLabel: "Business name" },
+  { value: "welder", label: "Welder", icon: Flame, nameLabel: "Business name" },
+  {
+    value: "fitness-trainer",
+    label: "Fitness trainer",
+    icon: Dumbbell,
+    nameLabel: "Business name",
+  },
+  { value: "makeup-artist", label: "Makeup artist", icon: Palette, nameLabel: "Business name" },
+  { value: "photographer", label: "Photographer", icon: Camera, nameLabel: "Business name" },
+  { value: "pest-control", label: "Pest control", icon: Bug, nameLabel: "Business name" },
   { value: "other", label: "Other", icon: MoreHorizontal, nameLabel: "Business name" },
 ];
 

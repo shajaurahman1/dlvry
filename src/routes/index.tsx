@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { useLiveLocation } from "@/lib/geo";
 import {
   nearbyOffers,
+  nearbyServiceOffers,
   searchOffers,
   followShop,
   unfollowShop,
@@ -19,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
-import { ServicePosterCarousel } from "@/components/market/service-poster-carousel";
+import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
 import {
   Search,
   ArrowRight,
@@ -68,20 +69,50 @@ export const Route = createFileRoute("/")({
 });
 
 const TRUST_POINTS = [
-  { Icon: Radar, title: "Hyperlocal first", body: "Offers within 3 km show up first, nearest to farthest." },
-  { Icon: HandCoins, title: "Straight to the shop", body: "No middleman markup — the price is what the shop set." },
-  { Icon: BellRing, title: "Follow, don't refresh", body: "Tap the bell on a shop and hear about its next offer." },
+  {
+    Icon: Radar,
+    title: "Hyperlocal first",
+    body: "Offers within 3 km show up first, nearest to farthest.",
+  },
+  {
+    Icon: HandCoins,
+    title: "Straight to the shop",
+    body: "No middleman markup — the price is what the shop set.",
+  },
+  {
+    Icon: BellRing,
+    title: "Follow, don't refresh",
+    body: "Tap the bell on a shop and hear about its next offer.",
+  },
 ] as const;
 
 const LAST_SEARCH_KEY = "moveby:lastSearch";
 
 const COMPLEMENTS: Record<string, { phrase: string; related: string[] }> = {
-  beef: { phrase: "Making beef curry today?", related: ["tomato", "onion", "ginger", "garlic", "coconut", "chilli", "chili"] },
-  chicken: { phrase: "Chicken curry tonight?", related: ["onion", "tomato", "ginger", "garlic", "coconut"] },
-  mutton: { phrase: "Mutton curry in the works?", related: ["onion", "tomato", "ginger", "garlic", "coconut"] },
-  pork: { phrase: "Pork roast today?", related: ["onion", "garlic", "vinegar", "chilli", "pepper"] },
-  fish: { phrase: "Cooking fish today?", related: ["lemon", "coconut", "curry leaves", "chilli", "onion", "mango"] },
-  prawns: { phrase: "Prawns on the menu?", related: ["coconut", "curry leaves", "chilli", "onion"] },
+  beef: {
+    phrase: "Making beef curry today?",
+    related: ["tomato", "onion", "ginger", "garlic", "coconut", "chilli", "chili"],
+  },
+  chicken: {
+    phrase: "Chicken curry tonight?",
+    related: ["onion", "tomato", "ginger", "garlic", "coconut"],
+  },
+  mutton: {
+    phrase: "Mutton curry in the works?",
+    related: ["onion", "tomato", "ginger", "garlic", "coconut"],
+  },
+  pork: {
+    phrase: "Pork roast today?",
+    related: ["onion", "garlic", "vinegar", "chilli", "pepper"],
+  },
+  fish: {
+    phrase: "Cooking fish today?",
+    related: ["lemon", "coconut", "curry leaves", "chilli", "onion", "mango"],
+  },
+  prawns: {
+    phrase: "Prawns on the menu?",
+    related: ["coconut", "curry leaves", "chilli", "onion"],
+  },
   egg: { phrase: "Egg curry or omelette?", related: ["onion", "tomato", "chilli", "bread"] },
   bread: { phrase: "Fresh bread today?", related: ["butter", "jam", "egg", "milk"] },
 };
@@ -91,6 +122,7 @@ function MarketHome() {
   const loc = useLiveLocation(false);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loadingOffers, setLoadingOffers] = useState(false);
+  const [serviceOffers, setServiceOffers] = useState<Offer[]>([]);
   const [keyword, setKeyword] = useState("");
   const [activeSearch, setActiveSearch] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
@@ -133,6 +165,33 @@ function MarketHome() {
     void load(activeSearch);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc.status, loc.coords?.lat, loc.coords?.lng, activeSearch]);
+
+  useEffect(() => {
+    if (loc.status !== "granted" || !loc.coords) return;
+    const c = loc.coords;
+    nearbyServiceOffers({ data: { lat: c.lat, lng: c.lng } })
+      .then((res) => setServiceOffers(res as unknown as Offer[]))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loc.status, loc.coords?.lat, loc.coords?.lng]);
+
+  // One section per product category that has a nearby offer right now —
+  // only while browsing (not mid-search), same 3 km reach as Today's offers,
+  // reusing the data already fetched for it instead of a query per category.
+  const categorySections = useMemo(() => {
+    if (activeSearch) return [];
+    const byCategory = new Map<string, Offer[]>();
+    for (const o of offers) {
+      if (!o.category) continue;
+      const list = byCategory.get(o.category) ?? [];
+      list.push(o);
+      byCategory.set(o.category, list);
+    }
+    return MARKET_CATEGORIES.map((c) => ({
+      category: c,
+      items: byCategory.get(c.slug) ?? [],
+    })).filter((s) => s.items.length > 0);
+  }, [offers, activeSearch]);
 
   const runSearch = (term: string) => {
     const trimmed = term.trim();
@@ -203,7 +262,9 @@ function MarketHome() {
     const matches = offers
       .filter((o) => related.some((r) => o.item_name.toLowerCase().includes(r)))
       .slice(0, 3);
-    const nearbyShops = Array.from(new Map(offers.map((o) => [o.shop_id, o.shop_name])).values()).slice(0, 3);
+    const nearbyShops = Array.from(
+      new Map(offers.map((o) => [o.shop_id, o.shop_name])).values(),
+    ).slice(0, 3);
     return { phrase, matches, nearbyShops };
   }, [activeSearch, lastSearch, offers]);
 
@@ -320,7 +381,9 @@ function MarketHome() {
             </div>
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 md:h-32"
-              style={{ background: "linear-gradient(to bottom, transparent, var(--color-background))" }}
+              style={{
+                background: "linear-gradient(to bottom, transparent, var(--color-background))",
+              }}
             />
           </div>
         </div>
@@ -434,6 +497,60 @@ function MarketHome() {
           )}
         </section>
 
+        {/* Services, card-style and nearby-only — distinct from the big poster
+            carousel further down, which isn't filtered by distance */}
+        {!activeSearch && loc.status === "granted" && serviceOffers.length > 0 && (
+          <section className="py-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display mb-3 text-lg text-foreground">Services</h2>
+            </div>
+            <div className="hscroll -mx-5 px-5 pb-2">
+              {serviceOffers.map((o, i) => (
+                <div key={o.id} className="w-56 shrink-0">
+                  <OfferCard
+                    offer={o}
+                    index={i}
+                    following={following.has(o.shop_id)}
+                    onToggleFollow={() => toggleFollow(o.shop_id)}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <ServiceCategoryGrid />
+
+        {/* One section per category that actually has something nearby right
+            now (Fashion, Grocery, ...) — hidden entirely when there's nothing
+            to show in it, same spirit as the Services section above. */}
+        {categorySections.map((s) => (
+          <section key={s.category.slug} className="py-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display mb-3 text-lg text-foreground">{s.category.label}</h2>
+              <Link
+                to="/market/$category"
+                params={{ category: s.category.slug }}
+                className="market-tap mb-3 text-xs font-semibold text-primary"
+              >
+                See all
+              </Link>
+            </div>
+            <div className="hscroll -mx-5 px-5 pb-2">
+              {s.items.map((o, i) => (
+                <div key={o.id} className="w-56 shrink-0">
+                  <OfferCard
+                    offer={o}
+                    index={i}
+                    following={following.has(o.shop_id)}
+                    onToggleFollow={() => toggleFollow(o.shop_id)}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+
         {/* Browse the market */}
         <section id="browse" className="scroll-mt-28 py-6">
           <h2 className="font-display mb-3 text-lg text-foreground">Browse the market</h2>
@@ -448,25 +565,26 @@ function MarketHome() {
               >
                 <img src={c.photo} alt="" className="h-28 w-full object-cover" />
                 <div className={`h-1.5 bg-gradient-to-r ${c.gradient}`} />
-                <p className="px-2.5 py-2 text-center text-sm font-bold text-foreground">{c.label}</p>
+                <p className="px-2.5 py-2 text-center text-sm font-bold text-foreground">
+                  {c.label}
+                </p>
               </Link>
             ))}
           </div>
         </section>
 
-        <ServicePosterCarousel />
-
         <div className="flex flex-col gap-4 py-2">
           <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />
           <DeliveryPromo />
         </div>
-
       </main>
 
       {/* Trust band */}
       <section className="mt-6 bg-navy pt-12 pb-shell">
         <div className="mx-auto max-w-5xl px-5">
-          <h2 className="font-display text-center text-2xl text-white">Why neighbours choose MOVEBY</h2>
+          <h2 className="font-display text-center text-2xl text-white">
+            Why neighbours choose MOVEBY
+          </h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {TRUST_POINTS.map((t) => (
               <div key={t.title} className="market-lift flex flex-col items-center text-center">
