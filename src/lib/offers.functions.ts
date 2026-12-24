@@ -87,6 +87,101 @@ export const createOffer = createServerFn({ method: "POST" })
     return { id, item_name: correctedName };
   });
 
+// A resized JPEG of the menu photo itself (see shop/offers.tsx) — never
+// stored, only ever forwarded to Gemini and discarded, so this can be
+// looser than an offer's own saved photo.
+const MAX_MENU_PHOTO_DATA_URL_LENGTH = 2_000_000;
+const GEMINI_MODEL = "gemini-2.5-flash";
+
+const ScanMenuInput = z.object({
+  photo: z
+    .string()
+    .max(MAX_MENU_PHOTO_DATA_URL_LENGTH)
+    .regex(/^data:image\/(jpeg|png|webp);base64,/),
+});
+
+const ScannedItem = z.object({
+  name: z.string().trim().min(1),
+  price: z.number().positive(),
+  isCombo: z.boolean().optional().default(false),
+});
+const ScannedMenu = z.object({ items: z.array(ScannedItem).max(40) });
+
+// Reads a shopkeeper's menu photo with Gemini's free tier and turns it into
+// a plain list of {name, price, isCombo} — no photo matching or generation:
+// a combo mentioned on the menu (e.g. "6pc Bucket + Fries + Coke") becomes
+// one item with a combo-ish name, same as how the combo-trial page would
+// describe it, rather than its parts posted separately.
+export const scanMenu = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.infer<typeof ScanMenuInput>) => ScanMenuInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { requireRole } = await import("@/integrations/turso/profile-helpers.server");
+    await requireRole(context.userId, "shopkeeper");
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("Menu scanning isn't set up yet.");
+
+    const match = data.photo.match(/^data:(image\/[a-z]+);base64,(.+)$/);
+    if (!match) throw new Error("Couldn't read that photo — try another one.");
+    const [, mimeType, base64] = match;
+
+    const prompt = [
+      "You are reading a photo of a shop's menu board or price list.",
+      "List every distinct item you can clearly read, with its name and its price in rupees (a plain number, no currency symbol).",
+      'If the menu shows a combo or meal deal bundling multiple items together (for example "6pc Bucket + Fries + Coke - 299"), list that as ONE item whose name describes the whole combo, and set isCombo to true — do not also list its parts separately.',
+      "Ignore the shop's name, decorations, or anything that isn't a priced menu item.",
+      "If you cannot confidently read a price for something, leave that item out entirely rather than guessing.",
+      'Respond with ONLY valid JSON, no markdown fences, in this exact shape: {"items":[{"name":"...","price":0,"isCombo":false}]}',
+    ].join(" ");
+
+    let res: Response;
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }],
+              },
+            ],
+            generationConfig: { responseMimeType: "application/json" },
+          }),
+        },
+      );
+    } catch {
+      throw new Error("Couldn't reach the menu scanner — try again in a moment.");
+    }
+    if (!res.ok) throw new Error("Couldn't reach the menu scanner — try again in a moment.");
+
+    const payload = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) throw new Error("Couldn't read that menu photo — try a clearer one.");
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error("Couldn't read that menu photo — try a clearer one.");
+    }
+    const menu = ScannedMenu.safeParse(parsed);
+    if (!menu.success || menu.data.items.length === 0) {
+      throw new Error("Couldn't find any priced items on that menu photo.");
+    }
+    return {
+      items: menu.data.items.map((i) => ({
+        name: i.name.slice(0, 80),
+        price: Math.round(i.price),
+        isCombo: i.isCombo,
+      })),
+    };
+  });
+
 export const listMyOffers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
