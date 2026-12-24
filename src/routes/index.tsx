@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
-import { ServicePosterCarousel } from "@/components/market/service-poster-carousel";
+import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
 import {
   Search,
   ArrowRight,
@@ -519,6 +519,8 @@ function MarketHome() {
           </section>
         )}
 
+        <ServiceCategoryGrid />
+
         {/* One section per category that actually has something nearby right
             now (Fashion, Grocery, ...) — hidden entirely when there's nothing
             to show in it, same spirit as the Services section above. */}
@@ -570,8 +572,6 @@ function MarketHome() {
             ))}
           </div>
         </section>
-
-        <ServicePosterCarousel />
 
         <div className="flex flex-col gap-4 py-2">
           <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />

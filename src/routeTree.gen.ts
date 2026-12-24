@@ -23,6 +23,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as MarketIndexRouteImport } from './routes/market/index'
 import { Route as MarketCategoryRouteImport } from './routes/market/$category'
+import { Route as ServicesCategoryRouteImport } from './routes/services/$category'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
 import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authenticated/driver/settings'
@@ -103,6 +104,11 @@ const MarketCategoryRoute = MarketCategoryRouteImport.update({
   path: '/$category',
   getParentRoute: () => MarketRouteRoute,
 } as any)
+const ServicesCategoryRoute = ServicesCategoryRouteImport.update({
+  id: '/services/$category',
+  path: '/services/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
+  '/services/$category': typeof ServicesCategoryRoute
   '/market/': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
+  '/services/$category': typeof ServicesCategoryRoute
   '/market': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
+  '/services/$category': typeof ServicesCategoryRoute
   '/market/': typeof MarketIndexRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/onboarding'
     | '/market/$category'
+    | '/services/$category'
     | '/market/'
     | '/driver/settings'
     | '/shop/offers'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/onboarding'
     | '/market/$category'
+    | '/services/$category'
     | '/market'
     | '/driver/settings'
     | '/shop/offers'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/onboarding'
     | '/market/$category'
+    | '/services/$category'
     | '/market/'
     | '/_authenticated/driver/settings'
     | '/_authenticated/shop/offers'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   DeliveryRoute: typeof DeliveryRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  ServicesCategoryRoute: typeof ServicesCategoryRoute
   ApiPublicPushSendRoute: typeof ApiPublicPushSendRoute
 }
 
@@ -426,6 +439,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/market/$category'
       preLoaderRoute: typeof MarketCategoryRouteImport
       parentRoute: typeof MarketRouteRoute
+    }
+    '/services/$category': {
+      id: '/services/$category'
+      path: '/services/$category'
+      fullPath: '/services/$category'
+      preLoaderRoute: typeof ServicesCategoryRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -555,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeliveryRoute: DeliveryRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  ServicesCategoryRoute: ServicesCategoryRoute,
   ApiPublicPushSendRoute: ApiPublicPushSendRoute,
 }
 export const routeTree = rootRouteImport
