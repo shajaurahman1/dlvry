@@ -124,14 +124,14 @@ function OfferDetailPage() {
 
   const photo = offer?.photo_url || offer?.shop_photo_url || undefined;
   // offer.category is auto-detected from the item name (recognizeItem) and is
-  // always a product category like "grocery" or "food" — it's never a service
-  // slug. A service shop's offer (tuition, plumber, blood donation, ...) is
-  // themed off the shop's own shop_category instead, so e.g. a blood-donation
-  // offer with no photo keeps its fluorescent red theme here instead of
-  // falling back to plain slate.
+  // always a product category like "grocery" or "food" — for a service shop's
+  // offer whose name doesn't match any product keyword it silently defaults
+  // to "food", which would otherwise outrank the shop's real service theme.
+  // Check shop_category first so e.g. a blood-donation offer with no photo
+  // keeps its fluorescent red theme instead of a random product color.
   const gradient = offer
-    ? (getCategoryBySlug(offer.category ?? "")?.gradient ??
-      getServiceCategoryBySlug(offer.shop_category)?.gradient ??
+    ? (getServiceCategoryBySlug(offer.shop_category)?.gradient ??
+      getCategoryBySlug(offer.category ?? "")?.gradient ??
       "from-slate-400 to-slate-600")
     : "";
 

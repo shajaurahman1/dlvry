@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, ImageOff } from "lucide-react";
 import { fmtCurrency } from "@/lib/orders";
-import { getCategoryBySlug } from "@/lib/market-categories";
+import { getCategoryBySlug, getServiceCategoryBySlug } from "@/lib/market-categories";
 
 export interface Offer {
   id: string;
   shop_id: string;
   item_name: string;
   category: string | null;
+  /** Only present for a service shop's own offer (tuition, plumber, ...) — themes the placeholder when there's no photo. */
+  shop_category?: string;
   photo_url: string | null;
   price: number;
   unit: string | null;
@@ -36,7 +38,16 @@ export function OfferCard({
   onToggleFollow: () => void;
 }) {
   const [pop, setPop] = useState(false);
-  const gradient = getCategoryBySlug(offer.category ?? "")?.gradient ?? "from-slate-400 to-slate-600";
+  // shop_category is only ever set for a service shop's own offer (see
+  // nearbyServiceOffers) — when present it wins, since offer.category is
+  // auto-detected from the item name and, for a service offer whose name
+  // doesn't match any product keyword, silently defaults to "food" (a
+  // *valid* product category), which would otherwise outrank the correct
+  // themed color below.
+  const gradient =
+    (offer.shop_category ? getServiceCategoryBySlug(offer.shop_category)?.gradient : undefined) ??
+    getCategoryBySlug(offer.category ?? "")?.gradient ??
+    "from-slate-400 to-slate-600";
 
   return (
     <Link
@@ -83,7 +94,9 @@ export function OfferCard({
             {offer.unit ? `/${offer.unit}` : ""}
           </span>
           {offer.distance_km != null && (
-            <span className="text-xs text-muted-foreground">· {offer.distance_km.toFixed(1)} km</span>
+            <span className="text-xs text-muted-foreground">
+              · {offer.distance_km.toFixed(1)} km
+            </span>
           )}
         </div>
         <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">

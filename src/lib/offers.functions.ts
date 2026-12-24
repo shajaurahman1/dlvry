@@ -161,6 +161,39 @@ export const nearbyOffers = createServerFn({ method: "GET" })
       .slice(0, 40);
   });
 
+interface ServiceOfferRow extends OfferRow {
+  shop_category: string;
+}
+
+// The mirror image of nearbyOffers' EXCLUDE_SERVICE_SHOPS_SQL filter: this
+// is the one place a service shop's own offer (tuition, plumber, ...) is
+// shown nearby-first, card-style, like any other offer — separate from the
+// home page's un-filtered, site-wide service poster carousel further down.
+export const nearbyServiceOffers = createServerFn({ method: "GET" })
+  .validator((input: { lat: number; lng: number }) => input)
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const placeholders = SERVICE_SHOP_CATEGORY_SLUGS.map(() => "?").join(", ");
+    const res = await db.execute({
+      sql: `SELECT o.*, s.shop_name, s.shop_category, s.latitude, s.longitude, s.currency
+            FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
+            WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              AND s.approval_status = 'approved'
+              AND s.shop_category IN (${placeholders})`,
+      args: SERVICE_SHOP_CATEGORY_SLUGS,
+    });
+    const rows = toPlainRows(res.rows) as unknown as ServiceOfferRow[];
+    return rows
+      .map((o) => ({
+        ...o,
+        distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
+      }))
+      .filter((o) => o.distance_km <= 3)
+      .sort((a, b) => a.distance_km - b.distance_km)
+      .slice(0, 40);
+  });
+
 const SearchInput = z.object({
   lat: z.number(),
   lng: z.number(),
