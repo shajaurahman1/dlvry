@@ -108,7 +108,10 @@ export const createOffer = createServerFn({ method: "POST" })
 // stored, only ever forwarded to Gemini and discarded, so this can be
 // looser than an offer's own saved photo.
 const MAX_MENU_PHOTO_DATA_URL_LENGTH = 2_000_000;
-const GEMINI_MODEL = "gemini-2.5-flash";
+// gemini-2.5-flash was retired for new API keys (404 "no longer available
+// to new users") — this is Google's suggested replacement, confirmed to
+// still support image input and JSON output the same way.
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const ScanMenuInput = z.object({
   photo: z
@@ -170,10 +173,14 @@ export const scanMenu = createServerFn({ method: "POST" })
           }),
         },
       );
-    } catch {
+    } catch (err) {
+      console.error("scanMenu: fetch to Gemini failed", err);
       throw new Error("Couldn't reach the menu scanner — try again in a moment.");
     }
-    if (!res.ok) throw new Error("Couldn't reach the menu scanner — try again in a moment.");
+    if (!res.ok) {
+      console.error("scanMenu: Gemini returned", res.status, await res.text());
+      throw new Error("Couldn't reach the menu scanner — try again in a moment.");
+    }
 
     const payload = (await res.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
