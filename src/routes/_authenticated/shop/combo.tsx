@@ -11,7 +11,7 @@ import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { toast } from "sonner";
-import { ImageOff, ImagePlus, Minus, Sparkles, X } from "lucide-react";
+import { Camera, ImageOff, ImagePlus, Minus, Sparkles, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shop/combo")({
   head: () =>
@@ -337,17 +337,32 @@ function ComboBuilderPage() {
                 </button>
               </div>
             ) : (
-              <label className="market-tap flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground">
-                <ImagePlus className="h-4 w-4" />
-                <span className="text-[10px] font-medium">{photoBusy ? "Loading…" : "Add"}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={photoBusy}
-                  onChange={pickPhoto}
-                />
-              </label>
+              <div className="flex gap-2">
+                {(
+                  [
+                    { label: "Camera", icon: Camera, capture: "environment" as const },
+                    { label: "Gallery", icon: ImagePlus, capture: undefined },
+                  ] as const
+                ).map(({ label, icon: Icon, capture }) => (
+                  <label
+                    key={label}
+                    className="market-tap flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="text-[10px] font-medium">
+                      {photoBusy ? "Loading…" : label}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture={capture}
+                      className="hidden"
+                      disabled={photoBusy}
+                      onChange={pickPhoto}
+                    />
+                  </label>
+                ))}
+              </div>
             )}
           </div>
         </div>

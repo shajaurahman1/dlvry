@@ -19,7 +19,7 @@ import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { toast } from "sonner";
-import { Trash2, Tag, ImagePlus, X, ScanText } from "lucide-react";
+import { Trash2, Tag, ImagePlus, X, ScanText, Camera } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shop/offers")({
   head: () =>
@@ -218,33 +218,47 @@ function ShopOffers() {
 
   return (
     <AppShell title="Market offers" subtitle={shop ? (shop.shop_name as string) : undefined}>
-      <div className="card-soft flex items-center gap-3 p-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-          <ScanText className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">Scan your menu</p>
-          <p className="text-xs text-muted-foreground">
-            Upload a photo of your menu or price list — items and prices get read out and posted
-            automatically.
-          </p>
+      <div className="card-soft p-4">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <ScanText className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Scan your menu</p>
+            <p className="text-xs text-muted-foreground">
+              Take or upload a photo of your menu or price list — items and prices get read out and
+              posted automatically.
+            </p>
+          </div>
         </div>
-        <label
-          className={`market-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
-            (comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy
-              ? "cursor-not-allowed bg-muted text-muted-foreground"
-              : "cursor-pointer bg-primary text-primary-foreground"
-          }`}
-        >
-          {scanBusy ? "Scanning…" : "Scan"}
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            disabled={(comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy}
-            onChange={scanMenuPhoto}
-          />
-        </label>
+        <div className="mt-3 flex gap-2">
+          {(
+            [
+              { label: "Take photo", icon: Camera, capture: "environment" as const },
+              { label: "From gallery", icon: ImagePlus, capture: undefined },
+            ] as const
+          ).map(({ label, icon: Icon, capture }) => (
+            <label
+              key={label}
+              className={`market-tap flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold ${
+                (comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy
+                  ? "cursor-not-allowed bg-muted text-muted-foreground"
+                  : "cursor-pointer bg-primary text-primary-foreground"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {scanBusy ? "Scanning…" : label}
+              <input
+                type="file"
+                accept="image/*"
+                capture={capture}
+                className="hidden"
+                disabled={(comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy}
+                onChange={scanMenuPhoto}
+              />
+            </label>
+          ))}
+        </div>
       </div>
 
       <Link to="/shop/combo" className="card-soft market-tap mt-4 flex items-center gap-3 p-4">
@@ -319,19 +333,32 @@ function ShopOffers() {
                   </button>
                 </div>
               ) : (
-                <label className="market-tap flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground">
-                  <ImagePlus className="h-5 w-5" />
-                  <span className="text-[11px] font-medium">
-                    {photoBusy ? "Loading…" : "Add photo"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    disabled={slotsLeft <= 0 || photoBusy}
-                    onChange={pickPhoto}
-                  />
-                </label>
+                <div className="flex gap-2">
+                  {(
+                    [
+                      { label: "Take photo", icon: Camera, capture: "environment" as const },
+                      { label: "Gallery", icon: ImagePlus, capture: undefined },
+                    ] as const
+                  ).map(({ label, icon: Icon, capture }) => (
+                    <label
+                      key={label}
+                      className="market-tap flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span className="text-[11px] font-medium">
+                        {photoBusy ? "Loading…" : label}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture={capture}
+                        className="hidden"
+                        disabled={slotsLeft <= 0 || photoBusy}
+                        onChange={pickPhoto}
+                      />
+                    </label>
+                  ))}
+                </div>
               )}
               <p className="mt-1.5 text-xs text-muted-foreground">
                 A real photo of what you're selling — no stock photos are used here.
