@@ -208,7 +208,7 @@ function BloodPage() {
             min={10}
             max={60}
             step={5}
-            className="mt-3"
+            className="mt-3 [--primary:#fecaca]"
           />
 
           <div className="hscroll mt-4 -mx-1 px-1 pb-1">
