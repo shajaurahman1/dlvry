@@ -24,6 +24,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as MarketIndexRouteImport } from './routes/market/index'
 import { Route as MarketCategoryRouteImport } from './routes/market/$category'
 import { Route as ServicesCategoryRouteImport } from './routes/services/$category'
+import { Route as ShopComboTrialRouteImport } from './routes/shop/combo-trial'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
 import { Route as AuthenticatedDriverSettingsRouteImport } from './routes/_authenticated/driver/settings'
@@ -109,6 +110,11 @@ const ServicesCategoryRoute = ServicesCategoryRouteImport.update({
   path: '/services/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopComboTrialRoute = ShopComboTrialRouteImport.update({
+  id: '/shop/combo-trial',
+  path: '/shop/combo-trial',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
+  '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market/': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
+  '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/shop/offers': typeof AuthenticatedShopOffersRoute
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
+  '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market/': typeof MarketIndexRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
   '/_authenticated/shop/offers': typeof AuthenticatedShopOffersRoute
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/market/$category'
     | '/services/$category'
+    | '/shop/combo-trial'
     | '/market/'
     | '/driver/settings'
     | '/shop/offers'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/market/$category'
     | '/services/$category'
+    | '/shop/combo-trial'
     | '/market'
     | '/driver/settings'
     | '/shop/offers'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/market/$category'
     | '/services/$category'
+    | '/shop/combo-trial'
     | '/market/'
     | '/_authenticated/driver/settings'
     | '/_authenticated/shop/offers'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ServicesCategoryRoute: typeof ServicesCategoryRoute
+  ShopComboTrialRoute: typeof ShopComboTrialRoute
   ApiPublicPushSendRoute: typeof ApiPublicPushSendRoute
 }
 
@@ -445,6 +458,13 @@ declare module '@tanstack/react-router' {
       path: '/services/$category'
       fullPath: '/services/$category'
       preLoaderRoute: typeof ServicesCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/combo-trial': {
+      id: '/shop/combo-trial'
+      path: '/shop/combo-trial'
+      fullPath: '/shop/combo-trial'
+      preLoaderRoute: typeof ShopComboTrialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -576,6 +596,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ServicesCategoryRoute: ServicesCategoryRoute,
+  ShopComboTrialRoute: ShopComboTrialRoute,
   ApiPublicPushSendRoute: ApiPublicPushSendRoute,
 }
 export const routeTree = rootRouteImport
