@@ -201,6 +201,26 @@ CREATE INDEX IF NOT EXISTS blood_entries_user_idx ON blood_entries(user_id);
 CREATE INDEX IF NOT EXISTS blood_entries_kind_idx ON blood_entries(kind);
 CREATE INDEX IF NOT EXISTS blood_entries_expires_idx ON blood_entries(expires_at);
 
+-- A public rickshaw/taxi driver board, same shape as blood_entries above —
+-- deliberately separate from `drivers` (MOVEBY's own verified, dispatched
+-- delivery fleet). Anyone signed in can list their vehicle so riders
+-- nearby can call them directly; one active listing per person
+-- (app-enforced), since a driver only has one vehicle.
+CREATE TABLE IF NOT EXISTS ride_drivers (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ vehicle_type TEXT NOT NULL CHECK (vehicle_type IN ('rickshaw','taxi')),
+ vehicle_subtype TEXT NOT NULL,
+ vehicle_number TEXT NOT NULL,
+ full_name TEXT NOT NULL, phone TEXT NOT NULL,
+ latitude REAL NOT NULL, longitude REAL NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ride_drivers_user_idx ON ride_drivers(user_id);
+CREATE INDEX IF NOT EXISTS ride_drivers_type_idx ON ride_drivers(vehicle_type);
+CREATE INDEX IF NOT EXISTS ride_drivers_expires_idx ON ride_drivers(expires_at);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);

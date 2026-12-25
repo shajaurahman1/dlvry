@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutGrid, Truck, Droplet, User } from "lucide-react";
+import { Home, LayoutGrid, Truck, Droplet, Car, User } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 const HIDE_ON = ["/auth", "/auth-callback"];
@@ -52,6 +52,10 @@ export function BottomNav() {
         <Link to="/blood" className="bottom-nav-item market-tap" data-active={isActive("/blood")}>
           <Droplet className="h-6 w-6" />
           <span className="text-[10px] font-semibold">Blood</span>
+        </Link>
+        <Link to="/taxi" className="bottom-nav-item market-tap" data-active={isActive("/taxi")}>
+          <Car className="h-6 w-6" />
+          <span className="text-[10px] font-semibold">Taxi</span>
         </Link>
         <Link
           to={accountTarget.to}
