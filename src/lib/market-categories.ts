@@ -1,4 +1,5 @@
 import groceryPhoto from "@/assets/market/grocery.webp";
+import chickenPhoto from "@/assets/market/chicken.webp";
 import meatPhoto from "@/assets/market/meat.webp";
 import fishPhoto from "@/assets/market/fish.webp";
 import bakeryPhoto from "@/assets/market/bakery.webp";
@@ -36,6 +37,7 @@ import {
 import tuitionServicePhoto from "@/assets/market/services/tuition.webp";
 import plumberPhoto from "@/assets/market/services/plumber.webp";
 import electricianPhoto from "@/assets/market/services/electrician.webp";
+import clinicPhoto from "@/assets/market/services/clinic.webp";
 import bloodDonationPhoto from "@/assets/market/services/blood-donation.webp";
 import cleaningPhoto from "@/assets/market/services/cleaning.webp";
 import gardeningPhoto from "@/assets/market/services/gardening.webp";
@@ -71,7 +73,7 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
   {
     slug: "chicken",
     label: "Chicken",
-    photo: "/menu-stock/chicken.webp",
+    photo: chickenPhoto,
     gradient: "from-red-400 to-rose-600",
     keywords: ["chicken", "broiler", "drumstick", "wing"],
   },
@@ -185,6 +187,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     label: "Clinic",
     headline: "Clinic appointments available",
     gradient: "from-teal-600 to-cyan-800",
+    photo: clinicPhoto,
   },
   {
     slug: "blood-donation",
