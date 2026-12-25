@@ -23,7 +23,9 @@ import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
 import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
 import { RateTicker } from "@/components/market/rate-ticker";
-import { ChristmasBanner } from "@/components/market/christmas-banner";
+import { isChristmasActive } from "@/lib/christmas";
+import snowflakeDecor from "@/assets/decor/christmas/snowflake.webp";
+import santaHatDecor from "@/assets/decor/christmas/santa-hat.webp";
 import {
   Search,
   ArrowRight,
@@ -336,8 +338,6 @@ function MarketHome() {
         </div>
       </header>
 
-      <ChristmasBanner />
-
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-navy">
         <div className="mx-auto w-full max-w-[1600px]">
@@ -373,6 +373,13 @@ function MarketHome() {
                 background: "linear-gradient(to bottom, transparent, var(--color-background))",
               }}
             />
+            {isChristmasActive() && (
+              <img
+                src={snowflakeDecor}
+                alt=""
+                className="pointer-events-none absolute right-4 top-4 h-10 w-10 opacity-70 sm:right-6 sm:top-6 sm:h-14 sm:w-14"
+              />
+            )}
           </div>
         </div>
       </section>
@@ -516,9 +523,23 @@ function MarketHome() {
                 to="/market/$category"
                 params={{ category: c.slug }}
                 style={{ animationDelay: `${i * 40}ms` }}
-                className="market-tap market-card-enter card-soft w-32 shrink-0 overflow-hidden"
+                className="market-tap market-card-enter card-soft relative w-32 shrink-0 overflow-hidden"
               >
                 <img src={c.photo} alt="" className="h-28 w-full object-cover" />
+                {isChristmasActive() && c.slug === "grocery" && (
+                  <img
+                    src={snowflakeDecor}
+                    alt=""
+                    className="pointer-events-none absolute left-1.5 top-1.5 h-6 w-6 opacity-90 drop-shadow"
+                  />
+                )}
+                {isChristmasActive() && c.slug === "bakery" && (
+                  <img
+                    src={santaHatDecor}
+                    alt=""
+                    className="pointer-events-none absolute -left-1 -top-1.5 h-8 w-8 rotate-[-18deg] drop-shadow"
+                  />
+                )}
                 <div className={`h-1.5 bg-gradient-to-r ${c.gradient}`} />
                 <p className="px-2.5 py-2 text-center text-sm font-bold text-foreground">
                   {c.label}
