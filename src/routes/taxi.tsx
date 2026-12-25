@@ -48,11 +48,21 @@ interface MyRideDriver {
   vehicle_number: string;
 }
 
+// A rickshaw only ever makes sense for a short local hop; a taxi covers
+// much more ground. "All" uses the wider of the two so nothing nearby gets
+// hidden just because a rickshaw happens to be further than 5 km away.
+const MAX_RADIUS_FOR: Record<"all" | VehicleType, number> = {
+  all: 25,
+  rickshaw: 5,
+  taxi: 25,
+};
+
 function TaxiPage() {
   const { user } = useAuth();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(5);
   const [filter, setFilter] = useState<"all" | VehicleType>("all");
+  const maxRadius = MAX_RADIUS_FOR[filter];
   const [entries, setEntries] = useState<RideDriverEntry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [myEntries, setMyEntries] = useState<MyRideDriver[]>([]);
@@ -185,7 +195,7 @@ function TaxiPage() {
             value={[radiusKm]}
             onValueChange={([v]) => setRadiusKm(v)}
             min={1}
-            max={20}
+            max={maxRadius}
             step={1}
             className="mt-3 [--primary:#fde68a]"
           />
@@ -195,7 +205,10 @@ function TaxiPage() {
               <button
                 key={f}
                 type="button"
-                onClick={() => setFilter(f)}
+                onClick={() => {
+                  setFilter(f);
+                  setRadiusKm((prev) => Math.min(prev, MAX_RADIUS_FOR[f]));
+                }}
                 className={`market-tap shrink-0 rounded-full px-4 py-1.5 text-xs font-bold capitalize ${
                   filter === f ? "bg-white text-amber-700" : "bg-white/15 text-white/80"
                 }`}
