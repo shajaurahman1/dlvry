@@ -13,6 +13,7 @@ import { errorMessage } from "@/lib/utils";
 import { fmtCurrency } from "@/lib/orders";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
+import { VerifiedBadge } from "@/components/market/verified-badge";
 import { ArrowLeft, Bell, MapPin, Phone, Star, Tag } from "lucide-react";
 
 export const Route = createFileRoute("/market/shop/$id")({
@@ -29,6 +30,7 @@ interface Shop {
   shop_photo_url: string | null;
   rating_avg: number;
   rating_count: number;
+  gst_verified_at: string | null;
 }
 
 type ProfileOffer = Offer & { is_combo: number };
@@ -119,8 +121,9 @@ function ShopProfilePage() {
           <>
             <div className="market-card-enter mt-4 flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-primary/70 p-6 shadow-sm">
               <div className="min-w-0">
-                <h1 className="font-display truncate text-2xl text-white sm:text-3xl">
-                  {shop.shop_name}
+                <h1 className="font-display flex items-center gap-2 truncate text-2xl text-white sm:text-3xl">
+                  <span className="truncate">{shop.shop_name}</span>
+                  {shop.gst_verified_at && <VerifiedBadge className="h-5 w-5 sm:h-6 sm:w-6" />}
                 </h1>
                 <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-white/85">
                   <MapPin className="h-3.5 w-3.5 shrink-0" /> {shop.address}

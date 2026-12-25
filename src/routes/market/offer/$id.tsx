@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/utils";
 import { fmtCurrency } from "@/lib/orders";
 import { toast } from "sonner";
 import { DURATION_LABEL } from "@/components/market/offer-card";
+import { VerifiedBadge } from "@/components/market/verified-badge";
 import { getCategoryBySlug, getServiceCategoryBySlug } from "@/lib/market-categories";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowLeft, Bell, ImageOff, MapPin, Navigation, Phone, Share2, Star } from "lucide-react";
@@ -40,6 +41,7 @@ interface OfferDetail {
   rating_count: number;
   currency: string | null;
   distance_km: number | null;
+  gst_verified_at: string | null;
 }
 
 function OfferDetailPage() {
@@ -181,7 +183,10 @@ function OfferDetailPage() {
             <div className="p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-muted-foreground">{offer.shop_name}</p>
+                  <p className="flex items-center gap-1 text-sm font-bold text-muted-foreground">
+                    <span className="truncate">{offer.shop_name}</span>
+                    {offer.gst_verified_at && <VerifiedBadge className="h-3.5 w-3.5" />}
+                  </p>
                   <h1 className="font-display mt-0.5 text-2xl text-foreground">
                     {offer.item_name}
                   </h1>

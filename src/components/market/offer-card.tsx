@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Bell, ImageOff } from "lucide-react";
 import { fmtCurrency } from "@/lib/orders";
 import { getCategoryBySlug, getServiceCategoryBySlug } from "@/lib/market-categories";
+import { VerifiedBadge } from "@/components/market/verified-badge";
 
 export interface Offer {
   id: string;
@@ -18,6 +19,7 @@ export interface Offer {
   distance_km: number | null;
   shop_name: string;
   currency: string | null;
+  gst_verified_at?: string | null;
 }
 
 export const DURATION_LABEL: Record<Offer["duration"], string> = {
@@ -68,7 +70,10 @@ export function OfferCard({
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold">{offer.shop_name}</p>
+            <p className="flex items-center gap-1 truncate text-sm font-bold">
+              <span className="truncate">{offer.shop_name}</span>
+              {offer.gst_verified_at && <VerifiedBadge className="h-3.5 w-3.5" />}
+            </p>
             <p className="truncate text-sm text-muted-foreground">{offer.item_name}</p>
           </div>
           <button
