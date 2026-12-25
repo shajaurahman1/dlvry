@@ -239,6 +239,21 @@ CREATE INDEX IF NOT EXISTS medical_listings_user_idx ON medical_listings(user_id
 CREATE INDEX IF NOT EXISTS medical_listings_type_idx ON medical_listings(facility_type);
 CREATE INDEX IF NOT EXISTS medical_listings_expires_idx ON medical_listings(expires_at);
 
+-- Flags against a blood_entries/ride_drivers/medical_listings row, so a
+-- listing posted with someone else's phone number (to harass them) can be
+-- taken down once a few distinct accounts report it, without a moderator
+-- having to be watching at that moment. One report per (listing, reporter).
+CREATE TABLE IF NOT EXISTS listing_reports (
+ id TEXT PRIMARY KEY,
+ listing_type TEXT NOT NULL CHECK (listing_type IN ('blood','ride','medical')),
+ listing_id TEXT NOT NULL,
+ reporter_user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ reason TEXT,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ UNIQUE (listing_type, listing_id, reporter_user_id)
+);
+CREATE INDEX IF NOT EXISTS listing_reports_listing_idx ON listing_reports(listing_type, listing_id);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);

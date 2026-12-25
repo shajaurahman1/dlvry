@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ReportButton } from "@/components/market/report-button";
 import { ArrowLeft, Clock, Hospital, MapPin, Phone, Pill, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/medical")({
@@ -353,6 +354,11 @@ function MedicalListingCard({ entry }: { entry: MedicalListingEntry }) {
           >
             {isPharmacy ? "Pharmacy" : "Hospital"}
           </span>
+          <ReportButton
+            listingType="medical"
+            listingId={entry.id}
+            className="ml-auto text-teal-700"
+          />
         </div>
         <p className="mt-1 text-xs text-teal-700/60">{entry.distance_km.toFixed(1)} km away</p>
         {entry.working_hours && (
@@ -454,6 +460,10 @@ function MedicalListingForm({ onDone }: { onDone: () => void }) {
           maxLength={60}
         />
       </div>
+      <p className="text-xs text-muted-foreground">
+        Only list a phone number that's really yours — listings can be reported and are taken down
+        automatically once a few people flag one.
+      </p>
       <Button type="submit" disabled={busy} className="h-12 w-full rounded-full font-bold">
         {busy ? "Saving…" : "List my facility"}
       </Button>
