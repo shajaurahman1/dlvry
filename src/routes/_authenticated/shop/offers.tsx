@@ -19,7 +19,7 @@ import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { toast } from "sonner";
-import { Trash2, Tag, ImagePlus, X, ScanText, Camera } from "lucide-react";
+import { Trash2, Tag, ImagePlus, ScanText, Camera } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shop/offers")({
   head: () =>
@@ -64,8 +64,6 @@ function ShopOffers() {
   const [price, setPrice] = useState("");
   const [unit, setUnit] = useState("");
   const [duration, setDuration] = useState<Duration>("day");
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [photoBusy, setPhotoBusy] = useState(false);
   const [isCombo, setIsCombo] = useState(true);
   const [busy, setBusy] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
@@ -76,20 +74,6 @@ function ShopOffers() {
   useEffect(() => {
     if (shopCategory === "tuition") setDuration("month");
   }, [shopCategory]);
-
-  const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setPhotoBusy(true);
-    try {
-      setPhoto(await resizeImageToDataUrl(file));
-    } catch {
-      toast.error("Couldn't read that photo — try another one.");
-    } finally {
-      setPhotoBusy(false);
-    }
-  };
 
   useEffect(() => {
     if (loading) return;
@@ -128,7 +112,6 @@ function ShopOffers() {
           price: priceNum,
           unit: unit.trim() || undefined,
           duration,
-          photo: photo ?? undefined,
           is_combo: isCombo,
         },
       });
@@ -136,7 +119,6 @@ function ShopOffers() {
       setItemName("");
       setPrice("");
       setUnit("");
-      setPhoto(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -316,54 +298,6 @@ function ShopOffers() {
               maxLength={80}
               disabled={slotsLeft <= 0}
             />
-          </div>
-          <div>
-            <Label>Photo (optional)</Label>
-            <div className="mt-1.5">
-              {photo ? (
-                <div className="relative h-32 w-32 overflow-hidden rounded-xl">
-                  <img src={photo} alt="" className="h-full w-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setPhoto(null)}
-                    aria-label="Remove photo"
-                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  {(
-                    [
-                      { label: "Take photo", icon: Camera, capture: "environment" as const },
-                      { label: "Gallery", icon: ImagePlus, capture: undefined },
-                    ] as const
-                  ).map(({ label, icon: Icon, capture }) => (
-                    <label
-                      key={label}
-                      className="market-tap flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
-                    >
-                      <Icon className="h-5 w-5" />
-                      <span className="text-[11px] font-medium">
-                        {photoBusy ? "Loading…" : label}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture={capture}
-                        className="hidden"
-                        disabled={slotsLeft <= 0 || photoBusy}
-                        onChange={pickPhoto}
-                      />
-                    </label>
-                  ))}
-                </div>
-              )}
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                A real photo of what you're selling — no stock photos are used here.
-              </p>
-            </div>
           </div>
           <div className="flex gap-3">
             <div className="flex-1">

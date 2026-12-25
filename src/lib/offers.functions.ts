@@ -4,11 +4,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_SHOP_CATEGORY_SLUGS, recognizeItem } from "@/lib/market-categories";
 import { STOCK_PHOTO_PATHS, matchStockPhoto } from "@/lib/menu-stock-photos";
 
-// A resized JPEG data URL from the client (see shop/offers.tsx) lands well
-// under this; it's really a backstop against someone posting an
-// unresized/raw photo and bloating every offer list response.
-const MAX_PHOTO_DATA_URL_LENGTH = 400_000;
-
 // Two different caps for two different kinds of row in the same table: a
 // combo/special offer is what shows up on the home page and market feed, so
 // it stays small; a plain menu item only ever shows on the shop's own
@@ -48,13 +43,10 @@ const OfferInput = z.object({
   price: z.number().positive(),
   unit: z.string().trim().max(20).optional(),
   duration: z.enum(["day", "week", "month"]),
-  photo: z
-    .string()
-    .max(MAX_PHOTO_DATA_URL_LENGTH)
-    .regex(/^data:image\/(jpeg|png|webp);base64,/)
-    .optional(),
-  // A fixed, server-known generic photo (see menu-stock-photos.ts) — never
-  // an arbitrary client-supplied path, so this stays a strict allowlist.
+  // No free-form photo upload here on purpose — a shopkeeper can't post an
+  // arbitrary, unmoderated image as a product photo. A fixed, server-known
+  // generic photo (see menu-stock-photos.ts) is matched automatically
+  // instead, or none at all if nothing matches.
   stock_photo: z.enum(STOCK_PHOTO_PATHS).optional(),
   // true (the default) = a combo/special offer, shown on the home page and
   // market feed like every offer always has been; false = a plain menu
@@ -98,7 +90,7 @@ export const createOffer = createServerFn({ method: "POST" })
         context.userId,
         correctedName,
         category.slug,
-        data.photo ?? data.stock_photo ?? null,
+        data.stock_photo ?? matchStockPhoto(correctedName),
         data.price,
         data.unit ?? null,
         data.duration,
