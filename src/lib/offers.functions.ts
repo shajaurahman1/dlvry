@@ -16,6 +16,11 @@ const MAX_PHOTO_DATA_URL_LENGTH = 400_000;
 const MAX_ACTIVE_COMBO_OFFERS = 10;
 const MAX_ACTIVE_MENU_ITEMS = 60;
 
+// How far the home page's own "nearby" slider can reach — kept separate
+// from the wider 25 km category-browse pages, which aren't driven by this
+// slider at all.
+const HOME_MAX_RADIUS_KM = 10;
+
 // Service shops (tuition, plumber, ...) post offers too, but those only ever
 // show as a poster in the home page's service carousel — a "/hr" or
 // "/visit" price reads nothing like a grocery offer, so they're excluded
@@ -264,8 +269,14 @@ interface OfferRow {
   currency: string | null;
 }
 
+const NearbyInput = z.object({
+  lat: z.number(),
+  lng: z.number(),
+  radiusKm: z.number().min(1).max(HOME_MAX_RADIUS_KM).default(HOME_MAX_RADIUS_KM),
+});
+
 export const nearbyOffers = createServerFn({ method: "GET" })
-  .validator((input: { lat: number; lng: number }) => input)
+  .validator((input: z.infer<typeof NearbyInput>) => NearbyInput.parse(input))
   .handler(async ({ data }) => {
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
@@ -284,7 +295,7 @@ export const nearbyOffers = createServerFn({ method: "GET" })
         ...o,
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
-      .filter((o) => o.distance_km <= 3)
+      .filter((o) => o.distance_km <= data.radiusKm)
       .sort((a, b) => a.distance_km - b.distance_km)
       .slice(0, 40);
   });
@@ -298,7 +309,7 @@ interface ServiceOfferRow extends OfferRow {
 // shown nearby-first, card-style, like any other offer — separate from the
 // home page's un-filtered, site-wide service poster carousel further down.
 export const nearbyServiceOffers = createServerFn({ method: "GET" })
-  .validator((input: { lat: number; lng: number }) => input)
+  .validator((input: z.infer<typeof NearbyInput>) => NearbyInput.parse(input))
   .handler(async ({ data }) => {
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
@@ -318,7 +329,7 @@ export const nearbyServiceOffers = createServerFn({ method: "GET" })
         ...o,
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
-      .filter((o) => o.distance_km <= 3)
+      .filter((o) => o.distance_km <= data.radiusKm)
       .sort((a, b) => a.distance_km - b.distance_km)
       .slice(0, 40);
   });
@@ -327,6 +338,7 @@ const SearchInput = z.object({
   lat: z.number(),
   lng: z.number(),
   keyword: z.string().trim().min(1).max(60),
+  radiusKm: z.number().min(1).max(HOME_MAX_RADIUS_KM).default(HOME_MAX_RADIUS_KM),
 });
 
 export const searchOffers = createServerFn({ method: "GET" })
@@ -350,7 +362,7 @@ export const searchOffers = createServerFn({ method: "GET" })
         ...o,
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
-      .filter((o) => o.distance_km <= 25)
+      .filter((o) => o.distance_km <= data.radiusKm)
       .sort((a, b) => a.distance_km - b.distance_km)
       .slice(0, 60);
   });

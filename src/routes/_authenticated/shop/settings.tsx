@@ -28,7 +28,13 @@ const LocationPicker = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/shop/settings")({
-  head: () => pageHead("Shop settings", "Update your shop details and location on MOVEBY.", "/shop/settings", { noindex: true }),
+  head: () =>
+    pageHead(
+      "Shop settings",
+      "Update your shop details and location on MOVEBY.",
+      "/shop/settings",
+      { noindex: true },
+    ),
   component: ShopSettings,
 });
 
@@ -155,7 +161,7 @@ function ShopSettings() {
     <AppShell title="Edit shop" subtitle="Update your shop details or location">
       <form onSubmit={save} className="card-elevated space-y-5 p-8">
         <div>
-          <Label className="text-sm font-medium">Shop name</Label>
+          <Label className="text-sm font-medium">Name</Label>
           <Input
             className="mt-1.5"
             value={form.shop_name}
@@ -193,28 +199,12 @@ function ShopSettings() {
             </p>
           </div>
           <div>
-            <Label className="text-sm font-medium">Owner name</Label>
-            <Input
-              className="mt-1.5"
-              value={form.owner_name}
-              onChange={(e) => setForm({ ...form, owner_name: e.target.value })}
-            />
-          </div>
-          <div>
             <Label className="text-sm font-medium">Shop phone</Label>
             <Input
               className="mt-1.5"
               value={form.shop_phone}
               onChange={(e) => setForm({ ...form, shop_phone: e.target.value })}
               placeholder="+91…"
-            />
-          </div>
-          <div>
-            <Label className="text-sm font-medium">Your name</Label>
-            <Input
-              className="mt-1.5"
-              value={form.full_name}
-              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
             />
           </div>
           <div>
@@ -236,27 +226,11 @@ function ShopSettings() {
             />
           </div>
           <div>
-            <Label className="text-sm font-medium">GST number</Label>
-            <Input
-              className="mt-1.5"
-              value={form.gst_number}
-              onChange={(e) => setForm({ ...form, gst_number: e.target.value })}
-            />
-          </div>
-          <div>
             <Label className="text-sm font-medium">PAN number</Label>
             <Input
               className="mt-1.5"
               value={form.pan_number}
               onChange={(e) => setForm({ ...form, pan_number: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label className="text-sm font-medium">Licence number</Label>
-            <Input
-              className="mt-1.5"
-              value={form.licence_number}
-              onChange={(e) => setForm({ ...form, licence_number: e.target.value })}
             />
           </div>
         </div>
@@ -314,10 +288,7 @@ function ShopSettings() {
       </form>
 
       <div className="mt-8 space-y-2">
-        <Link
-          to="/shop/qr-poster"
-          className="market-tap card-soft flex items-center gap-3 p-4"
-        >
+        <Link to="/shop/qr-poster" className="market-tap card-soft flex items-center gap-3 p-4">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
             <QrCode className="h-4 w-4" />
           </span>

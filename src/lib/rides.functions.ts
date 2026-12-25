@@ -118,7 +118,7 @@ interface RideDriverRow {
 const NearbyInput = z.object({
   lat: z.number(),
   lng: z.number(),
-  radiusKm: z.number().min(1).max(20),
+  radiusKm: z.number().min(1).max(25),
 });
 
 // Public — someone looking for a ride shouldn't have to sign in first to

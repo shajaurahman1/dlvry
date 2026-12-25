@@ -17,6 +17,7 @@ import {
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     ...pageHead(
       "Market",
-      "Local shop offers near you in Kerala — browse what's on offer within 3 km, or search further out and follow your favourite shops.",
+      "Local shop offers near you in Kerala — browse what's on offer within 10 km, or search further out and follow your favourite shops.",
       "/",
     ),
     scripts: [
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/")({
           operatingSystem: "ANDROID",
           url: "https://www.moveby.in",
           description:
-            "Moveby Market connects neighbourhood shops with nearby residents through short, time-boxed offers — browse what's on offer within 3 km, search further out by product or shop name, and follow a shop to get notified of its new offers.",
+            "Moveby Market connects neighbourhood shops with nearby residents through short, time-boxed offers — browse what's on offer within 10 km, search further out by product or shop name, and follow a shop to get notified of its new offers.",
           author: {
             "@type": "Organization",
             name: "MOVEBY",
@@ -72,7 +73,7 @@ const TRUST_POINTS = [
   {
     Icon: Radar,
     title: "Hyperlocal first",
-    body: "Offers within 3 km show up first, nearest to farthest.",
+    body: "Offers within 10 km show up first, nearest to farthest.",
   },
   {
     Icon: HandCoins,
@@ -122,6 +123,7 @@ function MarketHome() {
   const loc = useLiveLocation(false);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loadingOffers, setLoadingOffers] = useState(false);
+  const [radiusKm, setRadiusKm] = useState(10);
   const [serviceOffers, setServiceOffers] = useState<Offer[]>([]);
   const [keyword, setKeyword] = useState("");
   const [activeSearch, setActiveSearch] = useState<string | null>(null);
@@ -150,8 +152,8 @@ function MarketHome() {
     setLoadingOffers(true);
     try {
       const res = search
-        ? await searchOffers({ data: { lat: c.lat, lng: c.lng, keyword: search } })
-        : await nearbyOffers({ data: { lat: c.lat, lng: c.lng } });
+        ? await searchOffers({ data: { lat: c.lat, lng: c.lng, keyword: search, radiusKm } })
+        : await nearbyOffers({ data: { lat: c.lat, lng: c.lng, radiusKm } });
       setOffers(res as unknown as Offer[]);
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't load offers."));
@@ -164,19 +166,19 @@ function MarketHome() {
     if (loc.status !== "granted" || !loc.coords) return;
     void load(activeSearch);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loc.status, loc.coords?.lat, loc.coords?.lng, activeSearch]);
+  }, [loc.status, loc.coords?.lat, loc.coords?.lng, activeSearch, radiusKm]);
 
   useEffect(() => {
     if (loc.status !== "granted" || !loc.coords) return;
     const c = loc.coords;
-    nearbyServiceOffers({ data: { lat: c.lat, lng: c.lng } })
+    nearbyServiceOffers({ data: { lat: c.lat, lng: c.lng, radiusKm } })
       .then((res) => setServiceOffers(res as unknown as Offer[]))
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loc.status, loc.coords?.lat, loc.coords?.lng]);
+  }, [loc.status, loc.coords?.lat, loc.coords?.lng, radiusKm]);
 
   // One section per product category that has a nearby offer right now —
-  // only while browsing (not mid-search), same 3 km reach as Today's offers,
+  // only while browsing (not mid-search), same radius as Today's offers,
   // reusing the data already fetched for it instead of a query per category.
   const categorySections = useMemo(() => {
     if (activeSearch) return [];
@@ -246,12 +248,12 @@ function MarketHome() {
 
   const heading = activeSearch
     ? `Results for "${activeSearch}" · nearest first`
-    : "Today's offers · within 3 km";
+    : `Today's offers · within ${radiusKm} km`;
 
   const emptyText = useMemo(() => {
-    if (activeSearch) return `No offers matching "${activeSearch}" within 25 km yet.`;
-    return "No offers within 3 km right now — try searching to look further out.";
-  }, [activeSearch]);
+    if (activeSearch) return `No offers matching "${activeSearch}" within ${radiusKm} km yet.`;
+    return `No offers within ${radiusKm} km right now — try widening the range or searching further out.`;
+  }, [activeSearch, radiusKm]);
 
   const conversation = useMemo(() => {
     if (activeSearch || !lastSearch) return null;
@@ -289,7 +291,7 @@ function MarketHome() {
                 <MapPin className="h-3 w-3" /> Deliver to
               </p>
               <p className="text-xs font-bold text-white">
-                {loc.status === "granted" ? "Your area, within 3 km" : "Kerala"}
+                {loc.status === "granted" ? `Your area, within ${radiusKm} km` : "Kerala"}
               </p>
             </div>
           </div>
@@ -452,6 +454,25 @@ function MarketHome() {
         {/* Today's offers */}
         <section className="py-6">
           <h2 className="font-display mb-3 text-lg text-foreground">{heading}</h2>
+
+          {loc.status === "granted" && (
+            <div className="mb-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">Distance</span>
+                <span className="text-xs font-semibold text-muted-foreground">
+                  within {radiusKm} km
+                </span>
+              </div>
+              <Slider
+                value={[radiusKm]}
+                onValueChange={([v]) => setRadiusKm(v)}
+                min={1}
+                max={10}
+                step={1}
+                className="mt-2"
+              />
+            </div>
+          )}
 
           {loc.status !== "granted" && (
             <div className="card-soft flex items-center gap-3 p-5">
