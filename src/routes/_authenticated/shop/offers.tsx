@@ -350,7 +350,12 @@ function ShopOffers() {
             <div>
               <Label>Photo (optional)</Label>
               <div className="mt-1.5">
-                <StockPhotoPicker cuisine={cuisine} value={stockPhoto} onChange={setStockPhoto} />
+                <StockPhotoPicker
+                  cuisine={cuisine}
+                  shopCategory={shopCategory}
+                  value={stockPhoto}
+                  onChange={setStockPhoto}
+                />
               </div>
             </div>
           )}

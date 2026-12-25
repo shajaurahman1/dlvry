@@ -11,23 +11,38 @@ import { ImagePlus, X } from "lucide-react";
 import { CUISINE_STOCK_PHOTOS, type StockPhoto } from "@/lib/stock-photos";
 import { GENERIC_STOCK_PHOTOS } from "@/lib/menu-stock-photos";
 import { getCuisineBySlug } from "@/lib/cuisines";
+import { PRODUCT_STOCK_PHOTOS } from "@/lib/product-photos";
+import { getShopCategoryOption } from "@/lib/market-categories";
 
 /** The only way a shopkeeper illustrates an offer — a small, curated set of
- *  photos scoped to their own shop's cuisine (see cuisines.ts), never a
- *  free-form upload or one giant gallery of unrelated dishes. A shop with
- *  no cuisine chosen just sees the small generic set. */
+ *  photos scoped to their own shop's cuisine (see cuisines.ts) for a
+ *  restaurant/bakery, or to their shop_category (see product-photos.ts) for
+ *  a fish/chicken shop — never a free-form upload or one giant gallery of
+ *  unrelated photos. A shop with neither set just sees the small generic set. */
 export function StockPhotoPicker({
   cuisine,
+  shopCategory,
   value,
   onChange,
 }: {
   cuisine?: string | null;
+  shopCategory?: string | null;
   value: string | null;
   onChange: (path: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const cuisinePhotos: StockPhoto[] = cuisine ? (CUISINE_STOCK_PHOTOS[cuisine] ?? []) : [];
   const cuisineLabel = cuisine ? getCuisineBySlug(cuisine)?.label : undefined;
+  const productPhotos: StockPhoto[] = shopCategory
+    ? (PRODUCT_STOCK_PHOTOS[shopCategory] ?? [])
+    : [];
+  const productLabel = shopCategory ? getShopCategoryOption(shopCategory)?.label : undefined;
+
+  // A shop is either a restaurant/bakery (cuisine-scoped) or a fish/chicken
+  // shop (category-scoped product photos) — never both — so just pick
+  // whichever one actually has photos to show as the top, scoped group.
+  const scopedPhotos = cuisinePhotos.length > 0 ? cuisinePhotos : productPhotos;
+  const scopedLabel = cuisinePhotos.length > 0 ? cuisineLabel : productLabel;
 
   const pick = (path: string) => {
     onChange(path);
@@ -70,21 +85,22 @@ export function StockPhotoPicker({
               <X className="h-3.5 w-3.5" /> No photo
             </Button>
           )}
-          {cuisinePhotos.length > 0 && (
+          {scopedPhotos.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">{cuisineLabel}</p>
-              <PhotoGrid photos={cuisinePhotos} onPick={pick} />
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">{scopedLabel}</p>
+              <PhotoGrid photos={scopedPhotos} onPick={pick} />
             </div>
           )}
           <div>
-            {cuisinePhotos.length > 0 && (
+            {scopedPhotos.length > 0 && (
               <p className="mb-2 text-xs font-semibold text-muted-foreground">General</p>
             )}
             <PhotoGrid photos={GENERIC_STOCK_PHOTOS} onPick={pick} />
           </div>
-          {cuisinePhotos.length === 0 && (
+          {scopedPhotos.length === 0 && (
             <p className="text-xs text-muted-foreground">
-              Set your shop's cuisine in Shop settings to see more photos matched to what you sell.
+              Restaurants and bakeries can set a cuisine, and fish/chicken shops get their own
+              product photos — both in Shop settings — to see more photos matched to what you sell.
             </p>
           )}
         </DialogContent>
