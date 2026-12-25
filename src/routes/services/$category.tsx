@@ -115,11 +115,13 @@ function ServiceCategoryPage() {
             <h1 className="font-display text-2xl text-white sm:text-3xl">{category.label}</h1>
             <p className="mt-1 text-sm font-medium text-white/85">Nearby, nearest first</p>
           </div>
-          <img
-            src={category.photo}
-            alt=""
-            className="ml-auto h-20 w-20 shrink-0 rounded-2xl object-cover shadow-md"
-          />
+          {category.photo && (
+            <img
+              src={category.photo}
+              alt=""
+              className="ml-auto h-20 w-20 shrink-0 rounded-2xl object-cover shadow-md"
+            />
+          )}
         </div>
 
         <section className="py-6">

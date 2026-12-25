@@ -222,6 +222,23 @@ CREATE INDEX IF NOT EXISTS ride_drivers_user_idx ON ride_drivers(user_id);
 CREATE INDEX IF NOT EXISTS ride_drivers_type_idx ON ride_drivers(vehicle_type);
 CREATE INDEX IF NOT EXISTS ride_drivers_expires_idx ON ride_drivers(expires_at);
 
+-- A public pharmacy/hospital board, same shape as ride_drivers above.
+-- Anyone signed in can list their pharmacy or hospital so people nearby
+-- can call them directly; one active listing per person (app-enforced).
+CREATE TABLE IF NOT EXISTS medical_listings (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ facility_type TEXT NOT NULL CHECK (facility_type IN ('pharmacy','hospital')),
+ full_name TEXT NOT NULL, phone TEXT NOT NULL,
+ working_hours TEXT,
+ latitude REAL NOT NULL, longitude REAL NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS medical_listings_user_idx ON medical_listings(user_id);
+CREATE INDEX IF NOT EXISTS medical_listings_type_idx ON medical_listings(facility_type);
+CREATE INDEX IF NOT EXISTS medical_listings_expires_idx ON medical_listings(expires_at);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);

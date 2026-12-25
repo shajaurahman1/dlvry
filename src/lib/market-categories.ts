@@ -2,14 +2,10 @@ import groceryPhoto from "@/assets/market/grocery.webp";
 import meatPhoto from "@/assets/market/meat.webp";
 import fishPhoto from "@/assets/market/fish.webp";
 import bakeryPhoto from "@/assets/market/bakery.webp";
-import fashionPhoto from "@/assets/market/fashion.webp";
-import hardwarePhoto from "@/assets/market/hardware.webp";
 import foodPhoto from "@/assets/market/food.webp";
 import tuitionPhoto from "@/assets/market/tuition.webp";
-import shoesPhoto from "@/assets/market/shoes.webp";
 import {
   ShoppingBasket,
-  Pill,
   UtensilsCrossed,
   Croissant,
   PenTool,
@@ -32,6 +28,9 @@ import {
   Palette,
   Camera,
   Bug,
+  Fish,
+  Drumstick,
+  Stethoscope,
   type LucideIcon,
 } from "lucide-react";
 import tuitionServicePhoto from "@/assets/market/services/tuition.webp";
@@ -70,11 +69,18 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
     keywords: ["grocery", "vegetable", "fruit"],
   },
   {
+    slug: "chicken",
+    label: "Chicken",
+    photo: "/menu-stock/chicken.webp",
+    gradient: "from-red-400 to-rose-600",
+    keywords: ["chicken", "broiler", "drumstick", "wing"],
+  },
+  {
     slug: "meat",
     label: "Meat",
     photo: meatPhoto,
     gradient: "from-rose-400 to-red-600",
-    keywords: ["meat", "beef", "chicken", "mutton", "pork", "egg"],
+    keywords: ["meat", "beef", "mutton", "pork", "egg"],
   },
   {
     slug: "fish",
@@ -89,20 +95,6 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
     photo: bakeryPhoto,
     gradient: "from-amber-300 to-orange-500",
     keywords: ["bakery", "bread"],
-  },
-  {
-    slug: "fashion",
-    label: "Fashion",
-    photo: fashionPhoto,
-    gradient: "from-pink-400 to-rose-500",
-    keywords: ["fashion", "shirt", "cloth"],
-  },
-  {
-    slug: "hardware",
-    label: "Hardware",
-    photo: hardwarePhoto,
-    gradient: "from-violet-400 to-indigo-600",
-    keywords: ["hardware", "tool"],
   },
   {
     slug: "food",
@@ -148,13 +140,6 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
     gradient: "from-blue-400 to-indigo-500",
     keywords: ["tuition", "tutor", "class", "coaching", "school"],
   },
-  {
-    slug: "shoes",
-    label: "Shoes",
-    photo: shoesPhoto,
-    gradient: "from-amber-500 to-orange-600",
-    keywords: ["shoes", "footwear", "sneaker", "sandal", "chappal"],
-  },
 ];
 
 export interface ServiceCategory {
@@ -164,8 +149,8 @@ export interface ServiceCategory {
   /** Big bold poster headline, e.g. "Tuition available". */
   headline: string;
   gradient: string;
-  /** Faded corner photo used by the home page's service-directory cards. */
-  photo: string;
+  /** Faded corner photo used by the home page's service-directory cards. Falls back to a plain gradient card when not set yet. */
+  photo?: string;
 }
 
 // Service providers (tuition, plumbing, ...) sign up through the same shop
@@ -194,6 +179,12 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     headline: "Electrician available",
     gradient: "from-amber-600 to-orange-700",
     photo: electricianPhoto,
+  },
+  {
+    slug: "clinic",
+    label: "Clinic",
+    headline: "Clinic appointments available",
+    gradient: "from-teal-600 to-cyan-800",
   },
   {
     slug: "blood-donation",
@@ -316,13 +307,15 @@ export interface ShopCategoryOption {
 
 export const SHOP_CATEGORY_OPTIONS: ShopCategoryOption[] = [
   { value: "grocery", label: "Grocery", icon: ShoppingBasket, nameLabel: "Shop name" },
-  { value: "pharmacy", label: "Pharmacy", icon: Pill, nameLabel: "Pharmacy name" },
+  { value: "fish", label: "Fish", icon: Fish, nameLabel: "Shop name" },
+  { value: "chicken", label: "Chicken", icon: Drumstick, nameLabel: "Shop name" },
   { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed, nameLabel: "Restaurant name" },
   { value: "bakery", label: "Bakery", icon: Croissant, nameLabel: "Bakery name" },
   { value: "stationery", label: "Stationery", icon: PenTool, nameLabel: "Shop name" },
   { value: "tuition", label: "Tuition", icon: GraduationCap, nameLabel: "Tuition name" },
   { value: "plumber", label: "Plumber", icon: Wrench, nameLabel: "Business name" },
   { value: "electrician", label: "Electrician", icon: Zap, nameLabel: "Business name" },
+  { value: "clinic", label: "Clinic", icon: Stethoscope, nameLabel: "Clinic name" },
   { value: "blood-donation", label: "Blood donation", icon: Droplet, nameLabel: "Center name" },
   { value: "cleaning", label: "Cleaning", icon: Sparkles, nameLabel: "Business name" },
   { value: "gardening", label: "Gardening", icon: Trees, nameLabel: "Business name" },
@@ -472,17 +465,7 @@ function fuzzyCategoryMatch(term: string): MarketCategory | undefined {
 // ingredient word — "Chicken biryani" must land in Food, not Meat, even
 // though "chicken" is also a Meat keyword. Grocery/meat/fish/bakery's own
 // ingredient-style keywords go last so a prepared dish never loses to them.
-const CATEGORY_MATCH_PRIORITY = [
-  "food",
-  "tuition",
-  "fashion",
-  "hardware",
-  "shoes",
-  "bakery",
-  "grocery",
-  "meat",
-  "fish",
-];
+const CATEGORY_MATCH_PRIORITY = ["food", "tuition", "chicken", "bakery", "grocery", "meat", "fish"];
 
 function categoriesInMatchOrder(): MarketCategory[] {
   const bySlug = new Map(MARKET_CATEGORIES.map((c) => [c.slug, c] as const));

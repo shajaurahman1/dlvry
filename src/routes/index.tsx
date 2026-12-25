@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
 import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
+import { RateTicker } from "@/components/market/rate-ticker";
 import {
   Search,
   ArrowRight,
@@ -390,6 +391,8 @@ function MarketHome() {
           </div>
         </div>
       </section>
+
+      <RateTicker offers={offers} />
 
       <main className="mx-auto max-w-5xl px-5 pt-6">
         {activeSearch && (

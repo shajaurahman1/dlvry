@@ -14,11 +14,13 @@ function ServiceCategoryCard({ category }: { category: ServiceCategory }) {
       params={{ category: category.slug }}
       className={`market-tap market-lift relative flex h-24 items-center overflow-hidden rounded-2xl bg-gradient-to-br px-4 shadow-sm ${category.gradient}`}
     >
-      <img
-        src={category.photo}
-        alt=""
-        className="pointer-events-none absolute -right-5 -top-3 h-28 w-28 rounded-2xl object-cover opacity-35 [-webkit-mask-image:linear-gradient(to_left,black,transparent)] [mask-image:linear-gradient(to_left,black,transparent)]"
-      />
+      {category.photo && (
+        <img
+          src={category.photo}
+          alt=""
+          className="pointer-events-none absolute -right-5 -top-3 h-28 w-28 rounded-2xl object-cover opacity-35 [-webkit-mask-image:linear-gradient(to_left,black,transparent)] [mask-image:linear-gradient(to_left,black,transparent)]"
+        />
+      )}
       <span className="relative z-10 max-w-[65%] text-sm font-bold leading-tight text-white drop-shadow-sm sm:text-base">
         {category.label}
       </span>

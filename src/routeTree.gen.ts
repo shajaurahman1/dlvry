@@ -18,6 +18,7 @@ import { Route as BloodRouteImport } from './routes/blood'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as MarketRouteRouteImport } from './routes/market/route'
+import { Route as MedicalRouteImport } from './routes/medical'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TaxiRouteImport } from './routes/taxi'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -80,6 +81,11 @@ const DeliveryRoute = DeliveryRouteImport.update({
 const MarketRouteRoute = MarketRouteRouteImport.update({
   id: '/market',
   path: '/market',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicalRoute = MedicalRouteImport.update({
+  id: '/medical',
+  path: '/medical',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/blood': typeof BloodRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
+  '/medical': typeof MedicalRoute
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/blood': typeof BloodRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
+  '/medical': typeof MedicalRoute
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/blood': typeof BloodRoute
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
+  '/medical': typeof MedicalRoute
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
     | '/blood'
     | '/delete-account'
     | '/delivery'
+    | '/medical'
     | '/privacy'
     | '/taxi'
     | '/terms'
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/blood'
     | '/delete-account'
     | '/delivery'
+    | '/medical'
     | '/privacy'
     | '/taxi'
     | '/terms'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/blood'
     | '/delete-account'
     | '/delivery'
+    | '/medical'
     | '/privacy'
     | '/taxi'
     | '/terms'
@@ -370,6 +382,7 @@ export interface RootRouteChildren {
   BloodRoute: typeof BloodRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DeliveryRoute: typeof DeliveryRoute
+  MedicalRoute: typeof MedicalRoute
   PrivacyRoute: typeof PrivacyRoute
   TaxiRoute: typeof TaxiRoute
   TermsRoute: typeof TermsRoute
@@ -441,6 +454,13 @@ declare module '@tanstack/react-router' {
       path: '/market'
       fullPath: '/market'
       preLoaderRoute: typeof MarketRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medical': {
+      id: '/medical'
+      path: '/medical'
+      fullPath: '/medical'
+      preLoaderRoute: typeof MedicalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -634,6 +654,7 @@ const rootRouteChildren: RootRouteChildren = {
   BloodRoute: BloodRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DeliveryRoute: DeliveryRoute,
+  MedicalRoute: MedicalRoute,
   PrivacyRoute: PrivacyRoute,
   TaxiRoute: TaxiRoute,
   TermsRoute: TermsRoute,
