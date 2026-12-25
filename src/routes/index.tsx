@@ -23,6 +23,7 @@ import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { MARKET_CATEGORIES } from "@/lib/market-categories";
 import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
 import { RateTicker } from "@/components/market/rate-ticker";
+import { ChristmasBanner } from "@/components/market/christmas-banner";
 import {
   Search,
   ArrowRight,
@@ -177,24 +178,6 @@ function MarketHome() {
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc.status, loc.coords?.lat, loc.coords?.lng, radiusKm]);
-
-  // One section per product category that has a nearby offer right now —
-  // only while browsing (not mid-search), same radius as Today's offers,
-  // reusing the data already fetched for it instead of a query per category.
-  const categorySections = useMemo(() => {
-    if (activeSearch) return [];
-    const byCategory = new Map<string, Offer[]>();
-    for (const o of offers) {
-      if (!o.category) continue;
-      const list = byCategory.get(o.category) ?? [];
-      list.push(o);
-      byCategory.set(o.category, list);
-    }
-    return MARKET_CATEGORIES.map((c) => ({
-      category: c,
-      items: byCategory.get(c.slug) ?? [],
-    })).filter((s) => s.items.length > 0);
-  }, [offers, activeSearch]);
 
   const runSearch = (term: string) => {
     const trimmed = term.trim();
@@ -352,6 +335,8 @@ function MarketHome() {
           </form>
         </div>
       </header>
+
+      <ChristmasBanner />
 
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-navy">
@@ -566,36 +551,6 @@ function MarketHome() {
         )}
 
         <ServiceCategoryGrid />
-
-        {/* One section per category that actually has something nearby right
-            now (Fashion, Grocery, ...) — hidden entirely when there's nothing
-            to show in it, same spirit as the Services section above. */}
-        {categorySections.map((s) => (
-          <section key={s.category.slug} className="py-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display mb-3 text-lg text-foreground">{s.category.label}</h2>
-              <Link
-                to="/market/$category"
-                params={{ category: s.category.slug }}
-                className="market-tap mb-3 text-xs font-semibold text-primary"
-              >
-                See all
-              </Link>
-            </div>
-            <div className="hscroll -mx-5 px-5 pb-2">
-              {s.items.map((o, i) => (
-                <div key={o.id} className="w-56 shrink-0">
-                  <OfferCard
-                    offer={o}
-                    index={i}
-                    following={following.has(o.shop_id)}
-                    onToggleFollow={() => toggleFollow(o.shop_id)}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
 
         <div className="flex flex-col gap-4 py-2">
           <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />

@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ReportButton } from "@/components/market/report-button";
 import { ArrowLeft, Droplet, MapPin, Phone, Trash2, HeartHandshake, Siren } from "lucide-react";
 
 export const Route = createFileRoute("/blood")({
@@ -324,6 +325,7 @@ function BloodEntryCard({ entry }: { entry: BloodEntry }) {
           >
             {isDonor ? "Donor" : "Needed"}
           </span>
+          <ReportButton listingType="blood" listingId={entry.id} className="ml-auto text-red-700" />
         </div>
         {entry.hospital_name && (
           <p className="truncate text-xs text-red-700/60">{entry.hospital_name}</p>
@@ -443,6 +445,10 @@ function BloodEntryForm({ kind, onDone }: { kind: "donor" | "request"; onDone: (
           rows={2}
         />
       </div>
+      <p className="text-xs text-muted-foreground">
+        Only list a phone number that's really yours — listings can be reported and are taken down
+        automatically once a few people flag one.
+      </p>
       <Button type="submit" disabled={busy} className="h-12 w-full rounded-full font-bold">
         {busy ? "Saving…" : kind === "donor" ? "List me as a donor" : "Post request"}
       </Button>

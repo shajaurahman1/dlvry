@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ReportButton } from "@/components/market/report-button";
 import { ArrowLeft, Car, Clock, MapPin, Phone, Trash2, Check } from "lucide-react";
 
 export const Route = createFileRoute("/taxi")({
@@ -316,6 +317,11 @@ function RideDriverCard({ entry }: { entry: RideDriverEntry }) {
           >
             {isRickshaw ? "Rickshaw" : "Taxi"}
           </span>
+          <ReportButton
+            listingType="ride"
+            listingId={entry.id}
+            className="ml-auto text-amber-700"
+          />
         </div>
         <p className="truncate text-xs text-amber-700/60">
           {subtype?.label ?? entry.vehicle_subtype} · {entry.vehicle_number}
@@ -478,6 +484,10 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
           maxLength={60}
         />
       </div>
+      <p className="text-xs text-muted-foreground">
+        Only list a phone number that's really yours — listings can be reported and are taken down
+        automatically once a few people flag one.
+      </p>
       <Button type="submit" disabled={busy} className="h-12 w-full rounded-full font-bold">
         {busy ? "Saving…" : "List my vehicle"}
       </Button>

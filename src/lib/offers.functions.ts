@@ -296,7 +296,7 @@ export const nearbyOffers = createServerFn({ method: "GET" })
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
       .filter((o) => o.distance_km <= data.radiusKm)
-      .sort((a, b) => a.distance_km - b.distance_km)
+      .sort((a, b) => new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime())
       .slice(0, 40);
   });
 
@@ -330,7 +330,7 @@ export const nearbyServiceOffers = createServerFn({ method: "GET" })
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
       .filter((o) => o.distance_km <= data.radiusKm)
-      .sort((a, b) => a.distance_km - b.distance_km)
+      .sort((a, b) => new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime())
       .slice(0, 40);
   });
 
@@ -363,7 +363,7 @@ export const searchOffers = createServerFn({ method: "GET" })
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
       .filter((o) => o.distance_km <= data.radiusKm)
-      .sort((a, b) => a.distance_km - b.distance_km)
+      .sort((a, b) => new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime())
       .slice(0, 60);
   });
 
@@ -398,7 +398,7 @@ export const offersByCategory = createServerFn({ method: "GET" })
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
       .filter((o) => o.distance_km <= 25)
-      .sort((a, b) => a.distance_km - b.distance_km)
+      .sort((a, b) => new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime())
       .slice(0, 60);
   });
 
@@ -433,7 +433,7 @@ export const offersByServiceCategory = createServerFn({ method: "GET" })
         distance_km: haversineKm(data.lat, data.lng, Number(o.latitude), Number(o.longitude)),
       }))
       .filter((o) => o.distance_km <= 25)
-      .sort((a, b) => a.distance_km - b.distance_km)
+      .sort((a, b) => new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime())
       .slice(0, 60);
   });
 
