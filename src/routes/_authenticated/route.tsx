@@ -8,12 +8,16 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function Gate() {
-  const { user, loading } = useAuth();
+  const { user, profile, phoneVerificationEnabled, loading } = useAuth();
   const navigate = useNavigate();
+  const verified = !phoneVerificationEnabled || Boolean(profile?.phone_verified_at);
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
-  }, [loading, user, navigate]);
-  if (loading || !user) {
+    if (loading) return;
+    if (!user) navigate({ to: "/auth" });
+    else if (!verified)
+      navigate({ to: "/verify-contact", search: { redirect: window.location.pathname } });
+  }, [loading, user, verified, navigate]);
+  if (loading || !user || !verified) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
         Loading…

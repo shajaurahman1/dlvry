@@ -33,7 +33,7 @@ export type Claims = { sub: string; email?: string; user_metadata?: { full_name?
 export async function ensureProfile(claims: Claims) {
   const id = claims.sub;
   const existing = await db.execute({
-    sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url FROM profiles WHERE id = ?",
+    sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url, phone_verified_at FROM profiles WHERE id = ?",
     args: [id],
   });
   if (existing.rows.length > 0) return toPlain(existing.rows[0]);
@@ -45,7 +45,7 @@ export async function ensureProfile(claims: Claims) {
     args: [id, fullName, email],
   });
   const created = await db.execute({
-    sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url FROM profiles WHERE id = ?",
+    sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url, phone_verified_at FROM profiles WHERE id = ?",
     args: [id],
   });
   return toPlain(created.rows[0]);

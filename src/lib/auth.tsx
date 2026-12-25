@@ -3,6 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 import { unregisterDevice } from "@/lib/push";
 import { getMe } from "@/lib/profile.functions";
+import { recordDevice } from "@/lib/devices.functions";
+import { getDeviceId } from "@/lib/device-id";
+import { toast } from "sonner";
 
 export type AppRole = "shopkeeper" | "driver" | "admin";
 
@@ -14,6 +17,7 @@ interface AuthState {
   activeRole: AppRole | null;
   shop: Record<string, unknown> | null;
   driver: Record<string, unknown> | null;
+  phoneVerificationEnabled: boolean;
   loading: boolean;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -29,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [activeRole, setActiveRoleState] = useState<AppRole | null>(null);
   const [shop, setShop] = useState<Record<string, unknown> | null>(null);
   const [driver, setDriver] = useState<Record<string, unknown> | null>(null);
+  const [phoneVerificationEnabled, setPhoneVerificationEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const applySession = async (s: Session | null) => {
@@ -42,8 +47,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setActiveRoleState((me.activeRole as AppRole | null) ?? null);
         setShop((me.shop as Record<string, unknown> | null) ?? null);
         setDriver((me.driver as Record<string, unknown> | null) ?? null);
+        setPhoneVerificationEnabled(Boolean(me.phoneVerificationEnabled));
       } catch (err) {
         console.error("[auth] failed to load profile", err);
+      }
+      try {
+        const { isNewDevice } = await recordDevice({
+          data: { device_id: getDeviceId(), label: navigator.userAgent.slice(0, 200) },
+        });
+        if (isNewDevice) {
+          toast("New device signed in", {
+            description: "If this wasn't you, change your password right away.",
+          });
+        }
+      } catch (err) {
+        console.error("[auth] failed to record device", err);
       }
     } else {
       setSession(null);
@@ -53,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActiveRoleState(null);
       setShop(null);
       setDriver(null);
+      setPhoneVerificationEnabled(false);
     }
   };
 
@@ -83,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         activeRole,
         shop,
         driver,
+        phoneVerificationEnabled,
         loading,
         refresh: async () => {
           if (session) await applySession(session);

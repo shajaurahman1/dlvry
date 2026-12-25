@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/metadata";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import { useAuth } from "@/lib/auth";
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ReportButton } from "@/components/market/report-button";
+import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 import { ArrowLeft, Car, Clock, MapPin, Phone, Trash2, Check } from "lucide-react";
 
 export const Route = createFileRoute("/taxi")({
@@ -59,7 +60,8 @@ const MAX_RADIUS_FOR: Record<"all" | VehicleType, number> = {
 };
 
 function TaxiPage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(5);
   const [filter, setFilter] = useState<"all" | VehicleType>("all");
@@ -94,6 +96,10 @@ function TaxiPage() {
   const openForm = () => {
     if (!user) {
       toast("Sign in first", { description: "So customers can be sure it's really you." });
+      return;
+    }
+    if (!profile?.phone_verified_at) {
+      navigate({ to: "/verify-contact", search: { redirect: "/taxi" } });
       return;
     }
     if (myEntries.length > 0) {
@@ -345,10 +351,11 @@ function RideDriverCard({ entry }: { entry: RideDriverEntry }) {
 }
 
 function RideDriverForm({ onDone }: { onDone: () => void }) {
+  const { profile } = useAuth();
+  const verifiedPhone = (profile?.phone as string) ?? "";
   const [vehicleType, setVehicleType] = useState<VehicleType>("rickshaw");
   const [subtype, setSubtype] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
   const [workingHours, setWorkingHours] = useState("");
   const [busy, setBusy] = useState(false);
@@ -358,8 +365,8 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subtype) return toast.error("Pick your vehicle's look first");
-    if (!fullName.trim() || !phone.trim() || !vehicleNumber.trim())
-      return toast.error("Name, phone, and vehicle number are required");
+    if (!fullName.trim() || !vehicleNumber.trim())
+      return toast.error("Name and vehicle number are required");
     setBusy(true);
     try {
       const pos = await getPositionOnce();
@@ -369,7 +376,6 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
           vehicle_subtype: subtype,
           vehicle_number: vehicleNumber.trim(),
           full_name: fullName.trim(),
-          phone: phone.trim(),
           working_hours: workingHours.trim() || undefined,
           lat: pos.lat,
           lng: pos.lng,
@@ -453,16 +459,7 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
           required
         />
       </div>
-      <div>
-        <Label className="text-sm font-medium">Phone number</Label>
-        <Input
-          className="mt-1.5"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+91…"
-          required
-        />
-      </div>
+      <VerifiedPhoneField phone={verifiedPhone} label="Phone number" />
       <div>
         <Label className="text-sm font-medium">Vehicle number</Label>
         <Input

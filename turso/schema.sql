@@ -7,9 +7,18 @@ PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS profiles (
  id TEXT PRIMARY KEY, full_name TEXT NOT NULL DEFAULT '', email TEXT,
- phone TEXT, whatsapp TEXT, avatar_url TEXT,
+ phone TEXT, whatsapp TEXT, avatar_url TEXT, phone_verified_at TEXT,
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+-- One pending WhatsApp verification code per user — see
+-- contact-verification.functions.ts and routes/api/public/whatsapp/webhook.ts.
+CREATE TABLE IF NOT EXISTS phone_otp_requests (
+ user_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+ code TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS user_roles (
@@ -136,6 +145,18 @@ CREATE TABLE IF NOT EXISTS device_tokens (
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- One row per (account, device) a login has ever been seen from — lets the
+-- app flag "new device" logins as an extra fraud signal, separate from and
+-- on top of phone verification. See devices.functions.ts.
+CREATE TABLE IF NOT EXISTS known_devices (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ device_id TEXT NOT NULL, label TEXT,
+ first_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ last_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ UNIQUE(user_id, device_id)
+);
+CREATE INDEX IF NOT EXISTS known_devices_user_idx ON known_devices(user_id);
 
 CREATE TABLE IF NOT EXISTS account_preferences (
  user_id TEXT PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,

@@ -22,6 +22,7 @@ import { Route as MedicalRouteImport } from './routes/medical'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TaxiRouteImport } from './routes/taxi'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyContactRouteImport } from './routes/verify-contact'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as MarketIndexRouteImport } from './routes/market/index'
 import { Route as MarketCategoryRouteImport } from './routes/market/$category'
@@ -38,6 +39,7 @@ import { Route as AuthenticatedShopSettingsRouteImport } from './routes/_authent
 import { Route as MarketOfferIdRouteImport } from './routes/market/offer/$id'
 import { Route as MarketShopIdRouteImport } from './routes/market/shop/$id'
 import { Route as ApiPublicPushSendRouteImport } from './routes/api/public/push/send'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -101,6 +103,11 @@ const TaxiRoute = TaxiRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyContactRoute = VerifyContactRouteImport.update({
+  id: '/verify-contact',
+  path: '/verify-contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
@@ -187,6 +194,12 @@ const ApiPublicPushSendRoute = ApiPublicPushSendRouteImport.update({
   path: '/api/public/push/send',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -201,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
+  '/verify-contact': typeof VerifyContactRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
@@ -217,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/driver/': typeof AuthenticatedDriverIndexRoute
   '/shop/': typeof AuthenticatedShopIndexRoute
   '/api/public/push/send': typeof ApiPublicPushSendRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -230,6 +245,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
+  '/verify-contact': typeof VerifyContactRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
@@ -246,6 +262,7 @@ export interface FileRoutesByTo {
   '/driver': typeof AuthenticatedDriverIndexRoute
   '/shop': typeof AuthenticatedShopIndexRoute
   '/api/public/push/send': typeof ApiPublicPushSendRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -262,6 +279,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
+  '/verify-contact': typeof VerifyContactRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
@@ -278,6 +296,7 @@ export interface FileRoutesById {
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/shop/': typeof AuthenticatedShopIndexRoute
   '/api/public/push/send': typeof ApiPublicPushSendRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -294,6 +313,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/taxi'
     | '/terms'
+    | '/verify-contact'
     | '/onboarding'
     | '/market/$category'
     | '/services/$category'
@@ -310,6 +330,7 @@ export interface FileRouteTypes {
     | '/driver/'
     | '/shop/'
     | '/api/public/push/send'
+    | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -323,6 +344,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/taxi'
     | '/terms'
+    | '/verify-contact'
     | '/onboarding'
     | '/market/$category'
     | '/services/$category'
@@ -339,6 +361,7 @@ export interface FileRouteTypes {
     | '/driver'
     | '/shop'
     | '/api/public/push/send'
+    | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
     | '/'
@@ -354,6 +377,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/taxi'
     | '/terms'
+    | '/verify-contact'
     | '/_authenticated/onboarding'
     | '/market/$category'
     | '/services/$category'
@@ -370,6 +394,7 @@ export interface FileRouteTypes {
     | '/_authenticated/driver/'
     | '/_authenticated/shop/'
     | '/api/public/push/send'
+    | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -386,9 +411,11 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TaxiRoute: typeof TaxiRoute
   TermsRoute: typeof TermsRoute
+  VerifyContactRoute: typeof VerifyContactRoute
   ServicesCategoryRoute: typeof ServicesCategoryRoute
   ShopComboTrialRoute: typeof ShopComboTrialRoute
   ApiPublicPushSendRoute: typeof ApiPublicPushSendRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -482,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-contact': {
+      id: '/verify-contact'
+      path: '/verify-contact'
+      fullPath: '/verify-contact'
+      preLoaderRoute: typeof VerifyContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/onboarding': {
@@ -596,6 +630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPushSendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -658,9 +699,11 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TaxiRoute: TaxiRoute,
   TermsRoute: TermsRoute,
+  VerifyContactRoute: VerifyContactRoute,
   ServicesCategoryRoute: ServicesCategoryRoute,
   ShopComboTrialRoute: ShopComboTrialRoute,
   ApiPublicPushSendRoute: ApiPublicPushSendRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

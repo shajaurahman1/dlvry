@@ -23,6 +23,7 @@ import { errorMessage } from "@/lib/utils";
 import { currencyForCountry } from "@/lib/orders";
 import { getPositionOnce, reverseGeocodeLookup } from "@/lib/geo";
 import { BusinessTypeWheel } from "@/components/business-type-wheel";
+import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 import { nameLabelForCategory, getShopCategoryOption } from "@/lib/market-categories";
 import type { PickedLocation } from "@/components/location-picker";
 
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 });
 
 function Onboarding() {
-  const { user, roles, refresh, loading } = useAuth();
+  const { user, profile, roles, refresh, loading } = useAuth();
   const navigate = useNavigate();
   const { role: requestedRole } = Route.useSearch();
   const [role, setRole] = useState<"shopkeeper" | "driver" | null>(requestedRole ?? null);
@@ -92,6 +93,8 @@ function Onboarding() {
     );
   }
 
+  const verifiedPhone = (profile?.phone as string) ?? "";
+
   return role === "shopkeeper" ? (
     <ShopkeeperForm
       onDone={async () => {
@@ -101,6 +104,7 @@ function Onboarding() {
       setBusy={setBusy}
       busy={busy}
       userId={user.id}
+      verifiedPhone={verifiedPhone}
     />
   ) : (
     <DriverForm
@@ -111,6 +115,7 @@ function Onboarding() {
       setBusy={setBusy}
       busy={busy}
       userId={user.id}
+      verifiedPhone={verifiedPhone}
     />
   );
 }
@@ -120,17 +125,18 @@ function ShopkeeperForm({
   setBusy,
   busy,
   userId,
+  verifiedPhone,
 }: {
   onDone: () => void;
   setBusy: (b: boolean) => void;
   busy: boolean;
   userId: string;
+  verifiedPhone: string;
 }) {
   const [f, setF] = useState({
     shop_name: "",
     shop_category: "",
     address: "",
-    phone: "",
     whatsapp: "",
     gst_number: "",
     currency: "INR",
@@ -154,7 +160,7 @@ function ShopkeeperForm({
       // report confirmed by a database check right after, with nothing
       // written despite the success toast. One call at a time removes any
       // chance of the native bridge mixing up two in-flight responses.
-      await updateProfile({ data: { phone: f.phone, whatsapp: f.whatsapp } });
+      await updateProfile({ data: { whatsapp: f.whatsapp } });
       await upsertMyShop({
         data: {
           shop_name: f.shop_name,
@@ -162,7 +168,7 @@ function ShopkeeperForm({
           address: f.address,
           latitude: coords.lat,
           longitude: coords.lng,
-          shop_phone: f.phone || undefined,
+          shop_phone: verifiedPhone || undefined,
           gst_number: f.gst_number || undefined,
           currency: f.currency,
         },
@@ -225,19 +231,13 @@ function ShopkeeperForm({
           />
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Phone">
-            <Input
-              value={f.phone}
-              onChange={(e) => setF({ ...f, phone: e.target.value })}
-              placeholder="+91…"
-            />
-          </Field>
+          <VerifiedPhoneField phone={verifiedPhone} />
           <Field
             label="WhatsApp"
             labelAction={
-              f.phone.trim() && (
+              verifiedPhone.trim() && (
                 <SameAsPhoneButton
-                  onClick={() => setF((prev) => ({ ...prev, whatsapp: prev.phone }))}
+                  onClick={() => setF((prev) => ({ ...prev, whatsapp: verifiedPhone }))}
                 />
               )
             }
@@ -297,14 +297,15 @@ function DriverForm({
   setBusy,
   busy,
   userId,
+  verifiedPhone,
 }: {
   onDone: () => void;
   setBusy: (b: boolean) => void;
   busy: boolean;
   userId: string;
+  verifiedPhone: string;
 }) {
   const [f, setF] = useState({
-    phone: "",
     whatsapp: "",
     date_of_birth: "",
     home_address: "",
@@ -344,7 +345,7 @@ function DriverForm({
     try {
       // Sequential, not concurrent — see the matching comment in
       // ShopkeeperForm's submit for why.
-      await updateProfile({ data: { phone: f.phone, whatsapp: f.whatsapp } });
+      await updateProfile({ data: { whatsapp: f.whatsapp } });
       await upsertMyDriver({
         data: {
           date_of_birth: f.date_of_birth || undefined,
@@ -374,19 +375,13 @@ function DriverForm({
     <AppShell title="Delivery partner details" subtitle="A few details and you're in">
       <form onSubmit={submit} className="card-elevated space-y-5 p-8">
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Phone">
-            <Input
-              value={f.phone}
-              onChange={(e) => setF({ ...f, phone: e.target.value })}
-              required
-            />
-          </Field>
+          <VerifiedPhoneField phone={verifiedPhone} />
           <Field
             label="WhatsApp"
             labelAction={
-              f.phone.trim() && (
+              verifiedPhone.trim() && (
                 <SameAsPhoneButton
-                  onClick={() => setF((prev) => ({ ...prev, whatsapp: prev.phone }))}
+                  onClick={() => setF((prev) => ({ ...prev, whatsapp: verifiedPhone }))}
                 />
               )
             }
@@ -403,9 +398,9 @@ function DriverForm({
           <Field
             label="Emergency contact"
             labelAction={
-              f.phone.trim() && (
+              verifiedPhone.trim() && (
                 <SameAsPhoneButton
-                  onClick={() => setF((prev) => ({ ...prev, emergency_contact: prev.phone }))}
+                  onClick={() => setF((prev) => ({ ...prev, emergency_contact: verifiedPhone }))}
                 />
               )
             }

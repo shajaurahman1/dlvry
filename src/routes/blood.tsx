@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/metadata";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import { useAuth } from "@/lib/auth";
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ReportButton } from "@/components/market/report-button";
+import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 import { ArrowLeft, Droplet, MapPin, Phone, Trash2, HeartHandshake, Siren } from "lucide-react";
 
 export const Route = createFileRoute("/blood")({
@@ -67,7 +68,8 @@ interface MyBloodEntry {
 }
 
 function BloodPage() {
-  const { user } = useAuth();
+  const { user, profile, phoneVerificationEnabled } = useAuth();
+  const navigate = useNavigate();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(25);
   const [filter, setFilter] = useState<"all" | "donor" | "request">("all");
@@ -107,6 +109,10 @@ function BloodPage() {
   const openForm = (kind: "donor" | "request") => {
     if (!user) {
       toast("Sign in first", { description: "So the other person can be sure it's really you." });
+      return;
+    }
+    if (phoneVerificationEnabled && !profile?.phone_verified_at) {
+      navigate({ to: "/verify-contact", search: { redirect: "/blood" } });
       return;
     }
     setFormKind(kind);
@@ -345,16 +351,17 @@ function BloodEntryCard({ entry }: { entry: BloodEntry }) {
 }
 
 function BloodEntryForm({ kind, onDone }: { kind: "donor" | "request"; onDone: () => void }) {
+  const { profile } = useAuth();
+  const verifiedPhone = (profile?.phone as string) ?? "";
   const [bloodGroup, setBloodGroup] = useState<BloodGroup>("O+");
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
   const [hospitalName, setHospitalName] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !phone.trim()) return toast.error("Name and phone are required");
+    if (!fullName.trim()) return toast.error("Name is required");
     if (kind === "request" && !hospitalName.trim())
       return toast.error("Hospital name is required for a request");
     setBusy(true);
@@ -365,7 +372,6 @@ function BloodEntryForm({ kind, onDone }: { kind: "donor" | "request"; onDone: (
           kind,
           blood_group: bloodGroup,
           full_name: fullName.trim(),
-          phone: phone.trim(),
           hospital_name: kind === "request" ? hospitalName.trim() : undefined,
           notes: notes.trim() || undefined,
           lat: pos.lat,
@@ -412,16 +418,7 @@ function BloodEntryForm({ kind, onDone }: { kind: "donor" | "request"; onDone: (
           required
         />
       </div>
-      <div>
-        <Label className="text-sm font-medium">Phone number</Label>
-        <Input
-          className="mt-1.5"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+91…"
-          required
-        />
-      </div>
+      <VerifiedPhoneField phone={verifiedPhone} label="Phone number" />
       {kind === "request" && (
         <div>
           <Label className="text-sm font-medium">Hospital name</Label>

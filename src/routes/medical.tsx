@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/metadata";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { DlvryLogo } from "@/components/brand/logo";
 import { useAuth } from "@/lib/auth";
@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ReportButton } from "@/components/market/report-button";
+import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 import { ArrowLeft, Clock, Hospital, MapPin, Phone, Pill, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/medical")({
@@ -52,7 +53,8 @@ interface MyMedicalListing {
 const RADIUS_MAX = 15;
 
 function MedicalPage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(10);
   const [filter, setFilter] = useState<"all" | FacilityType>("all");
@@ -130,6 +132,10 @@ function MedicalPage() {
   const openForm = () => {
     if (!user) {
       toast("Sign in first", { description: "So people can be sure it's really you." });
+      return;
+    }
+    if (!profile?.phone_verified_at) {
+      navigate({ to: "/verify-contact", search: { redirect: "/medical" } });
       return;
     }
     if (myEntries.length > 0) {
@@ -379,15 +385,16 @@ function MedicalListingCard({ entry }: { entry: MedicalListingEntry }) {
 }
 
 function MedicalListingForm({ onDone }: { onDone: () => void }) {
+  const { profile } = useAuth();
+  const verifiedPhone = (profile?.phone as string) ?? "";
   const [facilityType, setFacilityType] = useState<FacilityType>("pharmacy");
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
   const [workingHours, setWorkingHours] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !phone.trim()) return toast.error("Name and phone are required");
+    if (!fullName.trim()) return toast.error("Name is required");
     setBusy(true);
     try {
       const pos = await getPositionOnce();
@@ -395,7 +402,6 @@ function MedicalListingForm({ onDone }: { onDone: () => void }) {
         data: {
           facility_type: facilityType,
           full_name: fullName.trim(),
-          phone: phone.trim(),
           working_hours: workingHours.trim() || undefined,
           lat: pos.lat,
           lng: pos.lng,
@@ -440,16 +446,7 @@ function MedicalListingForm({ onDone }: { onDone: () => void }) {
           required
         />
       </div>
-      <div>
-        <Label className="text-sm font-medium">Phone number</Label>
-        <Input
-          className="mt-1.5"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+91…"
-          required
-        />
-      </div>
+      <VerifiedPhoneField phone={verifiedPhone} label="Phone number" />
       <div>
         <Label className="text-sm font-medium">Working hours (optional)</Label>
         <Input

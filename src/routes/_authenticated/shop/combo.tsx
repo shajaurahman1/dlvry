@@ -9,9 +9,8 @@ import { Label } from "@/components/ui/label";
 import { createOffer, listMyOffers } from "@/lib/offers.functions";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
-import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { toast } from "sonner";
-import { Camera, ImageOff, ImagePlus, Minus, Sparkles, X } from "lucide-react";
+import { ImageOff, Minus, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shop/combo")({
   head: () =>
@@ -108,8 +107,6 @@ function ComboBuilderPage() {
   const [nameTouched, setNameTouched] = useState(false);
   const [price, setPrice] = useState("");
   const [priceTouched, setPriceTouched] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [photoBusy, setPhotoBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadingItems, setLoadingItems] = useState(true);
   const cardImgRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -181,20 +178,6 @@ function ComboBuilderPage() {
     });
   };
 
-  const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setPhotoBusy(true);
-    try {
-      setPhoto(await resizeImageToDataUrl(file));
-    } catch {
-      toast.error("Couldn't read that photo — try another one.");
-    } finally {
-      setPhotoBusy(false);
-    }
-  };
-
   const publish = async () => {
     const priceNum = Number(displayPrice);
     if (isEmpty) {
@@ -218,7 +201,6 @@ function ComboBuilderPage() {
           item_name: displayName.trim().slice(0, 80) || "Combo offer",
           price: priceNum,
           duration: "week",
-          photo: photo ?? undefined,
           is_combo: true,
         },
       });
@@ -230,7 +212,6 @@ function ComboBuilderPage() {
       setNameTouched(false);
       setPrice("");
       setPriceTouched(false);
-      setPhoto(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't publish this combo."));
@@ -320,51 +301,6 @@ function ComboBuilderPage() {
               little below that.
             </p>
           )}
-        </div>
-        <div>
-          <Label>Photo (optional)</Label>
-          <div className="mt-1.5">
-            {photo ? (
-              <div className="relative h-20 w-20 overflow-hidden rounded-xl">
-                <img src={photo} alt="" className="h-full w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setPhoto(null)}
-                  aria-label="Remove photo"
-                  className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-white"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                {(
-                  [
-                    { label: "Camera", icon: Camera, capture: "environment" as const },
-                    { label: "Gallery", icon: ImagePlus, capture: undefined },
-                  ] as const
-                ).map(({ label, icon: Icon, capture }) => (
-                  <label
-                    key={label}
-                    className="market-tap flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="text-[10px] font-medium">
-                      {photoBusy ? "Loading…" : label}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture={capture}
-                      className="hidden"
-                      disabled={photoBusy}
-                      onChange={pickPhoto}
-                    />
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
         <Button
