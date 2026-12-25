@@ -3,6 +3,16 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_SHOP_CATEGORY_SLUGS, recognizeItem } from "@/lib/market-categories";
 import { STOCK_PHOTO_PATHS, matchStockPhoto } from "@/lib/menu-stock-photos";
+import { ALL_STOCK_PHOTO_PATHS } from "@/lib/stock-photos";
+
+// Every selectable photo a shopkeeper can attach to an offer — the small
+// generic set (menu-stock-photos.ts) plus the much bigger cuisine-specific
+// library (stock-photos.ts) the picker filters down to the shop's own
+// cuisine. Kept as one combined enum so either source validates here.
+const SELECTABLE_STOCK_PHOTO_PATHS = [...STOCK_PHOTO_PATHS, ...ALL_STOCK_PHOTO_PATHS] as [
+  string,
+  ...string[],
+];
 
 // Two different caps for two different kinds of row in the same table: a
 // combo/special offer is what shows up on the home page and market feed, so
@@ -47,7 +57,7 @@ const OfferInput = z.object({
   // arbitrary, unmoderated image as a product photo. A fixed, server-known
   // generic photo (see menu-stock-photos.ts) is matched automatically
   // instead, or none at all if nothing matches.
-  stock_photo: z.enum(STOCK_PHOTO_PATHS).optional(),
+  stock_photo: z.enum(SELECTABLE_STOCK_PHOTO_PATHS).optional(),
   // true (the default) = a combo/special offer, shown on the home page and
   // market feed like every offer always has been; false = a plain menu
   // item from a menu scan, shown only on the shop's own profile page.
@@ -259,6 +269,7 @@ interface OfferRow {
   latitude: number;
   longitude: number;
   currency: string | null;
+  gst_verified_at: string | null;
 }
 
 const NearbyInput = z.object({
@@ -273,7 +284,7 @@ export const nearbyOffers = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
+      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency, s.gst_verified_at
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
@@ -307,7 +318,7 @@ export const nearbyServiceOffers = createServerFn({ method: "GET" })
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const placeholders = SERVICE_SHOP_CATEGORY_SLUGS.map(() => "?").join(", ");
     const res = await db.execute({
-      sql: `SELECT o.*, s.shop_name, s.shop_category, s.latitude, s.longitude, s.currency
+      sql: `SELECT o.*, s.shop_name, s.shop_category, s.latitude, s.longitude, s.currency, s.gst_verified_at
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
@@ -339,7 +350,7 @@ export const searchOffers = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
+      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency, s.gst_verified_at
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
@@ -374,7 +385,7 @@ export const offersByCategory = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency
+      sql: `SELECT o.*, s.shop_name, s.latitude, s.longitude, s.currency, s.gst_verified_at
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
@@ -410,7 +421,7 @@ export const offersByServiceCategory = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT o.*, s.shop_name, s.shop_category, s.latitude, s.longitude, s.currency
+      sql: `SELECT o.*, s.shop_name, s.shop_category, s.latitude, s.longitude, s.currency, s.gst_verified_at
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
               AND s.approval_status = 'approved'
@@ -450,6 +461,7 @@ interface OfferDetailRow {
   rating_avg: number;
   rating_count: number;
   currency: string | null;
+  gst_verified_at: string | null;
 }
 
 const OfferDetailInput = z.object({
@@ -465,7 +477,7 @@ export const getOffer = createServerFn({ method: "GET" })
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
       sql: `SELECT o.*, s.shop_name, s.shop_category, s.shop_phone, s.address, s.latitude, s.longitude,
-                   s.shop_photo_url, s.rating_avg, s.rating_count, s.currency
+                   s.shop_photo_url, s.rating_avg, s.rating_count, s.currency, s.gst_verified_at
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.id = ? AND s.approval_status = 'approved'`,
       args: [data.id],
@@ -492,6 +504,7 @@ interface ShopProfileRow {
   rating_avg: number;
   rating_count: number;
   currency: string | null;
+  gst_verified_at: string | null;
 }
 
 const ShopProfileInput = z.object({ id: z.string().min(1) });
@@ -503,7 +516,7 @@ export const getShopProfile = createServerFn({ method: "GET" })
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const shopRes = await db.execute({
       sql: `SELECT id, shop_name, shop_category, address, shop_phone, shop_photo_url,
-                   rating_avg, rating_count, currency
+                   rating_avg, rating_count, currency, gst_verified_at
             FROM shopkeepers WHERE id = ? AND approval_status = 'approved'`,
       args: [data.id],
     });

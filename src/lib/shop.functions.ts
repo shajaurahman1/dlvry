@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isValidGstin, normalizeGstin } from "@/lib/gst";
+import { CUISINE_SLUGS } from "@/lib/cuisines";
 
 const ShopInput = z.object({
   shop_name: z.string().trim().min(1),
@@ -10,6 +12,7 @@ const ShopInput = z.object({
   longitude: z.number(),
   owner_name: z.string().trim().optional(),
   shop_phone: z.string().trim().optional(),
+  cuisine: z.enum(CUISINE_SLUGS).optional(),
   gst_number: z.string().trim().optional(),
   pan_number: z.string().trim().optional(),
   licence_number: z.string().trim().optional(),
@@ -42,6 +45,15 @@ export const upsertMyShop = createServerFn({ method: "POST" })
     const { db } = await import("@/integrations/turso/client.server");
     const { nowIso } = await import("@/integrations/turso/profile-helpers.server");
 
+    // "Verified" is never a shopkeeper's own say-so — it's computed here,
+    // server-side, straight from the GSTIN check-digit math. It only means
+    // the number is correctly formed, not that it's live with the tax
+    // department (that would need a paid government lookup) — but it's
+    // enough to catch a typo or a made-up number, which is most of what a
+    // "Verified" badge needs to guard against.
+    const gstin = data.gst_number ? normalizeGstin(data.gst_number) : null;
+    const gstVerifiedAt = gstin && isValidGstin(gstin) ? nowIso() : null;
+
     // Three writes that used to go out as separate sequential round trips to
     // Turso (each with its own network latency) — batched into one so a slow
     // mobile connection only has to survive a single round trip instead of
@@ -52,13 +64,15 @@ export const upsertMyShop = createServerFn({ method: "POST" })
         {
           sql: `INSERT INTO shopkeepers
                   (id, shop_name, shop_category, address, latitude, longitude, owner_name, shop_phone,
-                   gst_number, pan_number, licence_number, gov_id_url, shop_photo_url, trade_license_url, currency)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   cuisine, gst_number, gst_verified_at, pan_number, licence_number, gov_id_url, shop_photo_url, trade_license_url, currency)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                   shop_name = excluded.shop_name, shop_category = excluded.shop_category,
                   address = excluded.address, latitude = excluded.latitude, longitude = excluded.longitude,
                   owner_name = excluded.owner_name, shop_phone = excluded.shop_phone,
-                  gst_number = excluded.gst_number, pan_number = excluded.pan_number,
+                  cuisine = excluded.cuisine,
+                  gst_number = excluded.gst_number, gst_verified_at = excluded.gst_verified_at,
+                  pan_number = excluded.pan_number,
                   licence_number = excluded.licence_number,
                   gov_id_url = COALESCE(excluded.gov_id_url, shopkeepers.gov_id_url),
                   shop_photo_url = COALESCE(excluded.shop_photo_url, shopkeepers.shop_photo_url),
@@ -74,7 +88,9 @@ export const upsertMyShop = createServerFn({ method: "POST" })
             data.longitude,
             data.owner_name ?? null,
             data.shop_phone ?? null,
-            data.gst_number ?? null,
+            data.cuisine ?? null,
+            gstin,
+            gstVerifiedAt,
             data.pan_number ?? null,
             data.licence_number ?? null,
             data.gov_id_url ?? null,
@@ -95,7 +111,11 @@ export const upsertMyShop = createServerFn({ method: "POST" })
       ],
       "write",
     );
-    return { ok: true };
+    return {
+      ok: true,
+      gstVerified: Boolean(gstVerifiedAt),
+      gstRejected: Boolean(gstin) && !gstVerifiedAt,
+    };
   });
 
 // ---- Admin ----

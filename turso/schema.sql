@@ -33,6 +33,11 @@ CREATE TABLE IF NOT EXISTS shopkeepers (
  shop_name TEXT NOT NULL, shop_category TEXT NOT NULL, address TEXT NOT NULL,
  latitude REAL NOT NULL, longitude REAL NOT NULL,
  gov_id_url TEXT, shop_photo_url TEXT, trade_license_url TEXT, gst_number TEXT,
+ -- Set automatically (never shopkeeper- or admin-set) the moment gst_number
+ -- passes the GSTIN check-digit algorithm — see src/lib/gst.ts. NULL means
+ -- either no GSTIN was given, or the one given didn't check out.
+ gst_verified_at TEXT,
+ cuisine TEXT,
  approval_status TEXT NOT NULL DEFAULT 'approved' CHECK (approval_status IN ('pending','approved','rejected','suspended','blocked')),
  rating_avg NUMERIC NOT NULL DEFAULT 0, rating_count INTEGER NOT NULL DEFAULT 0,
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),

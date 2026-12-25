@@ -18,6 +18,7 @@ import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
+import { StockPhotoPicker } from "@/components/shop/stock-photo-picker";
 import { toast } from "sonner";
 import { Trash2, Tag, ImagePlus, ScanText, Camera } from "lucide-react";
 
@@ -65,10 +66,12 @@ function ShopOffers() {
   const [unit, setUnit] = useState("");
   const [duration, setDuration] = useState<Duration>("day");
   const [isCombo, setIsCombo] = useState(true);
+  const [stockPhoto, setStockPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
+  const cuisine = (shop?.cuisine as string | undefined) ?? null;
   const isServiceShop = SERVICE_SHOP_CATEGORY_SLUGS.includes(shopCategory);
 
   useEffect(() => {
@@ -113,12 +116,14 @@ function ShopOffers() {
           unit: unit.trim() || undefined,
           duration,
           is_combo: isCombo,
+          stock_photo: stockPhoto ?? undefined,
         },
       });
       toast.success(isCombo ? "Offer posted" : "Menu item added");
       setItemName("");
       setPrice("");
       setUnit("");
+      setStockPhoto(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -341,6 +346,14 @@ function ShopOffers() {
               </SelectContent>
             </Select>
           </div>
+          {!isServiceShop && (
+            <div>
+              <Label>Photo (optional)</Label>
+              <div className="mt-1.5">
+                <StockPhotoPicker cuisine={cuisine} value={stockPhoto} onChange={setStockPhoto} />
+              </div>
+            </div>
+          )}
           <Button
             type="submit"
             disabled={busy || slotsLeft <= 0}

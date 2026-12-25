@@ -24,7 +24,9 @@ import { currencyForCountry } from "@/lib/orders";
 import { getPositionOnce, reverseGeocodeLookup } from "@/lib/geo";
 import { BusinessTypeWheel } from "@/components/business-type-wheel";
 import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
+import { GstField } from "@/components/account/gst-field";
 import { nameLabelForCategory, getShopCategoryOption } from "@/lib/market-categories";
+import { CUISINES, type CuisineSlug } from "@/lib/cuisines";
 import type { PickedLocation } from "@/components/location-picker";
 
 const LocationPicker = lazy(() =>
@@ -136,6 +138,7 @@ function ShopkeeperForm({
   const [f, setF] = useState({
     shop_name: "",
     shop_category: "",
+    cuisine: "",
     address: "",
     whatsapp: "",
     gst_number: "",
@@ -145,6 +148,7 @@ function ShopkeeperForm({
   const [step, setStep] = useState<"category" | "building" | "form">("category");
   const nameLabel = nameLabelForCategory(f.shop_category);
   const chosenOption = getShopCategoryOption(f.shop_category);
+  const showCuisine = f.shop_category === "restaurant" || f.shop_category === "bakery";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,7 +165,7 @@ function ShopkeeperForm({
       // written despite the success toast. One call at a time removes any
       // chance of the native bridge mixing up two in-flight responses.
       await updateProfile({ data: { whatsapp: f.whatsapp } });
-      await upsertMyShop({
+      const shopResult = await upsertMyShop({
         data: {
           shop_name: f.shop_name,
           shop_category: f.shop_category.trim(),
@@ -169,6 +173,7 @@ function ShopkeeperForm({
           latitude: coords.lat,
           longitude: coords.lng,
           shop_phone: verifiedPhone || undefined,
+          cuisine: showCuisine && f.cuisine ? (f.cuisine as CuisineSlug) : undefined,
           gst_number: f.gst_number || undefined,
           currency: f.currency,
         },
@@ -180,6 +185,11 @@ function ShopkeeperForm({
       if (!check.roles.includes("shopkeeper")) {
         throw new Error(
           `Saved but your shop profile isn't showing up yet (roles: ${JSON.stringify(check.roles)}). Please try again.`,
+        );
+      }
+      if (shopResult.gstRejected) {
+        toast.warning(
+          "Saved, but that GST number didn't check out — no Verified badge yet. You can fix it in Shop settings.",
         );
       }
       toast.success("You're all set — welcome to MOVEBY");
@@ -257,12 +267,26 @@ function ShopkeeperForm({
             required
           />
         </Field>
-        <Field label="GST number (optional)">
-          <Input
-            value={f.gst_number}
-            onChange={(e) => setF({ ...f, gst_number: e.target.value })}
-          />
-        </Field>
+        {showCuisine && (
+          <Field label="What kind of food do you serve?">
+            <Select value={f.cuisine} onValueChange={(v) => setF({ ...f, cuisine: v })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Pick the closest match" />
+              </SelectTrigger>
+              <SelectContent>
+                {CUISINES.map((c) => (
+                  <SelectItem key={c.slug} value={c.slug}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Picks which photos you'll see when you add an offer or combo.
+            </p>
+          </Field>
+        )}
+        <GstField value={f.gst_number} onChange={(v) => setF({ ...f, gst_number: v })} />
         <Suspense
           fallback={
             <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">

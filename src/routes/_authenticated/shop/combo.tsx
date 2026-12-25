@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { createOffer, listMyOffers } from "@/lib/offers.functions";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
+import { StockPhotoPicker } from "@/components/shop/stock-photo-picker";
 import { toast } from "sonner";
 import { ImageOff, Minus, Sparkles } from "lucide-react";
 
@@ -107,7 +108,9 @@ function ComboBuilderPage() {
   const [nameTouched, setNameTouched] = useState(false);
   const [price, setPrice] = useState("");
   const [priceTouched, setPriceTouched] = useState(false);
+  const [stockPhoto, setStockPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const cuisine = (shop?.cuisine as string | undefined) ?? null;
   const [loadingItems, setLoadingItems] = useState(true);
   const cardImgRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const stagingRef = useRef<HTMLDivElement | null>(null);
@@ -202,6 +205,7 @@ function ComboBuilderPage() {
           price: priceNum,
           duration: "week",
           is_combo: true,
+          stock_photo: stockPhoto ?? undefined,
         },
       });
       toast.success("Combo offer published", {
@@ -212,6 +216,7 @@ function ComboBuilderPage() {
       setNameTouched(false);
       setPrice("");
       setPriceTouched(false);
+      setStockPhoto(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't publish this combo."));
@@ -301,6 +306,12 @@ function ComboBuilderPage() {
               little below that.
             </p>
           )}
+        </div>
+        <div>
+          <Label>Photo (optional)</Label>
+          <div className="mt-1.5">
+            <StockPhotoPicker cuisine={cuisine} value={stockPhoto} onChange={setStockPhoto} />
+          </div>
         </div>
 
         <Button

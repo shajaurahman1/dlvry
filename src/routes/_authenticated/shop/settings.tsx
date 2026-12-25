@@ -23,6 +23,9 @@ import { BusinessTypeWheel } from "@/components/business-type-wheel";
 import type { PickedLocation } from "@/components/location-picker";
 import { UserX, QrCode, ChevronRight, Store } from "lucide-react";
 import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
+import { GstField } from "@/components/account/gst-field";
+import { VerifiedBadge } from "@/components/market/verified-badge";
+import { CUISINES, type CuisineSlug } from "@/lib/cuisines";
 
 const LocationPicker = lazy(() =>
   import("@/components/location-picker").then((m) => ({ default: m.LocationPicker })),
@@ -44,9 +47,11 @@ type Shop = NonNullable<Awaited<ReturnType<typeof getMyShop>>> & {
   shop_name: string;
   address: string;
   shop_category: string | null;
+  cuisine: string | null;
   owner_name: string | null;
   shop_phone: string | null;
   gst_number: string | null;
+  gst_verified_at: string | null;
   pan_number: string | null;
   licence_number: string | null;
   latitude: number;
@@ -63,6 +68,7 @@ function ShopSettings() {
     shop_name: "",
     address: "",
     shop_category: "grocery",
+    cuisine: "",
     owner_name: "",
     shop_phone: "",
     gst_number: "",
@@ -74,6 +80,7 @@ function ShopSettings() {
     whatsapp: "",
   });
   const [busy, setBusy] = useState(false);
+  const showCuisine = form.shop_category === "restaurant" || form.shop_category === "bakery";
   const [blocked, setBlocked] = useState<
     {
       driver_id: string;
@@ -104,6 +111,7 @@ function ShopSettings() {
         shop_name: data.shop_name,
         address: data.address,
         shop_category: data.shop_category ?? "grocery",
+        cuisine: data.cuisine ?? "",
         owner_name: data.owner_name ?? "",
         shop_phone: data.shop_phone ?? "",
         gst_number: data.gst_number ?? "",
@@ -127,11 +135,12 @@ function ShopSettings() {
       await updateProfile({
         data: { full_name: form.full_name, whatsapp: form.whatsapp },
       });
-      await upsertMyShop({
+      const result = await upsertMyShop({
         data: {
           shop_name: form.shop_name,
           address: form.address,
           shop_category: form.shop_category.trim(),
+          cuisine: showCuisine && form.cuisine ? (form.cuisine as CuisineSlug) : undefined,
           owner_name: form.owner_name || undefined,
           shop_phone: form.shop_phone || undefined,
           gst_number: form.gst_number || undefined,
@@ -142,7 +151,13 @@ function ShopSettings() {
           longitude: coords.lng,
         },
       });
-      toast.success("Shop updated");
+      if (result.gstRejected) {
+        toast.warning(
+          "Shop updated, but that GST number didn't check out — no Verified badge yet.",
+        );
+      } else {
+        toast.success("Shop updated");
+      }
       navigate({ to: "/shop" });
     } catch (err) {
       toast.error(errorMessage(err, "Failed to save changes"));
@@ -179,6 +194,26 @@ function ShopSettings() {
             />
           </div>
         </div>
+        {showCuisine && (
+          <div>
+            <Label className="text-sm font-medium">What kind of food do you serve?</Label>
+            <Select value={form.cuisine} onValueChange={(v) => setForm({ ...form, cuisine: v })}>
+              <SelectTrigger className="mt-1.5">
+                <SelectValue placeholder="Pick the closest match" />
+              </SelectTrigger>
+              <SelectContent>
+                {CUISINES.map((c) => (
+                  <SelectItem key={c.slug} value={c.slug}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Picks which photos you'll see when you add an offer or combo.
+            </p>
+          </div>
+        )}
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <Label className="text-sm font-medium">Currency</Label>
@@ -225,6 +260,17 @@ function ShopSettings() {
               value={form.pan_number}
               onChange={(e) => setForm({ ...form, pan_number: e.target.value })}
             />
+          </div>
+          <div>
+            <GstField
+              value={form.gst_number}
+              onChange={(v) => setForm({ ...form, gst_number: v })}
+            />
+            {shop.gst_verified_at && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-emerald-600">
+                <VerifiedBadge className="h-3.5 w-3.5" /> Verified — shown on your offers
+              </p>
+            )}
           </div>
         </div>
         <div>
