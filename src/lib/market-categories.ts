@@ -4,7 +4,6 @@ import meatPhoto from "@/assets/market/meat.webp";
 import fishPhoto from "@/assets/market/fish.webp";
 import bakeryPhoto from "@/assets/market/bakery.webp";
 import foodPhoto from "@/assets/market/food.webp";
-import tuitionPhoto from "@/assets/market/tuition.webp";
 import {
   ShoppingBasket,
   UtensilsCrossed,
@@ -134,13 +133,6 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
       "ularthiyathu",
       "65",
     ],
-  },
-  {
-    slug: "tuition",
-    label: "Tuition",
-    photo: tuitionPhoto,
-    gradient: "from-blue-400 to-indigo-500",
-    keywords: ["tuition", "tutor", "class", "coaching", "school"],
   },
 ];
 
@@ -468,7 +460,7 @@ function fuzzyCategoryMatch(term: string): MarketCategory | undefined {
 // ingredient word — "Chicken biryani" must land in Food, not Meat, even
 // though "chicken" is also a Meat keyword. Grocery/meat/fish/bakery's own
 // ingredient-style keywords go last so a prepared dish never loses to them.
-const CATEGORY_MATCH_PRIORITY = ["food", "tuition", "chicken", "bakery", "grocery", "meat", "fish"];
+const CATEGORY_MATCH_PRIORITY = ["food", "chicken", "bakery", "grocery", "meat", "fish"];
 
 function categoriesInMatchOrder(): MarketCategory[] {
   const bySlug = new Map(MARKET_CATEGORIES.map((c) => [c.slug, c] as const));
