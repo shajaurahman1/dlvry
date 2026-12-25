@@ -19,6 +19,7 @@ import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as MarketRouteRouteImport } from './routes/market/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TaxiRouteImport } from './routes/taxi'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as MarketIndexRouteImport } from './routes/market/index'
@@ -84,6 +85,11 @@ const MarketRouteRoute = MarketRouteRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TaxiRoute = TaxiRouteImport.update({
+  id: '/taxi',
+  path: '/taxi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
   '/privacy': typeof PrivacyRoute
+  '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
   '/privacy': typeof PrivacyRoute
+  '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/delete-account': typeof DeleteAccountRoute
   '/delivery': typeof DeliveryRoute
   '/privacy': typeof PrivacyRoute
+  '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/delivery'
     | '/privacy'
+    | '/taxi'
     | '/terms'
     | '/onboarding'
     | '/market/$category'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/delivery'
     | '/privacy'
+    | '/taxi'
     | '/terms'
     | '/onboarding'
     | '/market/$category'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/delivery'
     | '/privacy'
+    | '/taxi'
     | '/terms'
     | '/_authenticated/onboarding'
     | '/market/$category'
@@ -359,6 +371,7 @@ export interface RootRouteChildren {
   DeleteAccountRoute: typeof DeleteAccountRoute
   DeliveryRoute: typeof DeliveryRoute
   PrivacyRoute: typeof PrivacyRoute
+  TaxiRoute: typeof TaxiRoute
   TermsRoute: typeof TermsRoute
   ServicesCategoryRoute: typeof ServicesCategoryRoute
   ShopComboTrialRoute: typeof ShopComboTrialRoute
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/taxi': {
+      id: '/taxi'
+      path: '/taxi'
+      fullPath: '/taxi'
+      preLoaderRoute: typeof TaxiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -615,6 +635,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeleteAccountRoute: DeleteAccountRoute,
   DeliveryRoute: DeliveryRoute,
   PrivacyRoute: PrivacyRoute,
+  TaxiRoute: TaxiRoute,
   TermsRoute: TermsRoute,
   ServicesCategoryRoute: ServicesCategoryRoute,
   ShopComboTrialRoute: ShopComboTrialRoute,
