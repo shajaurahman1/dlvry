@@ -30,6 +30,7 @@ const RideDriverInput = z.object({
   vehicle_number: z.string().trim().min(2).max(20),
   full_name: z.string().trim().min(1).max(80),
   phone: z.string().trim().min(6).max(20),
+  working_hours: z.string().trim().max(60).optional(),
   lat: z.number(),
   lng: z.number(),
 });
@@ -56,8 +57,8 @@ export const createRideDriver = createServerFn({ method: "POST" })
     const id = crypto.randomUUID();
     await db.execute({
       sql: `INSERT INTO ride_drivers
-              (id, user_id, vehicle_type, vehicle_subtype, vehicle_number, full_name, phone, latitude, longitude, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
+              (id, user_id, vehicle_type, vehicle_subtype, vehicle_number, full_name, phone, working_hours, latitude, longitude, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
       args: [
         id,
         context.userId,
@@ -66,6 +67,7 @@ export const createRideDriver = createServerFn({ method: "POST" })
         data.vehicle_number,
         data.full_name,
         data.phone,
+        data.working_hours ?? null,
         data.lat,
         data.lng,
         EXPIRY,
@@ -107,6 +109,7 @@ interface RideDriverRow {
   vehicle_number: string;
   full_name: string;
   phone: string;
+  working_hours: string | null;
   latitude: number;
   longitude: number;
   created_at: string;
@@ -115,7 +118,7 @@ interface RideDriverRow {
 const NearbyInput = z.object({
   lat: z.number(),
   lng: z.number(),
-  radiusKm: z.number().min(10).max(60),
+  radiusKm: z.number().min(1).max(20),
 });
 
 // Public — someone looking for a ride shouldn't have to sign in first to
@@ -127,7 +130,7 @@ export const listNearbyRideDrivers = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT id, vehicle_type, vehicle_subtype, vehicle_number, full_name, phone, latitude, longitude, created_at
+      sql: `SELECT id, vehicle_type, vehicle_subtype, vehicle_number, full_name, phone, working_hours, latitude, longitude, created_at
             FROM ride_drivers
             WHERE expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
       args: [],
