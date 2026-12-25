@@ -18,13 +18,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Car, MapPin, Phone, Trash2, Check } from "lucide-react";
+import { ArrowLeft, Car, Clock, MapPin, Phone, Trash2, Check } from "lucide-react";
 
 export const Route = createFileRoute("/taxi")({
   head: () =>
     pageHead(
       "Rickshaws & taxis",
-      "Find a rickshaw or taxi nearby, or list your own vehicle so riders can call you directly.",
+      "Find a rickshaw or taxi nearby, or list your own vehicle so customers can call you directly.",
       "/taxi",
     ),
   component: TaxiPage,
@@ -37,6 +37,7 @@ interface RideDriverEntry {
   vehicle_number: string;
   full_name: string;
   phone: string;
+  working_hours: string | null;
   distance_km: number;
 }
 
@@ -50,7 +51,7 @@ interface MyRideDriver {
 function TaxiPage() {
   const { user } = useAuth();
   const loc = useLiveLocation(false);
-  const [radiusKm, setRadiusKm] = useState(25);
+  const [radiusKm, setRadiusKm] = useState(5);
   const [filter, setFilter] = useState<"all" | VehicleType>("all");
   const [entries, setEntries] = useState<RideDriverEntry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
@@ -81,7 +82,7 @@ function TaxiPage() {
 
   const openForm = () => {
     if (!user) {
-      toast("Sign in first", { description: "So riders can be sure it's really you." });
+      toast("Sign in first", { description: "So customers can be sure it's really you." });
       return;
     }
     if (myEntries.length > 0) {
@@ -136,7 +137,7 @@ function TaxiPage() {
               Need a ride? Find one nearby.
             </h1>
             <p className="mt-3 text-sm font-medium text-amber-700/80">
-              Drive a rickshaw or taxi? List your vehicle so riders can call you directly.
+              Drive a rickshaw or taxi? List your vehicle so customers can call you directly.
             </p>
             <div className="mt-5">
               <Button
@@ -183,9 +184,9 @@ function TaxiPage() {
           <Slider
             value={[radiusKm]}
             onValueChange={([v]) => setRadiusKm(v)}
-            min={10}
-            max={60}
-            step={5}
+            min={1}
+            max={20}
+            step={1}
             className="mt-3 [--primary:#fde68a]"
           />
 
@@ -280,12 +281,14 @@ function RideDriverCard({ entry }: { entry: RideDriverEntry }) {
   return (
     <div className="card-soft flex items-start gap-3 bg-white p-4">
       <div
-        className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br text-white ${
-          subtype ? `${subtype.swatchFrom} ${subtype.swatchTo}` : "from-amber-500 to-orange-600"
+        className={`grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl text-white ${
+          subtype?.image
+            ? "bg-amber-50"
+            : `bg-gradient-to-br ${subtype ? `${subtype.swatchFrom} ${subtype.swatchTo}` : "from-amber-500 to-orange-600"}`
         }`}
       >
         {subtype?.image ? (
-          <img src={subtype.image} alt="" className="h-full w-full object-contain" />
+          <img src={subtype.image} alt="" className="h-full w-full object-contain p-0.5" />
         ) : (
           <Car className="h-5 w-5" />
         )}
@@ -305,6 +308,11 @@ function RideDriverCard({ entry }: { entry: RideDriverEntry }) {
           {subtype?.label ?? entry.vehicle_subtype} · {entry.vehicle_number}
         </p>
         <p className="mt-1 text-xs text-amber-700/60">{entry.distance_km.toFixed(1)} km away</p>
+        {entry.working_hours && (
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-amber-700/60">
+            <Clock className="h-3 w-3 shrink-0" /> {entry.working_hours}
+          </p>
+        )}
       </div>
       <a
         href={`tel:${entry.phone}`}
@@ -323,6 +331,7 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
+  const [workingHours, setWorkingHours] = useState("");
   const [busy, setBusy] = useState(false);
 
   const options = subtypesFor(vehicleType);
@@ -342,11 +351,12 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
           vehicle_number: vehicleNumber.trim(),
           full_name: fullName.trim(),
           phone: phone.trim(),
+          working_hours: workingHours.trim() || undefined,
           lat: pos.lat,
           lng: pos.lng,
         },
       });
-      toast.success("You're listed — riders nearby can now call you");
+      toast.success("You're listed — customers nearby can now call you");
       onDone();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't save this"));
@@ -396,10 +406,12 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
                 </span>
               )}
               <div
-                className={`grid h-12 w-12 place-items-center overflow-hidden rounded-lg bg-gradient-to-br text-white ${v.swatchFrom} ${v.swatchTo}`}
+                className={`grid h-12 w-12 place-items-center overflow-hidden rounded-lg text-white ${
+                  v.image ? "bg-amber-50" : `bg-gradient-to-br ${v.swatchFrom} ${v.swatchTo}`
+                }`}
               >
                 {v.image ? (
-                  <img src={v.image} alt="" className="h-full w-full object-contain" />
+                  <img src={v.image} alt="" className="h-full w-full object-contain p-0.5" />
                 ) : (
                   <Car className="h-5 w-5" />
                 )}
@@ -441,6 +453,16 @@ function RideDriverForm({ onDone }: { onDone: () => void }) {
           placeholder="KL 11 AB 1234"
           maxLength={20}
           required
+        />
+      </div>
+      <div>
+        <Label className="text-sm font-medium">Working hours (optional)</Label>
+        <Input
+          className="mt-1.5"
+          value={workingHours}
+          onChange={(e) => setWorkingHours(e.target.value)}
+          placeholder="e.g. 7 AM – 10 PM"
+          maxLength={60}
         />
       </div>
       <Button type="submit" disabled={busy} className="h-12 w-full rounded-full font-bold">

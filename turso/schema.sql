@@ -213,6 +213,7 @@ CREATE TABLE IF NOT EXISTS ride_drivers (
  vehicle_subtype TEXT NOT NULL,
  vehicle_number TEXT NOT NULL,
  full_name TEXT NOT NULL, phone TEXT NOT NULL,
+ working_hours TEXT,
  latitude REAL NOT NULL, longitude REAL NOT NULL,
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
  expires_at TEXT NOT NULL

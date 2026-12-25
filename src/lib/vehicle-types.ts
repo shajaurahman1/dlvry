@@ -1,7 +1,7 @@
 // Rickshaw and taxi vehicle subtypes a driver can pick when listing
-// themselves on /taxi. `image` is filled in once real cropped photos exist
-// (src/assets/vehicles/*.webp) — until then the UI falls back to a plain
-// color swatch + label so the feature works end to end without them.
+// themselves on /taxi. Images live in public/vehicles/*.webp (cropped and
+// normalized to the same canvas size/scale so none look bigger or smaller
+// than another when shown side by side).
 export type VehicleType = "rickshaw" | "taxi";
 
 export interface VehicleSubtype {
@@ -21,6 +21,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "rickshaw",
     swatchFrom: "from-lime-400",
     swatchTo: "to-yellow-400",
+    image: "/vehicles/e-rickshaw.webp",
   },
   {
     slug: "auto-big-black-yellow",
@@ -28,6 +29,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "rickshaw",
     swatchFrom: "from-neutral-700",
     swatchTo: "to-yellow-400",
+    image: "/vehicles/auto-big-black-yellow.webp",
   },
   {
     slug: "auto-small-black-yellow",
@@ -35,6 +37,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "rickshaw",
     swatchFrom: "from-neutral-700",
     swatchTo: "to-yellow-300",
+    image: "/vehicles/auto-small-black-yellow.webp",
   },
   {
     slug: "auto-big-green-yellow",
@@ -42,6 +45,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "rickshaw",
     swatchFrom: "from-emerald-600",
     swatchTo: "to-yellow-400",
+    image: "/vehicles/auto-big-green-yellow.webp",
   },
   {
     slug: "auto-small-green-yellow",
@@ -49,6 +53,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "rickshaw",
     swatchFrom: "from-emerald-500",
     swatchTo: "to-yellow-300",
+    image: "/vehicles/auto-small-green-yellow.webp",
   },
   {
     slug: "auto-blue",
@@ -56,6 +61,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "rickshaw",
     swatchFrom: "from-blue-600",
     swatchTo: "to-blue-400",
+    image: "/vehicles/auto-blue.webp",
   },
   // Taxis
   {
@@ -64,6 +70,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "taxi",
     swatchFrom: "from-slate-300",
     swatchTo: "to-slate-500",
+    image: "/vehicles/sedan.webp",
   },
   {
     slug: "hatchback",
@@ -71,6 +78,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "taxi",
     swatchFrom: "from-sky-300",
     swatchTo: "to-sky-500",
+    image: "/vehicles/hatchback.webp",
   },
   {
     slug: "suv",
@@ -78,6 +86,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "taxi",
     swatchFrom: "from-stone-500",
     swatchTo: "to-stone-700",
+    image: "/vehicles/suv.webp",
   },
   {
     slug: "innova",
@@ -85,6 +94,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "taxi",
     swatchFrom: "from-zinc-400",
     swatchTo: "to-zinc-600",
+    image: "/vehicles/innova.webp",
   },
   {
     slug: "ertiga",
@@ -92,6 +102,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "taxi",
     swatchFrom: "from-amber-500",
     swatchTo: "to-amber-700",
+    image: "/vehicles/ertiga.webp",
   },
   {
     slug: "tempo-traveller",
@@ -99,6 +110,7 @@ export const VEHICLE_SUBTYPES: VehicleSubtype[] = [
     type: "taxi",
     swatchFrom: "from-indigo-500",
     swatchTo: "to-indigo-700",
+    image: "/vehicles/tempo-traveller.webp",
   },
 ];
 
