@@ -4,15 +4,18 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_SHOP_CATEGORY_SLUGS, recognizeItem } from "@/lib/market-categories";
 import { STOCK_PHOTO_PATHS, matchStockPhoto } from "@/lib/menu-stock-photos";
 import { ALL_STOCK_PHOTO_PATHS } from "@/lib/stock-photos";
+import { ALL_PRODUCT_STOCK_PHOTO_PATHS } from "@/lib/product-photos";
 
 // Every selectable photo a shopkeeper can attach to an offer — the small
-// generic set (menu-stock-photos.ts) plus the much bigger cuisine-specific
-// library (stock-photos.ts) the picker filters down to the shop's own
-// cuisine. Kept as one combined enum so either source validates here.
-const SELECTABLE_STOCK_PHOTO_PATHS = [...STOCK_PHOTO_PATHS, ...ALL_STOCK_PHOTO_PATHS] as [
-  string,
-  ...string[],
-];
+// generic set (menu-stock-photos.ts), the cuisine-specific library
+// (stock-photos.ts) for restaurants/bakeries, and the fish/meat product
+// library (product-photos.ts) for fish/chicken shops. Kept as one combined
+// enum so any of the three sources validates here.
+const SELECTABLE_STOCK_PHOTO_PATHS = [
+  ...STOCK_PHOTO_PATHS,
+  ...ALL_STOCK_PHOTO_PATHS,
+  ...ALL_PRODUCT_STOCK_PHOTO_PATHS,
+] as [string, ...string[]];
 
 // Two different caps for two different kinds of row in the same table: a
 // combo/special offer is what shows up on the home page and market feed, so

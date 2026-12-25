@@ -111,6 +111,7 @@ function ComboBuilderPage() {
   const [stockPhoto, setStockPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
+  const shopCategory = (shop?.shop_category as string | undefined) ?? null;
   const [loadingItems, setLoadingItems] = useState(true);
   const cardImgRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const stagingRef = useRef<HTMLDivElement | null>(null);
@@ -310,7 +311,12 @@ function ComboBuilderPage() {
         <div>
           <Label>Photo (optional)</Label>
           <div className="mt-1.5">
-            <StockPhotoPicker cuisine={cuisine} value={stockPhoto} onChange={setStockPhoto} />
+            <StockPhotoPicker
+              cuisine={cuisine}
+              shopCategory={shopCategory}
+              value={stockPhoto}
+              onChange={setStockPhoto}
+            />
           </div>
         </div>
 
