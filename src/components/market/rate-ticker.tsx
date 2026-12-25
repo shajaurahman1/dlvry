@@ -1,9 +1,9 @@
 import { fmtCurrency } from "@/lib/orders";
 import type { Offer } from "@/components/market/offer-card";
+import chickenPhoto from "@/assets/market/chicken.webp";
+import eggPhoto from "@/assets/market/egg.webp";
 import fishPhoto from "@/assets/market/fish.webp";
 import groceryPhoto from "@/assets/market/grocery.webp";
-
-const chickenPhoto = "/menu-stock/chicken.webp";
 
 // A small set of everyday commodities whose price genuinely changes day to
 // day — shown as a continuously auto-scrolling ticker, never user-dragged,
@@ -18,7 +18,12 @@ const TRACKED_RATES: { label: string; keywords: string[]; gradient: string; phot
     gradient: "from-red-500 to-rose-700",
     photo: chickenPhoto,
   },
-  { label: "Egg", keywords: ["egg"], gradient: "from-amber-400 to-orange-600" },
+  {
+    label: "Egg",
+    keywords: ["egg"],
+    gradient: "from-amber-400 to-orange-600",
+    photo: eggPhoto,
+  },
   {
     label: "Fish",
     keywords: ["fish", "prawns", "seafood"],
