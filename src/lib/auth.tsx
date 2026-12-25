@@ -3,6 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 import { unregisterDevice } from "@/lib/push";
 import { getMe } from "@/lib/profile.functions";
+import { recordDevice } from "@/lib/devices.functions";
+import { getDeviceId } from "@/lib/device-id";
+import { toast } from "sonner";
 
 export type AppRole = "shopkeeper" | "driver" | "admin";
 
@@ -47,6 +50,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPhoneVerificationEnabled(Boolean(me.phoneVerificationEnabled));
       } catch (err) {
         console.error("[auth] failed to load profile", err);
+      }
+      try {
+        const { isNewDevice } = await recordDevice({
+          data: { device_id: getDeviceId(), label: navigator.userAgent.slice(0, 200) },
+        });
+        if (isNewDevice) {
+          toast("New device signed in", {
+            description: "If this wasn't you, change your password right away.",
+          });
+        }
+      } catch (err) {
+        console.error("[auth] failed to record device", err);
       }
     } else {
       setSession(null);
