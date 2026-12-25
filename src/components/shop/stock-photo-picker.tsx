@@ -1,0 +1,114 @@
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { ImagePlus, X } from "lucide-react";
+import { CUISINE_STOCK_PHOTOS, type StockPhoto } from "@/lib/stock-photos";
+import { GENERIC_STOCK_PHOTOS } from "@/lib/menu-stock-photos";
+import { getCuisineBySlug } from "@/lib/cuisines";
+
+/** The only way a shopkeeper illustrates an offer — a small, curated set of
+ *  photos scoped to their own shop's cuisine (see cuisines.ts), never a
+ *  free-form upload or one giant gallery of unrelated dishes. A shop with
+ *  no cuisine chosen just sees the small generic set. */
+export function StockPhotoPicker({
+  cuisine,
+  value,
+  onChange,
+}: {
+  cuisine?: string | null;
+  value: string | null;
+  onChange: (path: string | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const cuisinePhotos: StockPhoto[] = cuisine ? (CUISINE_STOCK_PHOTOS[cuisine] ?? []) : [];
+  const cuisineLabel = cuisine ? getCuisineBySlug(cuisine)?.label : undefined;
+
+  const pick = (path: string) => {
+    onChange(path);
+    setOpen(false);
+  };
+
+  return (
+    <div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="market-tap flex h-20 w-20 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
+          >
+            {value ? (
+              <img src={value} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <>
+                <ImagePlus className="h-5 w-5" />
+                <span className="text-[10px] font-medium">Choose photo</span>
+              </>
+            )}
+          </button>
+        </DialogTrigger>
+        <DialogContent className="max-h-[80vh] max-w-lg overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Choose a photo</DialogTitle>
+          </DialogHeader>
+          {value && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full justify-center gap-1.5"
+              onClick={() => {
+                onChange(null);
+                setOpen(false);
+              }}
+            >
+              <X className="h-3.5 w-3.5" /> No photo
+            </Button>
+          )}
+          {cuisinePhotos.length > 0 && (
+            <div>
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">{cuisineLabel}</p>
+              <PhotoGrid photos={cuisinePhotos} onPick={pick} />
+            </div>
+          )}
+          <div>
+            {cuisinePhotos.length > 0 && (
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">General</p>
+            )}
+            <PhotoGrid photos={GENERIC_STOCK_PHOTOS} onPick={pick} />
+          </div>
+          {cuisinePhotos.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              Set your shop's cuisine in Shop settings to see more photos matched to what you sell.
+            </p>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function PhotoGrid({ photos, onPick }: { photos: StockPhoto[]; onPick: (path: string) => void }) {
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {photos.map((p) => (
+        <button
+          key={p.path}
+          type="button"
+          onClick={() => onPick(p.path)}
+          className="market-tap flex flex-col items-center gap-1"
+        >
+          <div className="h-16 w-16 overflow-hidden rounded-lg border border-border">
+            <img src={p.path} alt={p.label} className="h-full w-full object-cover" />
+          </div>
+          <span className="truncate text-[10px] text-muted-foreground">{p.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
