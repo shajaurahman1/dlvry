@@ -6,7 +6,6 @@ import fashionPhoto from "@/assets/market/fashion.webp";
 import hardwarePhoto from "@/assets/market/hardware.webp";
 import foodPhoto from "@/assets/market/food.webp";
 import tuitionPhoto from "@/assets/market/tuition.webp";
-import electronicsPhoto from "@/assets/market/electronics.webp";
 import shoesPhoto from "@/assets/market/shoes.webp";
 import {
   ShoppingBasket,
@@ -14,11 +13,9 @@ import {
   UtensilsCrossed,
   Croissant,
   PenTool,
-  Smartphone,
   GraduationCap,
   Wrench,
   Zap,
-  Scissors,
   Droplet,
   MoreHorizontal,
   Sparkles,
@@ -26,13 +23,9 @@ import {
   Hammer,
   PaintRoller,
   Cog,
-  Shirt,
   ChefHat,
-  Car,
-  Shield,
   Baby,
   Dog,
-  WashingMachine,
   HardHat,
   Flame,
   Dumbbell,
@@ -44,20 +37,15 @@ import {
 import tuitionServicePhoto from "@/assets/market/services/tuition.webp";
 import plumberPhoto from "@/assets/market/services/plumber.webp";
 import electricianPhoto from "@/assets/market/services/electrician.webp";
-import salonPhoto from "@/assets/market/services/salon.webp";
 import bloodDonationPhoto from "@/assets/market/services/blood-donation.webp";
 import cleaningPhoto from "@/assets/market/services/cleaning.webp";
 import gardeningPhoto from "@/assets/market/services/gardening.webp";
 import carpenterPhoto from "@/assets/market/services/carpenter.webp";
 import painterPhoto from "@/assets/market/services/painter.webp";
 import mechanicPhoto from "@/assets/market/services/mechanic.webp";
-import tailorPhoto from "@/assets/market/services/tailor.webp";
 import cateringPhoto from "@/assets/market/services/catering.webp";
-import driverPhoto from "@/assets/market/services/driver.webp";
-import securityPhoto from "@/assets/market/services/security.webp";
 import babysittingPhoto from "@/assets/market/services/babysitting.webp";
 import petGroomingPhoto from "@/assets/market/services/pet-grooming.webp";
-import laundryPhoto from "@/assets/market/services/laundry.webp";
 import masonPhoto from "@/assets/market/services/mason.webp";
 import welderPhoto from "@/assets/market/services/welder.webp";
 import fitnessTrainerPhoto from "@/assets/market/services/fitness-trainer.webp";
@@ -161,13 +149,6 @@ export const MARKET_CATEGORIES: MarketCategory[] = [
     keywords: ["tuition", "tutor", "class", "coaching", "school"],
   },
   {
-    slug: "electronics",
-    label: "Electronics",
-    photo: electronicsPhoto,
-    gradient: "from-slate-500 to-slate-700",
-    keywords: ["electronics", "phone", "mobile", "laptop", "gadget"],
-  },
-  {
     slug: "shoes",
     label: "Shoes",
     photo: shoesPhoto,
@@ -215,13 +196,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     photo: electricianPhoto,
   },
   {
-    slug: "salon",
-    label: "Salon",
-    headline: "Salon available",
-    gradient: "from-fuchsia-500 to-purple-700",
-    photo: salonPhoto,
-  },
-  {
     slug: "blood-donation",
     label: "Blood donation",
     headline: "Blood donors available",
@@ -264,32 +238,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     photo: mechanicPhoto,
   },
   {
-    slug: "tailor",
-    label: "Tailoring",
-    headline: "Tailor available",
-    gradient: "from-purple-600 to-violet-800",
-    photo: tailorPhoto,
-  },
-  {
     slug: "catering",
     label: "Catering",
     headline: "Cook available",
     gradient: "from-orange-500 to-red-600",
     photo: cateringPhoto,
-  },
-  {
-    slug: "driver",
-    label: "Driver",
-    headline: "Driver available",
-    gradient: "from-blue-600 to-cyan-800",
-    photo: driverPhoto,
-  },
-  {
-    slug: "security",
-    label: "Security",
-    headline: "Security available",
-    gradient: "from-slate-700 to-blue-900",
-    photo: securityPhoto,
   },
   {
     slug: "babysitting",
@@ -304,13 +257,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     headline: "Pet groomer available",
     gradient: "from-teal-500 to-cyan-700",
     photo: petGroomingPhoto,
-  },
-  {
-    slug: "laundry",
-    label: "Laundry",
-    headline: "Laundry service available",
-    gradient: "from-sky-600 to-indigo-800",
-    photo: laundryPhoto,
   },
   {
     slug: "mason",
@@ -374,24 +320,18 @@ export const SHOP_CATEGORY_OPTIONS: ShopCategoryOption[] = [
   { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed, nameLabel: "Restaurant name" },
   { value: "bakery", label: "Bakery", icon: Croissant, nameLabel: "Bakery name" },
   { value: "stationery", label: "Stationery", icon: PenTool, nameLabel: "Shop name" },
-  { value: "electronics", label: "Electronics", icon: Smartphone, nameLabel: "Shop name" },
   { value: "tuition", label: "Tuition", icon: GraduationCap, nameLabel: "Tuition name" },
   { value: "plumber", label: "Plumber", icon: Wrench, nameLabel: "Business name" },
   { value: "electrician", label: "Electrician", icon: Zap, nameLabel: "Business name" },
-  { value: "salon", label: "Salon", icon: Scissors, nameLabel: "Salon name" },
   { value: "blood-donation", label: "Blood donation", icon: Droplet, nameLabel: "Center name" },
   { value: "cleaning", label: "Cleaning", icon: Sparkles, nameLabel: "Business name" },
   { value: "gardening", label: "Gardening", icon: Trees, nameLabel: "Business name" },
   { value: "carpenter", label: "Carpenter", icon: Hammer, nameLabel: "Business name" },
   { value: "painter", label: "Painter", icon: PaintRoller, nameLabel: "Business name" },
   { value: "mechanic", label: "Mechanic", icon: Cog, nameLabel: "Business name" },
-  { value: "tailor", label: "Tailor", icon: Shirt, nameLabel: "Business name" },
   { value: "catering", label: "Catering / cook", icon: ChefHat, nameLabel: "Business name" },
-  { value: "driver", label: "Driver", icon: Car, nameLabel: "Business name" },
-  { value: "security", label: "Security", icon: Shield, nameLabel: "Business name" },
   { value: "babysitting", label: "Babysitting", icon: Baby, nameLabel: "Business name" },
   { value: "pet-grooming", label: "Pet grooming", icon: Dog, nameLabel: "Business name" },
-  { value: "laundry", label: "Laundry", icon: WashingMachine, nameLabel: "Business name" },
   { value: "mason", label: "Mason", icon: HardHat, nameLabel: "Business name" },
   { value: "welder", label: "Welder", icon: Flame, nameLabel: "Business name" },
   {
@@ -537,7 +477,6 @@ const CATEGORY_MATCH_PRIORITY = [
   "tuition",
   "fashion",
   "hardware",
-  "electronics",
   "shoes",
   "bakery",
   "grocery",
