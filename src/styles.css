@@ -190,6 +190,9 @@ a:active .moveby-logo img, button:active .moveby-logo img { transform: scale(0.9
 @keyframes market-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 .market-card-enter { animation: market-fade-up 420ms cubic-bezier(.16,1,.3,1) both; }
 .market-bell-pop { animation: market-pop 360ms cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes rate-ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.rate-ticker-track { animation: rate-ticker-scroll 22s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rate-ticker-track { animation: none; overflow-x: auto; } }
 .market-tap { transition: transform 150ms ease, box-shadow 150ms ease; }
 .market-tap:active { transform: scale(0.95); }
 .market-lift { transition: transform 220ms cubic-bezier(.16,1,.3,1); }
