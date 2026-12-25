@@ -14,9 +14,8 @@ export const getMe = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { db } = await import("@/integrations/turso/client.server");
-    const { ensureProfile, getUserRoles, toPlain } = await import(
-      "@/integrations/turso/profile-helpers.server"
-    );
+    const { ensureProfile, getUserRoles, toPlain } =
+      await import("@/integrations/turso/profile-helpers.server");
 
     const profile = await ensureProfile(context.claims as { sub: string; email?: string });
     const roles = await getUserRoles(context.userId);
@@ -40,28 +39,32 @@ export const getMe = createServerFn({ method: "GET" })
       activeRole: (prefRes.rows[0]?.active_role as string | undefined) ?? null,
       shop: toPlain(shopRes.rows[0]),
       driver: toPlain(driverRes.rows[0]),
+      // Lets the client skip the phone-verification gate entirely until the
+      // WhatsApp side is actually configured server-side — otherwise every
+      // existing user would get locked out the moment this ships, before
+      // verification is even possible to complete.
+      phoneVerificationEnabled: Boolean(process.env.WHATSAPP_BUSINESS_NUMBER),
     };
   });
 
+// `phone` isn't a param here on purpose — once verified (see
+// contact-verification.functions.ts) it's locked for good, so this can
+// never be used to quietly swap someone's listed number for another one.
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: { full_name?: string; phone?: string; whatsapp?: string }) => input)
+  .validator((input: { full_name?: string; whatsapp?: string }) => input)
   .handler(async ({ context, data }) => {
     const { db } = await import("@/integrations/turso/client.server");
     const { nowIso } = await import("@/integrations/turso/profile-helpers.server");
     const email = (context.claims as { email?: string } | undefined)?.email ?? null;
     await db.execute({
-      sql: `INSERT INTO profiles (id, email, full_name, phone, whatsapp, updated_at)
-            VALUES (?, ?, COALESCE(?, ''), ?, ?, ?)
+      sql: `INSERT INTO profiles (id, email, full_name, whatsapp, updated_at)
+            VALUES (?, ?, COALESCE(?, ''), ?, ?)
             ON CONFLICT(id) DO UPDATE SET
               full_name = COALESCE(excluded.full_name, profiles.full_name),
-              phone = COALESCE(excluded.phone, profiles.phone),
               whatsapp = COALESCE(excluded.whatsapp, profiles.whatsapp),
               updated_at = excluded.updated_at`,
-      args: [
-        context.userId, email, data.full_name ?? null, data.phone ?? null, data.whatsapp ?? null,
-        nowIso(),
-      ],
+      args: [context.userId, email, data.full_name ?? null, data.whatsapp ?? null, nowIso()],
     });
     return { ok: true };
   });

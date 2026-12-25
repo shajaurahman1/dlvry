@@ -22,6 +22,7 @@ import { CURRENCIES, currencyForCountry, timeAgo } from "@/lib/orders";
 import { BusinessTypeWheel } from "@/components/business-type-wheel";
 import type { PickedLocation } from "@/components/location-picker";
 import { UserX, QrCode, ChevronRight, Store } from "lucide-react";
+import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 
 const LocationPicker = lazy(() =>
   import("@/components/location-picker").then((m) => ({ default: m.LocationPicker })),
@@ -124,7 +125,7 @@ function ShopSettings() {
     setBusy(true);
     try {
       await updateProfile({
-        data: { full_name: form.full_name, phone: form.phone, whatsapp: form.whatsapp },
+        data: { full_name: form.full_name, whatsapp: form.whatsapp },
       });
       await upsertMyShop({
         data: {
@@ -207,15 +208,7 @@ function ShopSettings() {
               placeholder="+91…"
             />
           </div>
-          <div>
-            <Label className="text-sm font-medium">Contact phone</Label>
-            <Input
-              className="mt-1.5"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="+91…"
-            />
-          </div>
+          <VerifiedPhoneField phone={form.phone} label="Contact phone" />
           <div>
             <Label className="text-sm font-medium">WhatsApp</Label>
             <Input

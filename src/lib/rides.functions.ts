@@ -29,7 +29,6 @@ const RideDriverInput = z.object({
   vehicle_subtype: z.enum(VEHICLE_SLUGS),
   vehicle_number: z.string().trim().min(2).max(20),
   full_name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(6).max(20),
   working_hours: z.string().trim().max(60).optional(),
   lat: z.number(),
   lng: z.number(),
@@ -44,6 +43,28 @@ export const createRideDriver = createServerFn({ method: "POST" })
       throw new Error("That vehicle doesn't match the selected type.");
     }
     const { db } = await import("@/integrations/turso/client.server");
+
+    // Never trust a client-submitted phone — always the caller's own
+    // verified number (see /verify-contact), so someone can't list a
+    // stranger's number as a "rickshaw driver" to harass them. Enforcement
+    // only turns on once WhatsApp verification is actually configured
+    // (see getMe's phoneVerificationEnabled).
+    const profileRes = await db.execute({
+      sql: "SELECT phone, phone_verified_at FROM profiles WHERE id = ?",
+      args: [context.userId],
+    });
+    const verificationEnabled = Boolean(process.env.WHATSAPP_BUSINESS_NUMBER);
+    if (verificationEnabled && !profileRes.rows[0]?.phone_verified_at) {
+      throw new Error("Verify your phone number first");
+    }
+    const phone = profileRes.rows[0]?.phone as string | undefined;
+    if (!phone) {
+      throw new Error(
+        verificationEnabled
+          ? "Verify your phone number first"
+          : "Phone verification is being set up — check back soon",
+      );
+    }
 
     const activeCount = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM ride_drivers
@@ -66,7 +87,7 @@ export const createRideDriver = createServerFn({ method: "POST" })
         data.vehicle_subtype,
         data.vehicle_number,
         data.full_name,
-        data.phone,
+        phone,
         data.working_hours ?? null,
         data.lat,
         data.lng,

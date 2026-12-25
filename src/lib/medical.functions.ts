@@ -22,7 +22,6 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
 const MedicalListingInput = z.object({
   facility_type: z.enum(["pharmacy", "hospital"]),
   full_name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(6).max(20),
   working_hours: z.string().trim().max(60).optional(),
   lat: z.number(),
   lng: z.number(),
@@ -33,6 +32,28 @@ export const createMedicalListing = createServerFn({ method: "POST" })
   .validator((input: z.infer<typeof MedicalListingInput>) => MedicalListingInput.parse(input))
   .handler(async ({ context, data }) => {
     const { db } = await import("@/integrations/turso/client.server");
+
+    // Never trust a client-submitted phone — always the caller's own
+    // verified number (see /verify-contact), so someone can't list a
+    // stranger's number as a "hospital" or "pharmacy" to harass them.
+    // Enforcement only turns on once WhatsApp verification is actually
+    // configured (see getMe's phoneVerificationEnabled).
+    const profileRes = await db.execute({
+      sql: "SELECT phone, phone_verified_at FROM profiles WHERE id = ?",
+      args: [context.userId],
+    });
+    const verificationEnabled = Boolean(process.env.WHATSAPP_BUSINESS_NUMBER);
+    if (verificationEnabled && !profileRes.rows[0]?.phone_verified_at) {
+      throw new Error("Verify your phone number first");
+    }
+    const phone = profileRes.rows[0]?.phone as string | undefined;
+    if (!phone) {
+      throw new Error(
+        verificationEnabled
+          ? "Verify your phone number first"
+          : "Phone verification is being set up — check back soon",
+      );
+    }
 
     const activeCount = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM medical_listings
@@ -53,7 +74,7 @@ export const createMedicalListing = createServerFn({ method: "POST" })
         context.userId,
         data.facility_type,
         data.full_name,
-        data.phone,
+        phone,
         data.working_hours ?? null,
         data.lat,
         data.lng,

@@ -30,7 +30,6 @@ const BloodEntryInput = z.object({
   kind: z.enum(["donor", "request"]),
   blood_group: z.enum(BLOOD_GROUPS),
   full_name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(6).max(20),
   hospital_name: z.string().trim().max(120).optional(),
   notes: z.string().trim().max(200).optional(),
   lat: z.number(),
@@ -45,6 +44,29 @@ export const createBloodEntry = createServerFn({ method: "POST" })
       throw new Error("Hospital name is required for a blood request");
     }
     const { db } = await import("@/integrations/turso/client.server");
+
+    // Never trust a client-submitted phone here — always the caller's own
+    // verified number, so nobody can list someone else's number to harass
+    // them (see /verify-contact). Enforcement only turns on once WhatsApp
+    // verification is actually configured (see getMe's phoneVerificationEnabled) —
+    // otherwise nobody could ever pass it and listing creation would be
+    // permanently broken for everyone in the meantime.
+    const profileRes = await db.execute({
+      sql: "SELECT phone, phone_verified_at FROM profiles WHERE id = ?",
+      args: [context.userId],
+    });
+    const verificationEnabled = Boolean(process.env.WHATSAPP_BUSINESS_NUMBER);
+    if (verificationEnabled && !profileRes.rows[0]?.phone_verified_at) {
+      throw new Error("Verify your phone number first");
+    }
+    const phone = profileRes.rows[0]?.phone as string | undefined;
+    if (!phone) {
+      throw new Error(
+        verificationEnabled
+          ? "Verify your phone number first"
+          : "Phone verification is being set up — check back soon",
+      );
+    }
 
     const activeCount = await db.execute({
       sql: `SELECT COUNT(*) AS n FROM blood_entries
@@ -70,7 +92,7 @@ export const createBloodEntry = createServerFn({ method: "POST" })
         data.kind,
         data.blood_group,
         data.full_name,
-        data.phone,
+        phone,
         data.hospital_name ?? null,
         data.notes ?? null,
         data.lat,

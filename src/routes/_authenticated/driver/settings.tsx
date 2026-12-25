@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { CURRENCIES, currencyForCountry } from "@/lib/orders";
 import { getPositionOnce, reverseGeocodeLookup } from "@/lib/geo";
 import { MapPin } from "lucide-react";
+import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 
 export const Route = createFileRoute("/_authenticated/driver/settings")({
   head: () =>
@@ -103,7 +104,7 @@ function DriverSettings() {
     setBusy(true);
     try {
       await updateProfile({
-        data: { full_name: f.full_name, phone: f.phone, whatsapp: f.whatsapp },
+        data: { full_name: f.full_name, whatsapp: f.whatsapp },
       });
       await upsertMyDriver({
         data: {
@@ -156,15 +157,7 @@ function DriverSettings() {
               onChange={(e) => setF({ ...f, date_of_birth: e.target.value })}
             />
           </div>
-          <div>
-            <Label>Phone</Label>
-            <Input
-              className="mt-1.5"
-              value={f.phone}
-              onChange={(e) => setF({ ...f, phone: e.target.value })}
-              placeholder="+91…"
-            />
-          </div>
+          <VerifiedPhoneField phone={f.phone} />
           <div>
             <Label>WhatsApp</Label>
             <Input
