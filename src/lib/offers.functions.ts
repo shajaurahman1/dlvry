@@ -262,6 +262,58 @@ export const listMyOffers = createServerFn({ method: "GET" })
     return toPlainRows(res.rows);
   });
 
+const UpdateOfferPhotoInput = z.object({
+  id: z.string().min(1),
+  // A cropped/resized image, already adjusted client-side — see
+  // image-cropper.tsx. Capped well above what a cropped square thumbnail
+  // needs so this can't be used to smuggle in a huge file.
+  dataUrl: z
+    .string()
+    .max(6_000_000)
+    .regex(/^data:image\/(jpeg|png|webp);base64,/),
+});
+
+// Lets a shopkeeper re-crop/re-zoom the photo on an offer they already
+// posted, without having to delete and repost it. Stored in Vercel Blob,
+// same as an admin-added stock photo — only the URL goes in the row.
+export const updateOfferPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.infer<typeof UpdateOfferPhotoInput>) => UpdateOfferPhotoInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { requireRole } = await import("@/integrations/turso/profile-helpers.server");
+    await requireRole(context.userId, "shopkeeper");
+    const { db } = await import("@/integrations/turso/client.server");
+    const { put } = await import("@vercel/blob");
+
+    const owns = await db.execute({
+      sql: "SELECT 1 FROM offers WHERE id = ? AND shop_id = ?",
+      args: [data.id, context.userId],
+    });
+    if (owns.rows.length === 0) throw new Error("Offer not found");
+
+    const match = data.dataUrl.match(/^data:(image\/[a-z]+);base64,(.+)$/);
+    if (!match) throw new Error("Invalid image");
+    const [, mimeType, base64] = match;
+    const ext = mimeType.split("/")[1];
+    const buffer = Buffer.from(base64, "base64");
+
+    const blob = await put(
+      `offer-photos/${context.userId}/${data.id}-${crypto.randomUUID()}.${ext}`,
+      buffer,
+      {
+        access: "public",
+        contentType: mimeType,
+        addRandomSuffix: false,
+      },
+    );
+
+    await db.execute({
+      sql: "UPDATE offers SET photo_url = ? WHERE id = ? AND shop_id = ?",
+      args: [blob.url, data.id, context.userId],
+    });
+    return { url: blob.url };
+  });
+
 export const deleteOffer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: { id: string }) => input)

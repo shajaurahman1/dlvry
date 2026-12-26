@@ -191,6 +191,15 @@ function OfferDetailPage() {
                   <h1 className="font-display mt-0.5 text-2xl text-foreground">
                     {offer.item_name}
                   </h1>
+                  {offer.promo_note && (
+                    <ul className="mt-1 space-y-0.5">
+                      {offer.promo_note.split("\n").map((line) => (
+                        <li key={line} className="text-lg font-extrabold text-foreground">
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -218,16 +227,6 @@ function OfferDetailPage() {
                   {DURATION_LABEL[offer.duration]}
                 </span>
               </div>
-
-              {offer.promo_note && (
-                <ul className="mt-3 space-y-0.5">
-                  {offer.promo_note.split("\n").map((line) => (
-                    <li key={line} className="text-sm font-medium text-foreground">
-                      • {line}
-                    </li>
-                  ))}
-                </ul>
-              )}
 
               <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {offer.distance_km != null && (

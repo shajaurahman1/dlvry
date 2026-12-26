@@ -20,6 +20,7 @@ export interface Offer {
   shop_name: string;
   currency: string | null;
   gst_verified_at?: string | null;
+  promo_note?: string | null;
 }
 
 export const DURATION_LABEL: Record<Offer["duration"], string> = {
@@ -75,6 +76,11 @@ export function OfferCard({
               {offer.gst_verified_at && <VerifiedBadge className="h-3.5 w-3.5" />}
             </p>
             <p className="truncate text-sm text-muted-foreground">{offer.item_name}</p>
+            {offer.promo_note && (
+              <p className="truncate text-sm font-extrabold text-foreground">
+                {offer.promo_note.split("\n")[0]}
+              </p>
+            )}
           </div>
           <button
             type="button"

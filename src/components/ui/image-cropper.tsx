@@ -15,11 +15,16 @@ const OUTPUT_SIZE = 600;
  */
 export function ImageCropper({
   file,
+  imageUrl,
   open,
   onOpenChange,
   onCropped,
 }: {
-  file: File | null;
+  /** A freshly-picked file to crop. Mutually exclusive with imageUrl. */
+  file?: File | null;
+  /** An already-hosted photo to re-crop (e.g. resizing an offer's existing
+   *  photo) instead of a fresh upload. Mutually exclusive with file. */
+  imageUrl?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCropped: (dataUrl: string) => void;
@@ -29,12 +34,18 @@ export function ImageCropper({
   const [baseScale, setBaseScale] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [loadError, setLoadError] = useState(false);
   const dragRef = useRef<{ x: number; y: number; offset: { x: number; y: number } } | null>(null);
 
   useEffect(() => {
-    if (!file || !open) return;
-    const url = URL.createObjectURL(file);
+    if ((!file && !imageUrl) || !open) return;
+    setLoadError(false);
+    const objectUrl = file ? URL.createObjectURL(file) : null;
     const img = new Image();
+    // Needed to read pixels back out via toDataURL for a cross-origin photo
+    // (e.g. one already hosted on Vercel Blob or an external barcode lookup)
+    // — harmless for same-origin/object URLs.
+    img.crossOrigin = "anonymous";
     img.onload = () => {
       imgRef.current = img;
       // Cover the square frame regardless of the image's own aspect ratio.
@@ -43,9 +54,12 @@ export function ImageCropper({
       setZoom(1);
       setOffset({ x: 0, y: 0 });
     };
-    img.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [file, open]);
+    img.onerror = () => setLoadError(true);
+    img.src = objectUrl ?? imageUrl ?? "";
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [file, imageUrl, open]);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -94,6 +108,8 @@ export function ImageCropper({
     dragRef.current = null;
   };
 
+  const [saveError, setSaveError] = useState(false);
+
   const confirm = () => {
     const img = imgRef.current;
     if (!img) return;
@@ -115,8 +131,14 @@ export function ImageCropper({
       w,
       h,
     );
-    onCropped(out.toDataURL("image/webp", 0.9));
-    onOpenChange(false);
+    try {
+      onCropped(out.toDataURL("image/webp", 0.9));
+      onOpenChange(false);
+    } catch {
+      // Cross-origin photo without permissive CORS headers taints the
+      // canvas — toDataURL throws a SecurityError instead of returning data.
+      setSaveError(true);
+    }
   };
 
   return (
@@ -125,35 +147,41 @@ export function ImageCropper({
         <DialogHeader>
           <DialogTitle>Adjust photo</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col items-center gap-4">
-          <canvas
-            ref={canvasRef}
-            width={FRAME_SIZE}
-            height={FRAME_SIZE}
-            className="touch-none rounded-xl border border-border bg-muted"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
-          />
-          <div className="flex w-full items-center gap-3">
-            <ZoomIn className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <Slider
-              value={[zoom]}
-              min={1}
-              max={3}
-              step={0.01}
-              onValueChange={([v]) => {
-                setZoom(v);
-                setOffset((o) => clampOffset(o, baseScale * v));
-              }}
+        {loadError || saveError ? (
+          <p className="text-sm text-muted-foreground">
+            Couldn't adjust this photo — try picking a different one instead.
+          </p>
+        ) : (
+          <div className="flex flex-col items-center gap-4">
+            <canvas
+              ref={canvasRef}
+              width={FRAME_SIZE}
+              height={FRAME_SIZE}
+              className="touch-none rounded-xl border border-border bg-muted"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerLeave={onPointerUp}
             />
+            <div className="flex w-full items-center gap-3">
+              <ZoomIn className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <Slider
+                value={[zoom]}
+                min={1}
+                max={3}
+                step={0.01}
+                onValueChange={([v]) => {
+                  setZoom(v);
+                  setOffset((o) => clampOffset(o, baseScale * v));
+                }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">Drag to reposition, slide to zoom.</p>
+            <Button onClick={confirm} className="w-full rounded-full font-semibold">
+              Use this photo
+            </Button>
           </div>
-          <p className="text-xs text-muted-foreground">Drag to reposition, slide to zoom.</p>
-          <Button onClick={confirm} className="w-full rounded-full font-semibold">
-            Use this photo
-          </Button>
-        </div>
+        )}
       </DialogContent>
     </Dialog>
   );
