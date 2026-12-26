@@ -59,6 +59,7 @@
     "@tanstack/react-start": "1.168.60",
     "@tanstack/router-plugin": "1.168.42",
     "@tanstack/start-plugin-core": "1.171.49",
+    "@vercel/blob": "^3.0.1",
     "capacitor-native-settings": "^6.0.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

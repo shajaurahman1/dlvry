@@ -2,20 +2,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_SHOP_CATEGORY_SLUGS, recognizeItem } from "@/lib/market-categories";
-import { STOCK_PHOTO_PATHS, matchStockPhoto } from "@/lib/menu-stock-photos";
-import { ALL_STOCK_PHOTO_PATHS } from "@/lib/stock-photos";
-import { ALL_PRODUCT_STOCK_PHOTO_PATHS } from "@/lib/product-photos";
+import { matchStockPhoto } from "@/lib/menu-stock-photos";
+import { generateSupportCode } from "@/lib/support-code";
 
-// Every selectable photo a shopkeeper can attach to an offer — the small
-// generic set (menu-stock-photos.ts), the cuisine-specific library
-// (stock-photos.ts) for restaurants/bakeries, and the fish/meat product
-// library (product-photos.ts) for fish/chicken shops. Kept as one combined
-// enum so any of the three sources validates here.
-const SELECTABLE_STOCK_PHOTO_PATHS = [
-  ...STOCK_PHOTO_PATHS,
-  ...ALL_STOCK_PHOTO_PATHS,
-  ...ALL_PRODUCT_STOCK_PHOTO_PATHS,
-] as [string, ...string[]];
+// Not a strict enum of exactly-known paths any more — admins can add more
+// photos to any cuisine/category "environment" at any time (see
+// admin-media.functions.ts), so the set of legitimate paths changes without
+// a code deploy. A shopkeeper never free-types this field (it's always one
+// of the paths the picker UI offered them), so a basic shape check — a
+// same-origin path or an https URL (admin-uploaded photos live on Vercel
+// Blob) — is enough; this only ever ends up in an <img src>.
+const StockPhotoPath = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v.startsWith("/") || v.startsWith("https://"), "Invalid photo");
 
 // Two different caps for two different kinds of row in the same table: a
 // combo/special offer is what shows up on the home page and market feed, so
@@ -60,7 +61,7 @@ const OfferInput = z.object({
   // arbitrary, unmoderated image as a product photo. A fixed, server-known
   // generic photo (see menu-stock-photos.ts) is matched automatically
   // instead, or none at all if nothing matches.
-  stock_photo: z.enum(SELECTABLE_STOCK_PHOTO_PATHS).optional(),
+  stock_photo: StockPhotoPath.optional(),
   // true (the default) = a combo/special offer, shown on the home page and
   // market feed like every offer always has been; false = a plain menu
   // item from a menu scan, shown only on the shop's own profile page.
@@ -95,22 +96,35 @@ export const createOffer = createServerFn({ method: "POST" })
     const { correctedName, category } = recognizeItem(data.item_name);
 
     const id = crypto.randomUUID();
-    await db.execute({
-      sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?)`,
-      args: [
-        id,
-        context.userId,
-        correctedName,
-        category.slug,
-        data.stock_photo ?? matchStockPhoto(correctedName),
-        data.price,
-        data.unit ?? null,
-        data.duration,
-        DURATION_MODIFIER[data.duration],
-        data.is_combo ? 1 : 0,
-      ],
-    });
+    // Collisions are vanishingly rare (32^6 possible codes) but the column is
+    // UNIQUE, so retry with a fresh code rather than fail the whole post.
+    let supportCode = generateSupportCode();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        await db.execute({
+          sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo, support_code)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?, ?)`,
+          args: [
+            id,
+            context.userId,
+            correctedName,
+            category.slug,
+            data.stock_photo ?? matchStockPhoto(correctedName),
+            data.price,
+            data.unit ?? null,
+            data.duration,
+            DURATION_MODIFIER[data.duration],
+            data.is_combo ? 1 : 0,
+            supportCode,
+          ],
+        });
+        break;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (attempt === 4 || !msg.includes("UNIQUE")) throw err;
+        supportCode = generateSupportCode();
+      }
+    }
     return { id, item_name: correctedName };
   });
 

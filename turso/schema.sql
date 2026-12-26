@@ -192,8 +192,28 @@ CREATE TABLE IF NOT EXISTS offers (
  -- false = a plain menu item (e.g. from a menu scan), shown only on the
  -- shop's own profile page. Existing rows default to true so nothing that
  -- was already visible disappears from the home page.
- is_combo INTEGER NOT NULL DEFAULT 1
+ is_combo INTEGER NOT NULL DEFAULT 1,
+ -- Short, human-typeable code (e.g. "A3F9K2") generated once at creation —
+ -- lets support/admin pull up one specific offer by code instead of hunting
+ -- through a list. See admin-offers.functions.ts.
+ support_code TEXT
 );
+CREATE UNIQUE INDEX IF NOT EXISTS offers_support_code_idx ON offers(support_code);
+
+-- Admin-uploaded photos layered on top of the code-bundled stock photo sets
+-- (stock-photos.ts for cuisines, product-photos.ts for fish/chicken shops) —
+-- lets an admin add more photos to any cuisine/category "environment"
+-- without a code deploy. See admin-media.functions.ts.
+CREATE TABLE IF NOT EXISTS stock_photos (
+ id TEXT PRIMARY KEY,
+ kind TEXT NOT NULL CHECK (kind IN ('cuisine','category')),
+ group_key TEXT NOT NULL,
+ label TEXT NOT NULL,
+ url TEXT NOT NULL,
+ created_by TEXT,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS stock_photos_group_idx ON stock_photos(kind, group_key);
 
 CREATE TABLE IF NOT EXISTS shop_followers (
  id TEXT PRIMARY KEY,

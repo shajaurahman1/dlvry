@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +13,7 @@ import { GENERIC_STOCK_PHOTOS } from "@/lib/menu-stock-photos";
 import { getCuisineBySlug } from "@/lib/cuisines";
 import { PRODUCT_STOCK_PHOTOS } from "@/lib/product-photos";
 import { getShopCategoryOption } from "@/lib/market-categories";
+import { getStockPhotoExtras } from "@/lib/admin-media.functions";
 
 /** The only way a shopkeeper illustrates an offer — a small, curated set of
  *  photos scoped to their own shop's cuisine (see cuisines.ts) for a
@@ -31,6 +32,7 @@ export function StockPhotoPicker({
   onChange: (path: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [extras, setExtras] = useState<StockPhoto[]>([]);
   const cuisinePhotos: StockPhoto[] = cuisine ? (CUISINE_STOCK_PHOTOS[cuisine] ?? []) : [];
   const cuisineLabel = cuisine ? getCuisineBySlug(cuisine)?.label : undefined;
   const productPhotos: StockPhoto[] = shopCategory
@@ -41,8 +43,27 @@ export function StockPhotoPicker({
   // A shop is either a restaurant/bakery (cuisine-scoped) or a fish/chicken
   // shop (category-scoped product photos) — never both — so just pick
   // whichever one actually has photos to show as the top, scoped group.
-  const scopedPhotos = cuisinePhotos.length > 0 ? cuisinePhotos : productPhotos;
-  const scopedLabel = cuisinePhotos.length > 0 ? cuisineLabel : productLabel;
+  const kind = cuisine ? "cuisine" : shopCategory ? "category" : null;
+  const groupKey = cuisine ?? shopCategory ?? null;
+  const scopedPhotos = [...(cuisine ? cuisinePhotos : productPhotos), ...extras];
+  const scopedLabel = cuisine ? cuisineLabel : productLabel;
+
+  // Photos an admin has added since this shop last loaded — layered on top
+  // of the code-bundled set, same group. Only fetched once the picker is
+  // actually opened, not on every page load.
+  useEffect(() => {
+    if (!open || !kind || !groupKey) {
+      setExtras([]);
+      return;
+    }
+    let cancelled = false;
+    void getStockPhotoExtras({ data: { kind, group_key: groupKey } }).then((rows) => {
+      if (!cancelled) setExtras(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, kind, groupKey]);
 
   const pick = (path: string) => {
     onChange(path);
