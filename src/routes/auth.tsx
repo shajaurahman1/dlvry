@@ -70,10 +70,22 @@ function AuthPage() {
     setBusy(true);
     try {
       const native = isNativeApp();
+      // Inside the native shell, window.location.origin is the bundled
+      // WebView's own https://localhost — not a reachable address, so the
+      // external browser's final redirect there would just fail (or get
+      // silently swapped for Supabase's Site URL, landing the user "logged
+      // in" in that browser tab while the app's own WebView never sees the
+      // session). Send it to our custom scheme instead, the same one the
+      // password-recovery flow already hands back to below and that
+      // useNativeShell's appUrlOpen listener (src/lib/native.ts) is already
+      // watching for — Android routes it straight back into the app.
+      const redirectTo = native
+        ? "com.movebyapp.android://callback"
+        : `${window.location.origin}/auth-callback`;
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth-callback`,
+          redirectTo,
           // Inside the Android WebView, Google blocks sign-in with
           // "disallowed_useragent" — open the consent screen in the
           // system browser instead and let it deep-link back in.
