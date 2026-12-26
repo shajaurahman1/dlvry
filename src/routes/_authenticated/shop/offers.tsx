@@ -19,6 +19,7 @@ import {
   deleteOffer,
   scanMenu,
   updateOfferPhoto,
+  uploadOfferPhoto,
 } from "@/lib/offers.functions";
 import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
 import { fmtCurrency } from "@/lib/orders";
@@ -104,8 +105,10 @@ function ShopOffers() {
   const [busy, setBusy] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  const [barcodePhotoUrl, setBarcodePhotoUrl] = useState<string | null>(null);
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [barcodePhotoBusy, setBarcodePhotoBusy] = useState(false);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -190,6 +193,23 @@ function ShopOffers() {
       toast.error(errorMessage(err, "Couldn't update this photo."));
     } finally {
       setPhotoBusy(false);
+    }
+  };
+
+  // The barcode scanner hands back whatever photo Open Food Facts has, at
+  // whatever crop/angle its contributor shot it — this cropper is the
+  // shopkeeper's chance to reframe it exactly how they want before it
+  // becomes the offer's photo, same tool as resizing a posted offer's photo.
+  const confirmBarcodePhoto = async (dataUrl: string) => {
+    setBarcodePhotoBusy(true);
+    try {
+      const { url } = await uploadOfferPhoto({ data: { dataUrl } });
+      setStockPhoto(url);
+      setBarcodePhotoUrl(null);
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't use this photo."));
+    } finally {
+      setBarcodePhotoBusy(false);
     }
   };
 
@@ -623,7 +643,7 @@ function ShopOffers() {
         onOpenChange={setBarcodeOpen}
         onResolved={({ name, photo }) => {
           if (name) setItemName(name);
-          if (photo) setStockPhoto(photo);
+          if (photo) setBarcodePhotoUrl(photo);
           if (!name) {
             toast.error("Couldn't find that product — type the name yourself.");
           }
@@ -636,6 +656,14 @@ function ShopOffers() {
           if (!v && !photoBusy) setEditingOffer(null);
         }}
         onCropped={resizeOfferPhoto}
+      />
+      <ImageCropper
+        open={barcodePhotoUrl != null}
+        imageUrl={barcodePhotoUrl}
+        onOpenChange={(v) => {
+          if (!v && !barcodePhotoBusy) setBarcodePhotoUrl(null);
+        }}
+        onCropped={confirmBarcodePhoto}
       />
     </AppShell>
   );
