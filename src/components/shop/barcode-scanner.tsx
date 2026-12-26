@@ -112,8 +112,26 @@ export function BarcodeScanner({
       } catch (err) {
         const name = err instanceof DOMException ? err.name : "";
         if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          // "NotAllowedError" means two very different things depending on
+          // whether Chrome itself has a stored per-site decision. If it does
+          // (state "denied"), the fix is in Chrome's own site settings. If it
+          // doesn't — Chrome never even got to ask — the camera is blocked
+          // for the browser app itself at the OS level, and no amount of
+          // digging through Chrome's site settings will show a fix for it.
+          let siteLevelBlock = false;
+          try {
+            const perm = await navigator.permissions.query({
+              name: "camera" as PermissionName,
+            });
+            siteLevelBlock = perm.state === "denied";
+          } catch {
+            // Permissions API doesn't support "camera" in this browser —
+            // assume the more common case below.
+          }
           setErrorDetail(
-            "Camera access was blocked for this site at some point, so it won't ask again. In Chrome: tap the icon just left of the address bar (lock or ⓘ), open Permissions, turn Camera on, then reload this page.",
+            siteLevelBlock
+              ? "Camera access is blocked for this site. In Chrome: tap the icon just left of the address bar (lock or ⓘ), open Permissions, turn Camera on, then reload this page."
+              : "Camera access is turned off for this browser app itself, not just this site. On Android: open Settings → Apps → Chrome (or whichever browser you're using) → Permissions → Camera → Allow, then come back and reload this page.",
           );
         } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
           setErrorDetail("No camera was found on this device.");
