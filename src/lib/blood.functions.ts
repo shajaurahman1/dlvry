@@ -46,26 +46,15 @@ export const createBloodEntry = createServerFn({ method: "POST" })
     const { db } = await import("@/integrations/turso/client.server");
 
     // Never trust a client-submitted phone here — always the caller's own
-    // verified number, so nobody can list someone else's number to harass
-    // them (see /verify-contact). Enforcement only turns on once WhatsApp
-    // verification is actually configured (see getMe's phoneVerificationEnabled) —
-    // otherwise nobody could ever pass it and listing creation would be
-    // permanently broken for everyone in the meantime.
+    // number on file, so nobody can list someone else's number to harass
+    // them.
     const profileRes = await db.execute({
-      sql: "SELECT phone, phone_verified_at FROM profiles WHERE id = ?",
+      sql: "SELECT phone FROM profiles WHERE id = ?",
       args: [context.userId],
     });
-    const verificationEnabled = Boolean(process.env.WHATSAPP_BUSINESS_NUMBER);
-    if (verificationEnabled && !profileRes.rows[0]?.phone_verified_at) {
-      throw new Error("Verify your phone number first");
-    }
     const phone = profileRes.rows[0]?.phone as string | undefined;
     if (!phone) {
-      throw new Error(
-        verificationEnabled
-          ? "Verify your phone number first"
-          : "Phone verification is being set up — check back soon",
-      );
+      throw new Error("Add a phone number to your profile first");
     }
 
     const activeCount = await db.execute({

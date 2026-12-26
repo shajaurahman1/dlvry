@@ -53,8 +53,7 @@ interface MyMedicalListing {
 const RADIUS_MAX = 15;
 
 function MedicalPage() {
-  const { user, profile } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(10);
   const [filter, setFilter] = useState<"all" | FacilityType>("all");
@@ -132,10 +131,6 @@ function MedicalPage() {
   const openForm = () => {
     if (!user) {
       toast("Sign in first", { description: "So people can be sure it's really you." });
-      return;
-    }
-    if (!profile?.phone_verified_at) {
-      navigate({ to: "/verify-contact", search: { redirect: "/medical" } });
       return;
     }
     if (myEntries.length > 0) {

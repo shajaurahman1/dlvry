@@ -68,8 +68,7 @@ interface MyBloodEntry {
 }
 
 function BloodPage() {
-  const { user, profile, phoneVerificationEnabled } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(25);
   const [filter, setFilter] = useState<"all" | "donor" | "request">("all");
@@ -109,10 +108,6 @@ function BloodPage() {
   const openForm = (kind: "donor" | "request") => {
     if (!user) {
       toast("Sign in first", { description: "So the other person can be sure it's really you." });
-      return;
-    }
-    if (phoneVerificationEnabled && !profile?.phone_verified_at) {
-      navigate({ to: "/verify-contact", search: { redirect: "/blood" } });
       return;
     }
     setFormKind(kind);
