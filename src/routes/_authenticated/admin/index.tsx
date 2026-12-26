@@ -6,6 +6,8 @@ import { listShopkeepers, setShopkeeperStatus } from "@/lib/shop.functions";
 import { listDrivers, setDriverStatus as setDriverStatusFn } from "@/lib/driver.functions";
 import { listAdminOrders } from "@/lib/orders.functions";
 import { getSettings, updateSettings } from "@/lib/misc.functions";
+import { MediaPanel } from "@/components/admin/media-panel";
+import { OfferLookupPanel } from "@/components/admin/offer-lookup-panel";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,19 +16,44 @@ import { toast } from "sonner";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_TONE, fmtINR, timeAgo } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/admin/")({ head: () => pageHead("Administration", "Manage MOVEBY partners, verification and deliveries.", "/admin", { noindex: true }), component: AdminDashboard });
+export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () =>
+    pageHead("Administration", "Manage MOVEBY partners, verification and deliveries.", "/admin", {
+      noindex: true,
+    }),
+  component: AdminDashboard,
+});
 
 type Shop = Awaited<ReturnType<typeof listShopkeepers>>[number] & {
-  id: string; shop_name: string; shop_category: string; address: string; approval_status: string;
+  id: string;
+  shop_name: string;
+  shop_category: string;
+  address: string;
+  approval_status: string;
 };
 type Driver = Awaited<ReturnType<typeof listDrivers>>[number] & {
-  id: string; vehicle_type: string; vehicle_number: string | null; home_address: string | null;
-  approval_status: string; verification_status: string; available_cash: number; rating_avg: number;
-  gov_id_url: string | null; selfie_url: string | null; licence_url: string | null; rc_url: string | null;
-  insurance_url: string | null; puc_url: string | null;
+  id: string;
+  vehicle_type: string;
+  vehicle_number: string | null;
+  home_address: string | null;
+  approval_status: string;
+  verification_status: string;
+  available_cash: number;
+  rating_avg: number;
+  gov_id_url: string | null;
+  selfie_url: string | null;
+  licence_url: string | null;
+  rc_url: string | null;
+  insurance_url: string | null;
+  puc_url: string | null;
 };
 type Order = Awaited<ReturnType<typeof listAdminOrders>>[number] & {
-  id: string; order_description: string; customer_name: string; created_at: string; status: string; total_amount: number;
+  id: string;
+  order_description: string;
+  customer_name: string;
+  created_at: string;
+  status: string;
+  total_amount: number;
 };
 
 function AdminDashboard() {
@@ -126,6 +153,12 @@ function AdminDashboard() {
           </TabsTrigger>
           <TabsTrigger value="orders" className="rounded-full">
             Orders
+          </TabsTrigger>
+          <TabsTrigger value="media" className="rounded-full">
+            Media
+          </TabsTrigger>
+          <TabsTrigger value="offer-lookup" className="rounded-full">
+            Offer lookup
           </TabsTrigger>
           <TabsTrigger value="settings" className="rounded-full">
             Settings
@@ -285,6 +318,12 @@ function AdminDashboard() {
             </div>
           ))}
         </TabsContent>
+        <TabsContent value="media" className="mt-6">
+          <MediaPanel />
+        </TabsContent>
+        <TabsContent value="offer-lookup" className="mt-6">
+          <OfferLookupPanel />
+        </TabsContent>
         <TabsContent value="settings" className="mt-6">
           <SettingsPanel />
         </TabsContent>
@@ -377,9 +416,8 @@ function SettingsPanel() {
           className="mt-1.5"
         />
         <p className="mt-1 text-xs text-muted-foreground">
-          Set this to the versionCode you just published on Play Console. Anyone on an older
-          build gets an "update available" banner with a Play Store link. Leave at 0 to never
-          prompt.
+          Set this to the versionCode you just published on Play Console. Anyone on an older build
+          gets an "update available" banner with a Play Store link. Leave at 0 to never prompt.
         </p>
       </div>
       <div>

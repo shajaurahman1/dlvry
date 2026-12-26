@@ -45,6 +45,7 @@ interface Offer {
   posted_at: string;
   expires_at: string;
   is_combo: number;
+  support_code: string | null;
 }
 
 const DURATION_LABEL: Record<Duration, string> = {
@@ -423,6 +424,12 @@ function OfferRow({ offer: o, onRemove }: { offer: Offer; onRemove: () => void }
           <p className="text-xs text-muted-foreground">
             {fmtCurrency(o.price)}
             {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
+            {o.support_code && (
+              <>
+                {" "}
+                · <span className="font-mono">{o.support_code}</span>
+              </>
+            )}
           </p>
         </div>
       </Link>

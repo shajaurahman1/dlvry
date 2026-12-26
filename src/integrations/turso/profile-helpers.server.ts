@@ -23,6 +23,12 @@ export function toPlainRows<T extends PlainRow = PlainRow>(rows: Row[]): T[] {
 
 export type Claims = { sub: string; email?: string; user_metadata?: { full_name?: string } };
 
+// The one account that always gets the admin role the moment it signs in —
+// no separate invite step, no admin granting it by hand. Sign-in itself
+// still goes through the exact same flow as every other user (Supabase
+// Auth); only this email is special-cased here.
+const DESIGNATED_ADMIN_EMAIL = "mohammedshajaurahman@gmail.com";
+
 /**
  * Lazily creates the profiles row for a just-authenticated Supabase user the
  * first time they hit any Turso-backed endpoint. Replaces the old Postgres
@@ -32,6 +38,12 @@ export type Claims = { sub: string; email?: string; user_metadata?: { full_name?
  */
 export async function ensureProfile(claims: Claims) {
   const id = claims.sub;
+  if (claims.email?.toLowerCase() === DESIGNATED_ADMIN_EMAIL) {
+    await db.execute({
+      sql: "INSERT OR IGNORE INTO user_roles (id, user_id, role) VALUES (?, ?, 'admin')",
+      args: [crypto.randomUUID(), id],
+    });
+  }
   const existing = await db.execute({
     sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url, phone_verified_at FROM profiles WHERE id = ?",
     args: [id],
