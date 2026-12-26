@@ -262,15 +262,47 @@ export const listMyOffers = createServerFn({ method: "GET" })
     return toPlainRows(res.rows);
   });
 
+const PhotoDataUrl = z
+  .string()
+  .max(6_000_000)
+  .regex(/^data:image\/(jpeg|png|webp);base64,/);
+
+const UploadOfferPhotoInput = z.object({ dataUrl: PhotoDataUrl });
+
+// Uploads a photo for an offer that doesn't exist yet — e.g. a barcode scan's
+// resolved product photo, already center-cropped to a square client-side
+// (see barcode-scanner.tsx), re-hosted here instead of stored as a raw
+// external URL so it reads at a consistent size/quality like every other
+// offer photo. Not tied to an offer row; createOffer's stock_photo just
+// takes the resulting URL like any other photo path.
+export const uploadOfferPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.infer<typeof UploadOfferPhotoInput>) => UploadOfferPhotoInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { requireRole } = await import("@/integrations/turso/profile-helpers.server");
+    await requireRole(context.userId, "shopkeeper");
+    const { put } = await import("@vercel/blob");
+
+    const match = data.dataUrl.match(/^data:(image\/[a-z]+);base64,(.+)$/);
+    if (!match) throw new Error("Invalid image");
+    const [, mimeType, base64] = match;
+    const ext = mimeType.split("/")[1];
+    const buffer = Buffer.from(base64, "base64");
+
+    const blob = await put(`offer-photos/${context.userId}/${crypto.randomUUID()}.${ext}`, buffer, {
+      access: "public",
+      contentType: mimeType,
+      addRandomSuffix: false,
+    });
+    return { url: blob.url };
+  });
+
 const UpdateOfferPhotoInput = z.object({
   id: z.string().min(1),
   // A cropped/resized image, already adjusted client-side — see
   // image-cropper.tsx. Capped well above what a cropped square thumbnail
   // needs so this can't be used to smuggle in a huge file.
-  dataUrl: z
-    .string()
-    .max(6_000_000)
-    .regex(/^data:image\/(jpeg|png|webp);base64,/),
+  dataUrl: PhotoDataUrl,
 });
 
 // Lets a shopkeeper re-crop/re-zoom the photo on an offer they already

@@ -60,8 +60,7 @@ const MAX_RADIUS_FOR: Record<"all" | VehicleType, number> = {
 };
 
 function TaxiPage() {
-  const { user, profile } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const loc = useLiveLocation(false);
   const [radiusKm, setRadiusKm] = useState(5);
   const [filter, setFilter] = useState<"all" | VehicleType>("all");
@@ -96,10 +95,6 @@ function TaxiPage() {
   const openForm = () => {
     if (!user) {
       toast("Sign in first", { description: "So customers can be sure it's really you." });
-      return;
-    }
-    if (!profile?.phone_verified_at) {
-      navigate({ to: "/verify-contact", search: { redirect: "/taxi" } });
       return;
     }
     if (myEntries.length > 0) {

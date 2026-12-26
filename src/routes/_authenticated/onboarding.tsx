@@ -60,7 +60,7 @@ function Onboarding() {
     // Delivery Partner" when they don't hold it yet) — don't bounce them back out.
     if (requestedRole) return;
     if (roles.includes("admin")) navigate({ to: "/admin" });
-    else if (roles.includes("shopkeeper")) navigate({ to: "/shop" });
+    else if (roles.includes("shopkeeper")) navigate({ to: "/shop/offers" });
     else if (roles.includes("driver")) navigate({ to: "/driver" });
   }, [roles, loading, navigate, requestedRole]);
 
@@ -101,7 +101,7 @@ function Onboarding() {
     <ShopkeeperForm
       onDone={async () => {
         await refresh();
-        navigate({ to: "/shop" });
+        navigate({ to: "/shop/offers" });
       }}
       setBusy={setBusy}
       busy={busy}

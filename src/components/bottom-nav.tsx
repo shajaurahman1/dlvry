@@ -18,8 +18,8 @@ export function BottomNav() {
     if (activeRole === "driver" && roles.includes("driver"))
       return { to: "/driver" as const, search: undefined };
     if (activeRole === "shopkeeper" && roles.includes("shopkeeper"))
-      return { to: "/shop" as const, search: undefined };
-    if (roles.includes("shopkeeper")) return { to: "/shop" as const, search: undefined };
+      return { to: "/shop/offers" as const, search: undefined };
+    if (roles.includes("shopkeeper")) return { to: "/shop/offers" as const, search: undefined };
     return { to: "/driver" as const, search: undefined };
   })();
 

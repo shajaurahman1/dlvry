@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { uploadOfferPhoto } from "@/lib/offers.functions";
+
+const PHOTO_FRAME_SIZE = 480;
 
 /** Open Food Facts is a free, open grocery/FMCG database — no key needed —
  *  and the one place a barcode can plausibly resolve to a product name and
@@ -9,15 +12,63 @@ import { Button } from "@/components/ui/button";
  *  policy. */
 async function lookupBarcode(code: string): Promise<{ name: string; photo: string | null } | null> {
   const res = await fetch(
-    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,image_front_small_url,image_url`,
+    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,image_front_url,image_url,image_front_small_url`,
   );
   if (!res.ok) return null;
   const json = await res.json();
   if (json.status !== 1 || !json.product) return null;
   const name = [json.product.brands, json.product.product_name].filter(Boolean).join(" ").trim();
   if (!name) return null;
-  const photo = json.product.image_front_small_url ?? json.product.image_url ?? null;
+  // Prefer the larger "display" photo over the small thumbnail — the thumb
+  // is the one that was reading blurry once shown at full offer-photo size.
+  const rawPhoto =
+    json.product.image_front_url ??
+    json.product.image_url ??
+    json.product.image_front_small_url ??
+    null;
+  const photo = rawPhoto ? await centerCropToSquare(rawPhoto) : null;
   return { name: name.slice(0, 80), photo };
+}
+
+/** OFF photos come in whatever aspect ratio the product packaging has —
+ *  cropping to a centered square client-side, then re-hosting it ourselves,
+ *  makes it fit the same frame every other offer photo does instead of
+ *  whatever object-cover happens to do with an odd-shaped source. Falls back
+ *  to the original URL untouched if the photo can't be read (e.g. no CORS
+ *  headers from the source) or the re-upload fails — a slightly-off crop
+ *  beats no photo at all. */
+async function centerCropToSquare(url: string): Promise<string> {
+  const dataUrl = await new Promise<string | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = PHOTO_FRAME_SIZE;
+        canvas.height = PHOTO_FRAME_SIZE;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(null);
+        const scale = PHOTO_FRAME_SIZE / Math.min(img.width, img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, PHOTO_FRAME_SIZE, PHOTO_FRAME_SIZE);
+        ctx.drawImage(img, (PHOTO_FRAME_SIZE - w) / 2, (PHOTO_FRAME_SIZE - h) / 2, w, h);
+        resolve(canvas.toDataURL("image/webp", 0.85));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  if (!dataUrl) return url;
+  try {
+    const { url: hostedUrl } = await uploadOfferPhoto({ data: { dataUrl } });
+    return hostedUrl;
+  } catch {
+    return url;
+  }
 }
 
 /** Live camera barcode scanner for branded/packaged items — scan instead of

@@ -11,7 +11,14 @@ import { DlvryLogo } from "@/components/brand/logo";
 import { Link } from "@tanstack/react-router";
 import { errorMessage } from "@/lib/utils";
 
-export const Route = createFileRoute("/auth-callback")({ head: () => pageHead("Account recovery", "Complete sign-in or reset your MOVEBY password and continue in the app.", "/auth-callback", { noindex: true }),
+export const Route = createFileRoute("/auth-callback")({
+  head: () =>
+    pageHead(
+      "Account recovery",
+      "Complete sign-in or reset your MOVEBY password and continue in the app.",
+      "/auth-callback",
+      { noindex: true },
+    ),
   component: AuthCallbackPage,
 });
 
@@ -34,9 +41,11 @@ function AuthCallbackPage() {
   useEffect(() => {
     if (!signedIn || loading || !user) return;
     if (roles.includes("admin")) navigate({ to: "/admin", replace: true });
-    else if (activeRole === "driver" && roles.includes("driver")) navigate({ to: "/driver", replace: true });
-    else if (activeRole === "shopkeeper" && roles.includes("shopkeeper")) navigate({ to: "/shop", replace: true });
-    else if (roles.includes("shopkeeper")) navigate({ to: "/shop", replace: true });
+    else if (activeRole === "driver" && roles.includes("driver"))
+      navigate({ to: "/driver", replace: true });
+    else if (activeRole === "shopkeeper" && roles.includes("shopkeeper"))
+      navigate({ to: "/shop/offers", replace: true });
+    else if (roles.includes("shopkeeper")) navigate({ to: "/shop/offers", replace: true });
     else if (roles.includes("driver")) navigate({ to: "/driver", replace: true });
     else navigate({ to: "/onboarding", replace: true, search: { role: "shopkeeper" } });
   }, [signedIn, loading, user, roles, activeRole, navigate]);
@@ -68,9 +77,7 @@ function AuthCallbackPage() {
       const accessToken = hashParams.get("access_token");
       const refreshToken = hashParams.get("refresh_token");
       const isRecoveryFlow =
-        type === "recovery" ||
-        url.hash.includes("type=recovery") ||
-        url.href.includes("recovery");
+        type === "recovery" || url.hash.includes("type=recovery") || url.href.includes("recovery");
 
       if (code) {
         // Exchange the recovery/PKCE code on all platforms (web + native)
