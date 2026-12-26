@@ -113,7 +113,7 @@ export function BarcodeScanner({
         const name = err instanceof DOMException ? err.name : "";
         if (name === "NotAllowedError" || name === "PermissionDeniedError") {
           setErrorDetail(
-            "Camera permission is blocked for this site. Allow camera access in your browser's site settings, then try again.",
+            "Camera access was blocked for this site at some point, so it won't ask again. In Chrome: tap the icon just left of the address bar (lock or ⓘ), open Permissions, turn Camera on, then reload this page.",
           );
         } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
           setErrorDetail("No camera was found on this device.");
@@ -167,6 +167,15 @@ export function BarcodeScanner({
             <Button onClick={submitManual} className="w-full rounded-full">
               Look up
             </Button>
+            {status === "error" && (
+              <Button
+                variant="outline"
+                onClick={() => window.location.reload()}
+                className="w-full rounded-full"
+              >
+                Reload page &amp; try camera again
+              </Button>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
