@@ -17,7 +17,13 @@ type SearchParams = {
   mode?: "signin" | "signup" | "forgot";
 };
 
-export const Route = createFileRoute("/auth")({ head: () => pageHead("Sign in", "Sign in or create your MOVEBY account to connect with local shops and delivery partners.", "/auth"),
+export const Route = createFileRoute("/auth")({
+  head: () =>
+    pageHead(
+      "Sign in",
+      "Sign in or create your MOVEBY account to connect with local shops and delivery partners.",
+      "/auth",
+    ),
   validateSearch: (s: Record<string, unknown>): SearchParams => ({
     role: s.role === "shopkeeper" || s.role === "driver" || s.role === "admin" ? s.role : undefined,
     mode: s.mode === "signup" ? "signup" : s.mode === "forgot" ? "forgot" : "signin",
@@ -52,8 +58,9 @@ function AuthPage() {
     if (!loading && user) {
       if (roles.includes("admin")) navigate({ to: "/admin" });
       else if (activeRole === "driver" && roles.includes("driver")) navigate({ to: "/driver" });
-      else if (activeRole === "shopkeeper" && roles.includes("shopkeeper")) navigate({ to: "/shop" });
-      else if (roles.includes("shopkeeper")) navigate({ to: "/shop" });
+      else if (activeRole === "shopkeeper" && roles.includes("shopkeeper"))
+        navigate({ to: "/shop/offers" });
+      else if (roles.includes("shopkeeper")) navigate({ to: "/shop/offers" });
       else if (roles.includes("driver")) navigate({ to: "/driver" });
       else navigate({ to: "/onboarding" });
     }
@@ -97,7 +104,8 @@ function AuthPage() {
         (import.meta.env.VITE_PUBLIC_WEB_ORIGIN as string | undefined) || "https://moveby.in";
       const { error } = await supabase.auth.resetPasswordForEmail(em, {
         redirectTo: `${
-          window.location.origin.startsWith("http") && !window.location.hostname.includes("localhost")
+          window.location.origin.startsWith("http") &&
+          !window.location.hostname.includes("localhost")
             ? window.location.origin
             : webOrigin
         }/auth-callback?type=recovery`,

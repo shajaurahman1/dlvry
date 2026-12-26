@@ -29,7 +29,7 @@ import { BarcodeScanner } from "@/components/shop/barcode-scanner";
 import { ImageCropper } from "@/components/ui/image-cropper";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Trash2, Tag, ImagePlus, ScanText, Camera, ScanBarcode, Pencil } from "lucide-react";
+import { Trash2, Tag, ImagePlus, ScanText, Camera, ScanBarcode, Pencil, Truck } from "lucide-react";
 
 // Common units shown as one-tap chips before falling back to a bigger list
 // (via "Other") or free typing (via "Custom") — covers what most shops in
@@ -266,6 +266,14 @@ function ShopOffers() {
 
   return (
     <AppShell title="Market offers" subtitle={shop ? (shop.shop_name as string) : undefined}>
+      {!isServiceShop && (
+        <Link
+          to="/shop"
+          className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+        >
+          <Truck className="h-3.5 w-3.5" /> New delivery request & order dispatch
+        </Link>
+      )}
       {hasMenu && (
         <div className="card-soft p-4">
           <div className="flex items-center gap-3">

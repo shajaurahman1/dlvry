@@ -77,7 +77,10 @@ const LocationPicker = lazy(() =>
 );
 
 export const Route = createFileRoute("/_authenticated/shop/")({
-  head: () => pageHead("Shop dispatch", "Manage shop pickup requests and deliveries on MOVEBY.", "/shop", { noindex: true }),
+  head: () =>
+    pageHead("Shop dispatch", "Manage shop pickup requests and deliveries on MOVEBY.", "/shop", {
+      noindex: true,
+    }),
   component: ShopDashboard,
 });
 
@@ -420,13 +423,13 @@ function ShopDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Button
-        variant="secondary"
-        className="mb-8 h-16 w-full rounded-2xl text-base font-bold shadow-soft"
+      <button
+        type="button"
         onClick={() => navigate({ to: "/shop/offers" })}
+        className="mb-8 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
-        <ShoppingBasket className="mr-2 h-5 w-5" /> LIST A NEW OFFER
-      </Button>
+        <ShoppingBasket className="h-3.5 w-3.5" /> Market offers
+      </button>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
