@@ -77,6 +77,10 @@ function ShopOffers() {
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
   const isServiceShop = SERVICE_SHOP_CATEGORY_SLUGS.includes(shopCategory);
+  // Only shops that actually hand out a menu/price-list benefit from
+  // photographing one — a grocery/fish/chicken shop just prices individual
+  // items, there's nothing to scan.
+  const hasMenu = shopCategory === "restaurant" || shopCategory === "bakery";
 
   useEffect(() => {
     if (shopCategory === "tuition") setDuration("month");
@@ -211,48 +215,79 @@ function ShopOffers() {
 
   return (
     <AppShell title="Market offers" subtitle={shop ? (shop.shop_name as string) : undefined}>
-      <div className="card-soft p-4">
-        <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-            <ScanText className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">Scan your menu</p>
-            <p className="text-xs text-muted-foreground">
-              Take or upload a photo of your menu or price list — items and prices get read out and
-              posted automatically.
-            </p>
+      {hasMenu && (
+        <div className="card-soft p-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <ScanText className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Scan your menu</p>
+              <p className="text-xs text-muted-foreground">
+                Take or upload a photo of your menu or price list — items and prices get read out
+                and posted automatically.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex gap-2">
+            {(
+              [
+                { label: "Take photo", icon: Camera, capture: "environment" as const },
+                { label: "From gallery", icon: ImagePlus, capture: undefined },
+              ] as const
+            ).map(({ label, icon: Icon, capture }) => (
+              <label
+                key={label}
+                className={`market-tap flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold ${
+                  (comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy
+                    ? "cursor-not-allowed bg-muted text-muted-foreground"
+                    : "cursor-pointer bg-primary text-primary-foreground"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {scanBusy ? "Scanning…" : label}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture={capture}
+                  className="hidden"
+                  disabled={(comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy}
+                  onChange={scanMenuPhoto}
+                />
+              </label>
+            ))}
           </div>
         </div>
-        <div className="mt-3 flex gap-2">
-          {(
-            [
-              { label: "Take photo", icon: Camera, capture: "environment" as const },
-              { label: "From gallery", icon: ImagePlus, capture: undefined },
-            ] as const
-          ).map(({ label, icon: Icon, capture }) => (
-            <label
-              key={label}
-              className={`market-tap flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold ${
-                (comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy
-                  ? "cursor-not-allowed bg-muted text-muted-foreground"
-                  : "cursor-pointer bg-primary text-primary-foreground"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {scanBusy ? "Scanning…" : label}
-              <input
-                type="file"
-                accept="image/*"
-                capture={capture}
-                className="hidden"
-                disabled={(comboSlotsLeft <= 0 && menuSlotsLeft <= 0) || scanBusy}
-                onChange={scanMenuPhoto}
-              />
-            </label>
-          ))}
+      )}
+
+      {!isServiceShop && (
+        <div className={`card-soft p-4 ${hasMenu ? "mt-4" : ""}`}>
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <ScanBarcode className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Scan a barcode</p>
+              <p className="text-xs text-muted-foreground">
+                For branded, packaged items — scan the barcode and we'll try to fill in the name and
+                photo for you automatically.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setBarcodeOpen(true)}
+            disabled={slotsLeft <= 0}
+            className={`market-tap mt-3 flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold ${
+              slotsLeft <= 0
+                ? "cursor-not-allowed bg-muted text-muted-foreground"
+                : "cursor-pointer bg-primary text-primary-foreground"
+            }`}
+          >
+            <ScanBarcode className="h-3.5 w-3.5" /> Scan barcode
+          </button>
         </div>
-      </div>
+      )}
 
       <Link to="/shop/combo" className="card-soft market-tap mt-4 flex items-center gap-3 p-4">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
@@ -300,19 +335,7 @@ function ShopOffers() {
         </p>
         <form onSubmit={submit} className="mt-4 space-y-4">
           <div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="item_name">What's on offer</Label>
-              {!isServiceShop && (
-                <button
-                  type="button"
-                  onClick={() => setBarcodeOpen(true)}
-                  disabled={slotsLeft <= 0}
-                  className="market-tap flex items-center gap-1 text-xs font-semibold text-primary disabled:opacity-50"
-                >
-                  <ScanBarcode className="h-3.5 w-3.5" /> Scan barcode
-                </button>
-              )}
-            </div>
+            <Label htmlFor="item_name">What's on offer</Label>
             <Input
               id="item_name"
               value={itemName}
