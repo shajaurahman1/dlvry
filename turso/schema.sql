@@ -196,7 +196,10 @@ CREATE TABLE IF NOT EXISTS offers (
  -- Short, human-typeable code (e.g. "A3F9K2") generated once at creation —
  -- lets support/admin pull up one specific offer by code instead of hunting
  -- through a list. See admin-offers.functions.ts.
- support_code TEXT
+ support_code TEXT,
+ -- Optional free-text deal lines ("Buy 2 Get 1 Free", "6 pieces per pack"),
+ -- up to 3 newline-separated lines, mainly for branded/packaged items.
+ promo_note TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS offers_support_code_idx ON offers(support_code);
 

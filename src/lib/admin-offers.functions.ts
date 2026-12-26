@@ -18,7 +18,7 @@ export const adminFindOfferByCode = createServerFn({ method: "GET" })
     const res = await db.execute({
       sql: `SELECT o.id, o.item_name, o.category, o.photo_url, o.price, o.unit, o.duration,
                    o.posted_at, o.expires_at, o.is_combo, o.support_code,
-                   s.id AS shop_id, s.shop_name, s.shop_category, s.shop_phone
+                   s.id AS shop_id, s.shop_name, s.shop_category, s.shop_phone, s.currency
             FROM offers o JOIN shopkeepers s ON s.id = o.shop_id
             WHERE o.support_code = ?`,
       args: [data.code],

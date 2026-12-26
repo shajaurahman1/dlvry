@@ -66,6 +66,15 @@ const OfferInput = z.object({
   // market feed like every offer always has been; false = a plain menu
   // item from a menu scan, shown only on the shop's own profile page.
   is_combo: z.boolean().default(true),
+  // A couple of short, optional deal lines — "Buy 2 Get 1 Free", "6 pieces
+  // per pack" — mainly for branded/packaged items where the price alone
+  // doesn't say what's included. Free text, stored as-is, newline-separated.
+  promo_note: z
+    .string()
+    .trim()
+    .max(150)
+    .optional()
+    .transform((v) => (v ? v.split("\n").slice(0, 3).join("\n") : v)),
 });
 
 // ---- Shop side: post and manage offers ----
@@ -102,8 +111,8 @@ export const createOffer = createServerFn({ method: "POST" })
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         await db.execute({
-          sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo, support_code)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?, ?)`,
+          sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo, support_code, promo_note)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?, ?, ?)`,
           args: [
             id,
             context.userId,
@@ -116,6 +125,7 @@ export const createOffer = createServerFn({ method: "POST" })
             DURATION_MODIFIER[data.duration],
             data.is_combo ? 1 : 0,
             supportCode,
+            data.promo_note ?? null,
           ],
         });
         break;
@@ -479,6 +489,7 @@ interface OfferDetailRow {
   rating_count: number;
   currency: string | null;
   gst_verified_at: string | null;
+  promo_note: string | null;
 }
 
 const OfferDetailInput = z.object({

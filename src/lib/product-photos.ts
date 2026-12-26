@@ -5,8 +5,10 @@
 // this is the *only* way those shopkeepers can illustrate an offer, no
 // free-form photo upload is offered, on purpose.
 import type { StockPhoto } from "@/lib/stock-photos";
+import { GROCERY_STOCK_PHOTOS } from "@/lib/grocery-photos";
 
 export const PRODUCT_STOCK_PHOTOS: Record<string, StockPhoto[]> = {
+  grocery: GROCERY_STOCK_PHOTOS,
   fish: [
     {
       path: "/product-stock/fish/indian-oil-sardine-mathi.webp",
