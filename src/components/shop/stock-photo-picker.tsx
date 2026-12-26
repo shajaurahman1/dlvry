@@ -7,7 +7,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ImagePlus, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ImagePlus, Search, X } from "lucide-react";
 import { CUISINE_STOCK_PHOTOS, type StockPhoto } from "@/lib/stock-photos";
 import { GENERIC_STOCK_PHOTOS } from "@/lib/menu-stock-photos";
 import { getCuisineBySlug } from "@/lib/cuisines";
@@ -25,14 +26,20 @@ export function StockPhotoPicker({
   shopCategory,
   value,
   onChange,
+  onPickLabel,
 }: {
   cuisine?: string | null;
   shopCategory?: string | null;
   value: string | null;
   onChange: (path: string | null) => void;
+  /** Called with the photo's own label when a labeled catalog item is
+   *  picked — lets a caller auto-fill an item-name field (e.g. the grocery
+   *  catalog, where the photo and the product name are the same thing). */
+  onPickLabel?: (label: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [extras, setExtras] = useState<StockPhoto[]>([]);
+  const [query, setQuery] = useState("");
   const cuisinePhotos: StockPhoto[] = cuisine ? (CUISINE_STOCK_PHOTOS[cuisine] ?? []) : [];
   const cuisineLabel = cuisine ? getCuisineBySlug(cuisine)?.label : undefined;
   const productPhotos: StockPhoto[] = shopCategory
@@ -65,10 +72,18 @@ export function StockPhotoPicker({
     };
   }, [open, kind, groupKey]);
 
-  const pick = (path: string) => {
+  const pick = (path: string, label?: string) => {
     onChange(path);
+    if (label) onPickLabel?.(label);
     setOpen(false);
+    setQuery("");
   };
+
+  const allPhotos = [...scopedPhotos, ...GENERIC_STOCK_PHOTOS];
+  const searchResults =
+    query.trim().length > 0
+      ? allPhotos.filter((p) => p.label.toLowerCase().includes(query.trim().toLowerCase()))
+      : null;
 
   return (
     <div>
@@ -106,23 +121,45 @@ export function StockPhotoPicker({
               <X className="h-3.5 w-3.5" /> No photo
             </Button>
           )}
-          {scopedPhotos.length > 0 && (
-            <div>
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">{scopedLabel}</p>
-              <PhotoGrid photos={scopedPhotos} onPick={pick} />
+          {allPhotos.length > 8 && (
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search photos…"
+                className="pl-9"
+              />
             </div>
           )}
-          <div>
-            {scopedPhotos.length > 0 && (
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">General</p>
-            )}
-            <PhotoGrid photos={GENERIC_STOCK_PHOTOS} onPick={pick} />
-          </div>
-          {scopedPhotos.length === 0 && (
-            <p className="text-xs text-muted-foreground">
-              Restaurants and bakeries can set a cuisine, and fish/chicken shops get their own
-              product photos — both in Shop settings — to see more photos matched to what you sell.
-            </p>
+          {searchResults ? (
+            searchResults.length > 0 ? (
+              <PhotoGrid photos={searchResults} onPick={pick} />
+            ) : (
+              <p className="text-xs text-muted-foreground">No photos match "{query}".</p>
+            )
+          ) : (
+            <>
+              {scopedPhotos.length > 0 && (
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">{scopedLabel}</p>
+                  <PhotoGrid photos={scopedPhotos} onPick={pick} />
+                </div>
+              )}
+              <div>
+                {scopedPhotos.length > 0 && (
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">General</p>
+                )}
+                <PhotoGrid photos={GENERIC_STOCK_PHOTOS} onPick={pick} />
+              </div>
+              {scopedPhotos.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  Restaurants and bakeries can set a cuisine, and fish/chicken/grocery shops get
+                  their own product photos — both in Shop settings — to see more photos matched to
+                  what you sell.
+                </p>
+              )}
+            </>
           )}
         </DialogContent>
       </Dialog>
@@ -130,14 +167,20 @@ export function StockPhotoPicker({
   );
 }
 
-function PhotoGrid({ photos, onPick }: { photos: StockPhoto[]; onPick: (path: string) => void }) {
+function PhotoGrid({
+  photos,
+  onPick,
+}: {
+  photos: StockPhoto[];
+  onPick: (path: string, label?: string) => void;
+}) {
   return (
     <div className="grid grid-cols-4 gap-2">
       {photos.map((p) => (
         <button
           key={p.path}
           type="button"
-          onClick={() => onPick(p.path)}
+          onClick={() => onPick(p.path, p.label)}
           className="market-tap flex flex-col items-center gap-1"
         >
           <div className="h-16 w-16 overflow-hidden rounded-lg border border-border">

@@ -42,6 +42,7 @@ interface OfferDetail {
   currency: string | null;
   distance_km: number | null;
   gst_verified_at: string | null;
+  promo_note: string | null;
 }
 
 function OfferDetailPage() {
@@ -217,6 +218,16 @@ function OfferDetailPage() {
                   {DURATION_LABEL[offer.duration]}
                 </span>
               </div>
+
+              {offer.promo_note && (
+                <ul className="mt-3 space-y-0.5">
+                  {offer.promo_note.split("\n").map((line) => (
+                    <li key={line} className="text-sm font-medium text-foreground">
+                      • {line}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {offer.distance_km != null && (

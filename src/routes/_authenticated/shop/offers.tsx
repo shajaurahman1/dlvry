@@ -19,8 +19,9 @@ import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { StockPhotoPicker } from "@/components/shop/stock-photo-picker";
+import { BarcodeScanner } from "@/components/shop/barcode-scanner";
 import { toast } from "sonner";
-import { Trash2, Tag, ImagePlus, ScanText, Camera } from "lucide-react";
+import { Trash2, Tag, ImagePlus, ScanText, Camera, ScanBarcode } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shop/offers")({
   head: () =>
@@ -68,8 +69,10 @@ function ShopOffers() {
   const [duration, setDuration] = useState<Duration>("day");
   const [isCombo, setIsCombo] = useState(true);
   const [stockPhoto, setStockPhoto] = useState<string | null>(null);
+  const [promoNote, setPromoNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
+  const [barcodeOpen, setBarcodeOpen] = useState(false);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -118,6 +121,7 @@ function ShopOffers() {
           duration,
           is_combo: isCombo,
           stock_photo: stockPhoto ?? undefined,
+          promo_note: promoNote.trim() || undefined,
         },
       });
       toast.success(isCombo ? "Offer posted" : "Menu item added");
@@ -125,6 +129,7 @@ function ShopOffers() {
       setPrice("");
       setUnit("");
       setStockPhoto(null);
+      setPromoNote("");
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -295,7 +300,19 @@ function ShopOffers() {
         </p>
         <form onSubmit={submit} className="mt-4 space-y-4">
           <div>
-            <Label htmlFor="item_name">What's on offer</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="item_name">What's on offer</Label>
+              {!isServiceShop && (
+                <button
+                  type="button"
+                  onClick={() => setBarcodeOpen(true)}
+                  disabled={slotsLeft <= 0}
+                  className="market-tap flex items-center gap-1 text-xs font-semibold text-primary disabled:opacity-50"
+                >
+                  <ScanBarcode className="h-3.5 w-3.5" /> Scan barcode
+                </button>
+              )}
+            </div>
             <Input
               id="item_name"
               value={itemName}
@@ -305,6 +322,25 @@ function ShopOffers() {
               disabled={slotsLeft <= 0}
             />
           </div>
+          {!isServiceShop && (
+            <div>
+              <Label htmlFor="promo_note">Deal details (optional)</Label>
+              <textarea
+                id="promo_note"
+                value={promoNote}
+                onChange={(e) => setPromoNote(e.target.value.split("\n").slice(0, 3).join("\n"))}
+                placeholder={"Buy 2 Get 1 Free\n6 pieces per pack"}
+                maxLength={150}
+                rows={2}
+                disabled={slotsLeft <= 0}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/70"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Up to 3 short lines — pack size, combo deal, anything branded items need beyond
+                price.
+              </p>
+            </div>
+          )}
           <div className="flex gap-3">
             <div className="flex-1">
               <Label htmlFor="price">Price</Label>
@@ -356,6 +392,7 @@ function ShopOffers() {
                   shopCategory={shopCategory}
                   value={stockPhoto}
                   onChange={setStockPhoto}
+                  onPickLabel={(label) => setItemName((cur) => (cur.trim() ? cur : label))}
                 />
               </div>
             </div>
@@ -400,6 +437,17 @@ function ShopOffers() {
           </div>
         </>
       )}
+      <BarcodeScanner
+        open={barcodeOpen}
+        onOpenChange={setBarcodeOpen}
+        onResolved={({ name, photo }) => {
+          if (name) setItemName(name);
+          if (photo) setStockPhoto(photo);
+          if (!name) {
+            toast.error("Couldn't find that product — type the name yourself.");
+          }
+        }}
+      />
     </AppShell>
   );
 }

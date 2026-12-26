@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
-import { fmtINR } from "@/lib/orders";
+import { fmtCurrency } from "@/lib/orders";
 
 type Offer = Awaited<ReturnType<typeof adminFindOfferByCode>>;
 
@@ -91,7 +91,7 @@ export function OfferLookupPanel() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             <span className="text-muted-foreground">Price</span>
             <span className="font-medium">
-              {fmtINR(Number(offer.price))}
+              {fmtCurrency(Number(offer.price), offer.currency as string | null)}
               {offer.unit ? ` / ${offer.unit as string}` : ""}
             </span>
             <span className="text-muted-foreground">Duration</span>
