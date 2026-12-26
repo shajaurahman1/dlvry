@@ -13,15 +13,43 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createOffer, listMyOffers, deleteOffer, scanMenu } from "@/lib/offers.functions";
+import {
+  createOffer,
+  listMyOffers,
+  deleteOffer,
+  scanMenu,
+  updateOfferPhoto,
+} from "@/lib/offers.functions";
 import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
 import { StockPhotoPicker } from "@/components/shop/stock-photo-picker";
 import { BarcodeScanner } from "@/components/shop/barcode-scanner";
+import { ImageCropper } from "@/components/ui/image-cropper";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Trash2, Tag, ImagePlus, ScanText, Camera, ScanBarcode } from "lucide-react";
+import { Trash2, Tag, ImagePlus, ScanText, Camera, ScanBarcode, Pencil } from "lucide-react";
+
+// Common units shown as one-tap chips before falling back to a bigger list
+// (via "Other") or free typing (via "Custom") — covers what most shops in
+// Kerala actually sell by, with the true long-tail still reachable.
+const COMMON_UNITS = ["kg", "g", "litre", "ml", "piece", "dozen", "pack"];
+const MORE_UNITS = [
+  "bunch",
+  "box",
+  "bottle",
+  "bag",
+  "set",
+  "pair",
+  "plate",
+  "bowl",
+  "quintal",
+  "sqft",
+  "metre",
+];
+const COMMON_UNITS_SERVICE = ["hour", "visit", "day", "month", "job"];
+const MORE_UNITS_SERVICE = ["session", "sqft", "km", "week", "night"];
 
 export const Route = createFileRoute("/_authenticated/shop/offers")({
   head: () =>
@@ -69,10 +97,15 @@ function ShopOffers() {
   const [duration, setDuration] = useState<Duration>("day");
   const [isCombo, setIsCombo] = useState(true);
   const [stockPhoto, setStockPhoto] = useState<string | null>(null);
+  const [dealNoteEnabled, setDealNoteEnabled] = useState(false);
   const [promoNote, setPromoNote] = useState("");
+  const [showMoreUnits, setShowMoreUnits] = useState(false);
+  const [customUnit, setCustomUnit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [scanBusy, setScanBusy] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -132,13 +165,31 @@ function ShopOffers() {
       setItemName("");
       setPrice("");
       setUnit("");
+      setCustomUnit(false);
+      setShowMoreUnits(false);
       setStockPhoto(null);
+      setDealNoteEnabled(false);
       setPromoNote("");
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const resizeOfferPhoto = async (dataUrl: string) => {
+    if (!editingOffer) return;
+    setPhotoBusy(true);
+    try {
+      await updateOfferPhoto({ data: { id: editingOffer.id, dataUrl } });
+      toast.success("Photo updated");
+      setEditingOffer(null);
+      void load();
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't update this photo."));
+    } finally {
+      setPhotoBusy(false);
     }
   };
 
@@ -334,6 +385,23 @@ function ShopOffers() {
             : "Shows only on your own shop page — for everything else on your menu."}
         </p>
         <form onSubmit={submit} className="mt-4 space-y-4">
+          {!isServiceShop && (
+            <div>
+              <Label>Photo (optional)</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Pick one first — if it has a name, it fills in "What's on offer" for you below.
+              </p>
+              <div className="mt-1.5">
+                <StockPhotoPicker
+                  cuisine={cuisine}
+                  shopCategory={shopCategory}
+                  value={stockPhoto}
+                  onChange={setStockPhoto}
+                  onPickLabel={(label) => setItemName((cur) => (cur.trim() ? cur : label))}
+                />
+              </div>
+            </div>
+          )}
           <div>
             <Label htmlFor="item_name">What's on offer</Label>
             <Input
@@ -345,50 +413,136 @@ function ShopOffers() {
               disabled={slotsLeft <= 0}
             />
           </div>
-          {!isServiceShop && (
-            <div>
-              <Label htmlFor="promo_note">Deal details (optional)</Label>
-              <textarea
-                id="promo_note"
-                value={promoNote}
-                onChange={(e) => setPromoNote(e.target.value.split("\n").slice(0, 3).join("\n"))}
-                placeholder={"Buy 2 Get 1 Free\n6 pieces per pack"}
-                maxLength={150}
-                rows={2}
+          <div>
+            <Label htmlFor="price">Price</Label>
+            <Input
+              id="price"
+              type="number"
+              min={1}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="320"
+              disabled={slotsLeft <= 0}
+            />
+          </div>
+          <div>
+            <Label>Per (optional)</Label>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {(isServiceShop ? COMMON_UNITS_SERVICE : COMMON_UNITS).map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => {
+                    setUnit(u);
+                    setCustomUnit(false);
+                  }}
+                  disabled={slotsLeft <= 0}
+                  className={`market-tap rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                    unit === u && !customUnit
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {u}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setShowMoreUnits((v) => !v)}
                 disabled={slotsLeft <= 0}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/70"
-              />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Up to 3 short lines — pack size, combo deal, anything branded items need beyond
-                price.
-              </p>
+                className={`market-tap rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                  showMoreUnits
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                Other
+              </button>
             </div>
-          )}
-          <div className="flex gap-3">
-            <div className="flex-1">
-              <Label htmlFor="price">Price</Label>
+            {showMoreUnits && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {(isServiceShop ? MORE_UNITS_SERVICE : MORE_UNITS).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => {
+                      setUnit(u);
+                      setCustomUnit(false);
+                    }}
+                    disabled={slotsLeft <= 0}
+                    className={`market-tap rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                      unit === u && !customUnit
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {u}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomUnit(true);
+                    setUnit("");
+                  }}
+                  disabled={slotsLeft <= 0}
+                  className={`market-tap rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                    customUnit
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  Custom…
+                </button>
+              </div>
+            )}
+            {customUnit && (
               <Input
-                id="price"
-                type="number"
-                min={1}
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="320"
-                disabled={slotsLeft <= 0}
-              />
-            </div>
-            <div className="flex-1">
-              <Label htmlFor="unit">Per (optional)</Label>
-              <Input
-                id="unit"
+                className="mt-2"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                placeholder={isServiceShop ? "hr, visit, month…" : "kg, pack…"}
+                placeholder="Type your own"
                 maxLength={20}
                 disabled={slotsLeft <= 0}
               />
-            </div>
+            )}
           </div>
+          {!isServiceShop && (
+            <div>
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <Checkbox
+                  checked={dealNoteEnabled}
+                  onCheckedChange={(v) => {
+                    const on = v === true;
+                    setDealNoteEnabled(on);
+                    if (!on) setPromoNote("");
+                  }}
+                  disabled={slotsLeft <= 0}
+                />
+                Add a deal note — "Buy 2 Get 1 Free", pack size, etc.
+              </label>
+              {dealNoteEnabled && (
+                <>
+                  <textarea
+                    id="promo_note"
+                    value={promoNote}
+                    onChange={(e) =>
+                      setPromoNote(e.target.value.split("\n").slice(0, 3).join("\n"))
+                    }
+                    placeholder={"Buy 2 Get 1 Free\n6 pieces per pack"}
+                    maxLength={150}
+                    rows={2}
+                    disabled={slotsLeft <= 0}
+                    className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/70"
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Up to 3 short lines, your own words — shown big, right under the item name
+                    wherever this offer appears.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
           <div>
             <Label>How long</Label>
             <Select
@@ -406,20 +560,6 @@ function ShopOffers() {
               </SelectContent>
             </Select>
           </div>
-          {!isServiceShop && (
-            <div>
-              <Label>Photo (optional)</Label>
-              <div className="mt-1.5">
-                <StockPhotoPicker
-                  cuisine={cuisine}
-                  shopCategory={shopCategory}
-                  value={stockPhoto}
-                  onChange={setStockPhoto}
-                  onPickLabel={(label) => setItemName((cur) => (cur.trim() ? cur : label))}
-                />
-              </div>
-            </div>
-          )}
           <Button
             type="submit"
             disabled={busy || slotsLeft <= 0}
@@ -439,7 +579,12 @@ function ShopOffers() {
       </h2>
       <div className="space-y-2">
         {activeCombos.map((o) => (
-          <OfferRow key={o.id} offer={o} onRemove={() => remove(o.id)} />
+          <OfferRow
+            key={o.id}
+            offer={o}
+            onRemove={() => remove(o.id)}
+            onEditPhoto={() => setEditingOffer(o)}
+          />
         ))}
         {activeCombos.length === 0 && (
           <div className="card-soft p-6 text-center text-sm text-muted-foreground">
@@ -455,7 +600,12 @@ function ShopOffers() {
           </h2>
           <div className="space-y-2">
             {activeMenuItems.map((o) => (
-              <OfferRow key={o.id} offer={o} onRemove={() => remove(o.id)} />
+              <OfferRow
+                key={o.id}
+                offer={o}
+                onRemove={() => remove(o.id)}
+                onEditPhoto={() => setEditingOffer(o)}
+              />
             ))}
           </div>
         </>
@@ -471,47 +621,74 @@ function ShopOffers() {
           }
         }}
       />
+      <ImageCropper
+        open={editingOffer != null}
+        imageUrl={editingOffer?.photo_url ?? null}
+        onOpenChange={(v) => {
+          if (!v && !photoBusy) setEditingOffer(null);
+        }}
+        onCropped={resizeOfferPhoto}
+      />
     </AppShell>
   );
 }
 
-function OfferRow({ offer: o, onRemove }: { offer: Offer; onRemove: () => void }) {
+function OfferRow({
+  offer: o,
+  onRemove,
+  onEditPhoto,
+}: {
+  offer: Offer;
+  onRemove: () => void;
+  onEditPhoto: () => void;
+}) {
   return (
-    <div className="card-soft flex items-center justify-between p-4">
-      <Link
-        to="/market/offer/$id"
-        params={{ id: o.id }}
-        className="flex min-w-0 flex-1 items-center gap-3"
-      >
-        {o.photo_url ? (
-          <img src={o.photo_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-            <Tag className="h-4 w-4" />
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{o.item_name}</p>
-          <p className="text-xs text-muted-foreground">
-            {fmtCurrency(o.price)}
-            {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
-            {o.support_code && (
-              <>
-                {" "}
-                · <span className="font-mono">{o.support_code}</span>
-              </>
-            )}
-          </p>
-        </div>
-      </Link>
-      <button
-        type="button"
-        aria-label={`Remove ${o.item_name}`}
-        onClick={onRemove}
-        className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-destructive"
-      >
-        <Trash2 className="h-4 w-4" />
-      </button>
+    <div className="card-soft p-4">
+      <div className="flex items-center justify-between">
+        <Link
+          to="/market/offer/$id"
+          params={{ id: o.id }}
+          className="flex min-w-0 flex-1 items-center gap-3"
+        >
+          {o.photo_url ? (
+            <img src={o.photo_url} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+          ) : (
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <Tag className="h-4 w-4" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{o.item_name}</p>
+            <p className="text-xs text-muted-foreground">
+              {fmtCurrency(o.price)}
+              {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
+              {o.support_code && (
+                <>
+                  {" "}
+                  · <span className="font-mono">{o.support_code}</span>
+                </>
+              )}
+            </p>
+          </div>
+        </Link>
+        <button
+          type="button"
+          aria-label={`Remove ${o.item_name}`}
+          onClick={onRemove}
+          className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+      {o.photo_url && (
+        <button
+          type="button"
+          onClick={onEditPhoto}
+          className="market-tap mt-2 flex items-center gap-1 text-xs font-semibold text-primary"
+        >
+          <Pencil className="h-3.5 w-3.5" /> Resize photo
+        </button>
+      )}
     </div>
   );
 }
