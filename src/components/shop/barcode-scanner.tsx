@@ -37,6 +37,7 @@ export function BarcodeScanner({
   const [status, setStatus] = useState<
     "starting" | "scanning" | "looking-up" | "unsupported" | "error"
   >("starting");
+  const [errorDetail, setErrorDetail] = useState("");
   const [manualCode, setManualCode] = useState("");
 
   useEffect(() => {
@@ -53,6 +54,20 @@ export function BarcodeScanner({
     const start = async () => {
       if (!("BarcodeDetector" in window)) {
         setStatus("unsupported");
+        return;
+      }
+      if (!window.isSecureContext) {
+        setErrorDetail(
+          "This page isn't loaded securely (https), so the browser won't allow camera access.",
+        );
+        setStatus("error");
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setErrorDetail(
+          "This browser tab doesn't allow camera access — if you opened this link from inside another app, try opening moveby.in directly in Chrome instead.",
+        );
+        setStatus("error");
         return;
       }
       try {
@@ -94,7 +109,21 @@ export function BarcodeScanner({
           rafId = requestAnimationFrame(tick);
         };
         rafId = requestAnimationFrame(tick);
-      } catch {
+      } catch (err) {
+        const name = err instanceof DOMException ? err.name : "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          setErrorDetail(
+            "Camera permission is blocked for this site. Allow camera access in your browser's site settings, then try again.",
+          );
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          setErrorDetail("No camera was found on this device.");
+        } else if (name === "NotReadableError") {
+          setErrorDetail("The camera is in use by another app right now.");
+        } else {
+          setErrorDetail(
+            "Couldn't access the camera — if you opened this link from inside another app, try opening moveby.in directly in Chrome instead.",
+          );
+        }
         setStatus("error");
       }
     };
@@ -126,7 +155,7 @@ export function BarcodeScanner({
             <p className="text-sm text-muted-foreground">
               {status === "unsupported"
                 ? "Camera barcode scanning isn't supported on this device/browser."
-                : "Couldn't access the camera."}{" "}
+                : errorDetail}{" "}
               You can type the barcode number instead.
             </p>
             <input
