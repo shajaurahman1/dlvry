@@ -204,7 +204,7 @@ export const updateSettings = createServerFn({ method: "POST" })
  *  Google Play's review can take hours after a new AAB is uploaded, so
  *  flipping latest_version_code the moment a build goes green would nag
  *  people to "Update" before the Play Store actually has anything new to
- *  give them. Withhold the bump for 3 hours after it's set (tracked by
+ *  give them. Withhold the bump for 12 hours after it's set (tracked by
  *  latest_version_set_at) so the Play listing has time to catch up first. */
 export const getAppVersionInfo = createServerFn({ method: "GET" }).handler(async () => {
   const { db } = await import("@/integrations/turso/client.server");
@@ -213,7 +213,7 @@ export const getAppVersionInfo = createServerFn({ method: "GET" }).handler(async
   );
   const row = res.rows[0];
   const setAt = row?.latest_version_set_at as string | null;
-  const delayMs = 3 * 60 * 60 * 1000;
+  const delayMs = 12 * 60 * 60 * 1000;
   const stillDelayed = setAt ? Date.now() - new Date(setAt).getTime() < delayMs : false;
   return {
     latest_version_code: stillDelayed ? 0 : Number(row?.latest_version_code ?? 0),
