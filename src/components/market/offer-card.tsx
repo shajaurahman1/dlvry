@@ -51,6 +51,11 @@ export function OfferCard({
     (offer.shop_category ? getServiceCategoryBySlug(offer.shop_category)?.gradient : undefined) ??
     getCategoryBySlug(offer.category ?? "")?.gradient ??
     "from-slate-400 to-slate-600";
+  // Same priority as the gradient above — a service shop's own type outranks
+  // the auto-detected product category.
+  const sectionLabel =
+    (offer.shop_category ? getServiceCategoryBySlug(offer.shop_category)?.label : undefined) ??
+    getCategoryBySlug(offer.category ?? "")?.label;
 
   return (
     <Link
@@ -110,9 +115,16 @@ export function OfferCard({
             </span>
           )}
         </div>
-        <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
-          {DURATION_LABEL[offer.duration]}
-        </span>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {sectionLabel && (
+            <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
+              {sectionLabel}
+            </span>
+          )}
+          <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
+            {DURATION_LABEL[offer.duration]}
+          </span>
+        </div>
       </div>
     </Link>
   );

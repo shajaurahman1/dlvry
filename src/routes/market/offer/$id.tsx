@@ -137,6 +137,10 @@ function OfferDetailPage() {
       getCategoryBySlug(offer.category ?? "")?.gradient ??
       "from-slate-400 to-slate-600")
     : "";
+  const sectionLabel = offer
+    ? (getServiceCategoryBySlug(offer.shop_category)?.label ??
+      getCategoryBySlug(offer.category ?? "")?.label)
+    : undefined;
 
   return (
     <div className="min-h-screen bg-background">
@@ -223,6 +227,11 @@ function OfferDetailPage() {
                   {fmtCurrency(offer.price, offer.currency)}
                   {offer.unit ? `/${offer.unit}` : ""}
                 </span>
+                {sectionLabel && (
+                  <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+                    {sectionLabel}
+                  </span>
+                )}
                 <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
                   {DURATION_LABEL[offer.duration]}
                 </span>

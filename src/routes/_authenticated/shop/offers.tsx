@@ -21,7 +21,7 @@ import {
   updateOfferPhoto,
   uploadOfferPhoto,
 } from "@/lib/offers.functions";
-import { SERVICE_SHOP_CATEGORY_SLUGS } from "@/lib/market-categories";
+import { SERVICE_SHOP_CATEGORY_SLUGS, getCategoryBySlug } from "@/lib/market-categories";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
 import { resizeImageToDataUrl } from "@/lib/resize-image";
@@ -68,6 +68,7 @@ type Duration = "day" | "week" | "month";
 interface Offer {
   id: string;
   item_name: string;
+  category: string | null;
   photo_url: string | null;
   price: number;
   unit: string | null;
@@ -696,6 +697,7 @@ function OfferRow({
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{o.item_name}</p>
             <p className="text-xs text-muted-foreground">
+              {getCategoryBySlug(o.category ?? "")?.label ?? "Uncategorized"} ·{" "}
               {fmtCurrency(o.price)}
               {o.unit ? `/${o.unit}` : ""} · {DURATION_LABEL[o.duration]}
               {o.support_code && (
