@@ -303,6 +303,18 @@ CREATE TABLE IF NOT EXISTS listing_reports (
 );
 CREATE INDEX IF NOT EXISTS listing_reports_listing_idx ON listing_reports(listing_type, listing_id);
 
+-- Free-text "what do you want to see" suggestions from any signed-in user —
+-- distinct from complaints (which is order-specific and has a resolution
+-- workflow). Shown to admins in its own read-only section. Added directly
+-- against the live database (not via a migration run through this file).
+CREATE TABLE IF NOT EXISTS feedback (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ message TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS feedback_created_idx ON feedback(created_at DESC);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);

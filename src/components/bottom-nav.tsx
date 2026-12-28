@@ -14,12 +14,17 @@ export function BottomNav() {
     if (loading) return { to: "/" as const, search: undefined };
     if (!user) return { to: "/auth" as const, search: undefined };
     if (roles.length === 0) return { to: "/onboarding" as const, search: { role: "shopkeeper" } };
-    if (roles.includes("admin")) return { to: "/admin" as const, search: undefined };
+    // An admin who is also a shopkeeper/driver still sees their own normal
+    // account window here — the admin dashboard is reached from a button on
+    // that page instead, not by hijacking the whole Account tab. Only an
+    // admin-only account (no shop, no driver profile) goes straight to /admin.
     if (activeRole === "driver" && roles.includes("driver"))
       return { to: "/driver" as const, search: undefined };
     if (activeRole === "shopkeeper" && roles.includes("shopkeeper"))
       return { to: "/shop/offers" as const, search: undefined };
     if (roles.includes("shopkeeper")) return { to: "/shop/offers" as const, search: undefined };
+    if (roles.includes("driver")) return { to: "/driver" as const, search: undefined };
+    if (roles.includes("admin")) return { to: "/admin" as const, search: undefined };
     return { to: "/driver" as const, search: undefined };
   })();
 
