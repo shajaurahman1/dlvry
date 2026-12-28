@@ -4,6 +4,7 @@ import {
   adminListGroupPhotos,
   adminSearchStockPhotos,
   adminUploadStockPhoto,
+  adminUpdateStockPhoto,
   adminDeleteStockPhoto,
 } from "@/lib/admin-media.functions";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ImageCropper } from "@/components/ui/image-cropper";
-import { ImagePlus, Trash2, Search } from "lucide-react";
+import { ImagePlus, Trash2, Search, Pencil, RefreshCcw } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
 
@@ -38,7 +39,9 @@ export function MediaPanel() {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [replacingId, setReplacingId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadGroups = async () => {
     const rows = await adminListMediaGroups();
@@ -77,6 +80,20 @@ export function MediaPanel() {
   const onFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    setReplacingId(null);
+    setPendingFile(f);
+    setCropOpen(true);
+    e.target.value = "";
+  };
+
+  const startReplace = (id: string) => {
+    setReplacingId(id);
+    replaceInputRef.current?.click();
+  };
+
+  const onReplaceFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
     setPendingFile(f);
     setCropOpen(true);
     e.target.value = "";
@@ -93,6 +110,37 @@ export function MediaPanel() {
       await Promise.all([loadGroups(), loadGroupPhotos()]);
     } catch (err) {
       toast.error(errorMessage(err, "Failed to upload photo"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const replaceImage = async (id: string, dataUrl: string) => {
+    setBusy(true);
+    try {
+      await adminUpdateStockPhoto({ data: { id, dataUrl } });
+      toast.success("Photo updated");
+      await loadGroupPhotos();
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to update photo"));
+    } finally {
+      setBusy(false);
+      setReplacingId(null);
+    }
+  };
+
+  const rename = async (id: string, currentLabel: string) => {
+    const next = window.prompt("New name for this photo?", currentLabel);
+    if (next === null) return;
+    const label = next.trim();
+    if (!label || label === currentLabel) return;
+    setBusy(true);
+    try {
+      await adminUpdateStockPhoto({ data: { id, label } });
+      toast.success("Photo renamed");
+      await loadGroupPhotos();
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to rename photo"));
     } finally {
       setBusy(false);
     }
@@ -206,14 +254,32 @@ export function MediaPanel() {
                     <div key={p.id} className="flex flex-col items-center gap-1">
                       <div className="group relative h-20 w-20 overflow-hidden rounded-lg border border-border">
                         <img src={p.url} alt={p.label} className="h-full w-full object-cover" />
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => remove(p.id)}
-                          className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100"
-                        >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
+                        <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => rename(p.id, p.label)}
+                            aria-label="Rename photo"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => startReplace(p.id)}
+                            aria-label="Replace photo"
+                          >
+                            <RefreshCcw className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => remove(p.id)}
+                            aria-label="Delete photo"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
                       <span className="truncate text-center text-[11px] text-muted-foreground">
                         {p.label}
@@ -243,13 +309,24 @@ export function MediaPanel() {
         className="hidden"
         onChange={onFileChosen}
       />
+      <input
+        ref={replaceInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={onReplaceFileChosen}
+      />
       <ImageCropper
         file={pendingFile}
         open={cropOpen}
         onOpenChange={setCropOpen}
         onCropped={(dataUrl) => {
-          const name = window.prompt("Label for this photo?", "") ?? "";
-          void upload(dataUrl, name);
+          if (replacingId) {
+            void replaceImage(replacingId, dataUrl);
+          } else {
+            const name = window.prompt("Label for this photo?", "") ?? "";
+            void upload(dataUrl, name);
+          }
         }}
       />
     </div>
