@@ -64,9 +64,24 @@ export function OfferCard({
       className="market-card-enter card-soft market-tap block overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
-      <div className="h-28 w-full overflow-hidden">
+      <div className="relative h-28 w-full overflow-hidden">
         {offer.photo_url ? (
-          <img src={offer.photo_url} alt="" className="h-full w-full object-cover" />
+          <>
+            {/* Blurred, cropped copy fills the frame behind the real photo,
+                which is shown whole (object-contain) so nothing gets cropped
+                or stretched — same letterbox trick as a video thumbnail. */}
+            <img
+              src={offer.photo_url}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-md"
+            />
+            <img
+              src={offer.photo_url}
+              alt=""
+              className="relative h-full w-full object-contain"
+            />
+          </>
         ) : (
           <div className={`grid h-full w-full place-items-center bg-gradient-to-br ${gradient}`}>
             <ImageOff className="h-6 w-6 text-white/70" />
