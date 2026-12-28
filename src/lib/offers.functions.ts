@@ -486,6 +486,45 @@ export const searchOffers = createServerFn({ method: "GET" })
       .slice(0, 60);
   });
 
+interface ShopMatchRow {
+  id: string;
+  shop_name: string;
+  shop_category: string;
+  shop_photo_url: string | null;
+  latitude: number;
+  longitude: number;
+  rating_avg: number;
+  rating_count: number;
+  gst_verified_at: string | null;
+}
+
+// Searching a shop by name is a different intent than searching a product —
+// the shopkeeper wants their whole storefront (specials and plain menu
+// items both), not a scattered pile of individual offer cards. The home
+// page shows this instead of the regular results list whenever the search
+// term matches a shop's own name.
+export const searchShops = createServerFn({ method: "GET" })
+  .validator((input: z.infer<typeof SearchInput>) => SearchInput.parse(input))
+  .handler(async ({ data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+    const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
+    const res = await db.execute({
+      sql: `SELECT id, shop_name, shop_category, shop_photo_url, latitude, longitude, rating_avg, rating_count, gst_verified_at
+            FROM shopkeepers
+            WHERE approval_status = 'approved' AND shop_name LIKE ?`,
+      args: [`%${data.keyword}%`],
+    });
+    const rows = toPlainRows(res.rows) as unknown as ShopMatchRow[];
+    return rows
+      .map((s) => ({
+        ...s,
+        distance_km: haversineKm(data.lat, data.lng, Number(s.latitude), Number(s.longitude)),
+      }))
+      .filter((s) => s.distance_km <= data.radiusKm)
+      .sort((a, b) => a.distance_km - b.distance_km)
+      .slice(0, 5);
+  });
+
 const CategoryInput = z.object({
   lat: z.number(),
   lng: z.number(),

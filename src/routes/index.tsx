@@ -10,6 +10,7 @@ import {
   nearbyOffers,
   nearbyServiceOffers,
   searchOffers,
+  searchShops,
   followShop,
   unfollowShop,
   listFollowedShopIds,
@@ -20,7 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import { OfferCard, type Offer } from "@/components/market/offer-card";
-import { MARKET_CATEGORIES } from "@/lib/market-categories";
+import { VerifiedBadge } from "@/components/market/verified-badge";
+import { MARKET_CATEGORIES, getShopCategoryOption } from "@/lib/market-categories";
 import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
 import { RateTicker } from "@/components/market/rate-ticker";
 import { isChristmasActive } from "@/lib/christmas";
@@ -93,6 +95,17 @@ const TRUST_POINTS = [
 
 const LAST_SEARCH_KEY = "moveby:lastSearch";
 
+interface ShopMatch {
+  id: string;
+  shop_name: string;
+  shop_category: string;
+  shop_photo_url: string | null;
+  rating_avg: number;
+  rating_count: number;
+  gst_verified_at: string | null;
+  distance_km: number;
+}
+
 const COMPLEMENTS: Record<string, { phrase: string; related: string[] }> = {
   beef: {
     phrase: "Making beef curry today?",
@@ -127,6 +140,7 @@ function MarketHome() {
   const loc = useLiveLocation(false);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loadingOffers, setLoadingOffers] = useState(false);
+  const [shopMatches, setShopMatches] = useState<ShopMatch[]>([]);
   const [radiusKm, setRadiusKm] = useState(10);
   const [serviceOffers, setServiceOffers] = useState<Offer[]>([]);
   const [keyword, setKeyword] = useState("");
@@ -155,10 +169,18 @@ function MarketHome() {
     if (!c) return;
     setLoadingOffers(true);
     try {
-      const res = search
-        ? await searchOffers({ data: { lat: c.lat, lng: c.lng, keyword: search, radiusKm } })
-        : await nearbyOffers({ data: { lat: c.lat, lng: c.lng, radiusKm } });
-      setOffers(res as unknown as Offer[]);
+      if (search) {
+        const [offerRes, shopRes] = await Promise.all([
+          searchOffers({ data: { lat: c.lat, lng: c.lng, keyword: search, radiusKm } }),
+          searchShops({ data: { lat: c.lat, lng: c.lng, keyword: search, radiusKm } }),
+        ]);
+        setOffers(offerRes as unknown as Offer[]);
+        setShopMatches(shopRes as unknown as ShopMatch[]);
+      } else {
+        const res = await nearbyOffers({ data: { lat: c.lat, lng: c.lng, radiusKm } });
+        setOffers(res as unknown as Offer[]);
+        setShopMatches([]);
+      }
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't load offers."));
     } finally {
@@ -446,72 +468,115 @@ function MarketHome() {
           </div>
         )}
 
-        {/* Today's offers */}
-        <section className="py-6">
-          <h2 className="font-display mb-3 text-lg text-foreground">{heading}</h2>
-
-          {loc.status === "granted" && (
-            <div className="mb-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-muted-foreground">Distance</span>
-                <span className="text-xs font-semibold text-muted-foreground">
-                  within {radiusKm} km
-                </span>
-              </div>
-              <Slider
-                value={[radiusKm]}
-                onValueChange={([v]) => setRadiusKm(v)}
-                min={1}
-                max={10}
-                step={1}
-                className="mt-2"
-              />
-            </div>
-          )}
-
-          {loc.status !== "granted" && (
-            <div className="card-soft flex items-center gap-3 p-5">
-              <MapPin className="h-5 w-5 shrink-0 text-muted-foreground" />
-              <div className="text-sm">
-                <p className="font-medium">
-                  {loc.status === "loading" || loc.status === "searching"
-                    ? "Finding your location…"
-                    : "Turn on location to see nearby offers"}
-                </p>
-                {loc.status !== "loading" && loc.status !== "searching" && (
-                  <button
-                    type="button"
-                    onClick={loc.retry}
-                    className="mt-1 text-xs font-medium text-primary underline"
-                  >
-                    Try again
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {loc.status === "granted" && !loadingOffers && offers.length === 0 && (
-            <div className="card-soft p-8 text-center text-sm text-muted-foreground">
-              {emptyText}
-            </div>
-          )}
-
-          {loc.status === "granted" && offers.length > 0 && (
-            <div className="hscroll -mx-5 px-5 pb-2">
-              {offers.map((o, i) => (
-                <div key={o.id} className="w-56 shrink-0">
-                  <OfferCard
-                    offer={o}
-                    index={i}
-                    following={following.has(o.shop_id)}
-                    onToggleFollow={() => toggleFollow(o.shop_id)}
-                  />
-                </div>
+        {/* Searching a shop by name shows its storefront instead of a
+            scattered pile of individual offer cards. */}
+        {activeSearch && shopMatches.length > 0 ? (
+          <section className="py-6">
+            <h2 className="font-display mb-3 text-lg text-foreground">
+              Shops matching &quot;{activeSearch}&quot;
+            </h2>
+            <div className="space-y-3">
+              {shopMatches.map((s) => (
+                <Link
+                  key={s.id}
+                  to="/market/shop/$id"
+                  params={{ id: s.id }}
+                  className="card-soft market-tap flex items-center gap-3 p-4"
+                >
+                  {s.shop_photo_url ? (
+                    <img
+                      src={s.shop_photo_url}
+                      alt=""
+                      className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                      <Store className="h-6 w-6" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 truncate text-sm font-bold">
+                      <span className="truncate">{s.shop_name}</span>
+                      {s.gst_verified_at && <VerifiedBadge className="h-3.5 w-3.5" />}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {getShopCategoryOption(s.shop_category)?.label ?? "Shop"} ·{" "}
+                      {s.distance_km.toFixed(1)} km
+                      {s.rating_count > 0 && <> · ★ {s.rating_avg.toFixed(1)}</>}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </Link>
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        ) : (
+          <section className="py-6">
+            <h2 className="font-display mb-3 text-lg text-foreground">{heading}</h2>
+
+            {loc.status === "granted" && (
+              <div className="mb-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-muted-foreground">Distance</span>
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    within {radiusKm} km
+                  </span>
+                </div>
+                <Slider
+                  value={[radiusKm]}
+                  onValueChange={([v]) => setRadiusKm(v)}
+                  min={1}
+                  max={10}
+                  step={1}
+                  className="mt-2"
+                />
+              </div>
+            )}
+
+            {loc.status !== "granted" && (
+              <div className="card-soft flex items-center gap-3 p-5">
+                <MapPin className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <div className="text-sm">
+                  <p className="font-medium">
+                    {loc.status === "loading" || loc.status === "searching"
+                      ? "Finding your location…"
+                      : "Turn on location to see nearby offers"}
+                  </p>
+                  {loc.status !== "loading" && loc.status !== "searching" && (
+                    <button
+                      type="button"
+                      onClick={loc.retry}
+                      className="mt-1 text-xs font-medium text-primary underline"
+                    >
+                      Try again
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {loc.status === "granted" && !loadingOffers && offers.length === 0 && (
+              <div className="card-soft p-8 text-center text-sm text-muted-foreground">
+                {emptyText}
+              </div>
+            )}
+
+            {loc.status === "granted" && offers.length > 0 && (
+              <div className="hscroll -mx-5 px-5 pb-2">
+                {offers.map((o, i) => (
+                  <div key={o.id} className="w-56 shrink-0">
+                    <OfferCard
+                      offer={o}
+                      index={i}
+                      following={following.has(o.shop_id)}
+                      onToggleFollow={() => toggleFollow(o.shop_id)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Browse the market */}
         <section id="browse" className="scroll-mt-28 py-6">
