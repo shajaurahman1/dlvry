@@ -29,8 +29,19 @@ import { StockPhotoPicker } from "@/components/shop/stock-photo-picker";
 import { BarcodeScanner } from "@/components/shop/barcode-scanner";
 import { ImageCropper } from "@/components/ui/image-cropper";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FeedbackBox } from "@/components/account/feedback-box";
 import { toast } from "sonner";
-import { Trash2, Tag, ImagePlus, ScanText, Camera, ScanBarcode, Pencil, Truck } from "lucide-react";
+import {
+  Trash2,
+  Tag,
+  ImagePlus,
+  ScanText,
+  Camera,
+  ScanBarcode,
+  Pencil,
+  Truck,
+  ShieldCheck,
+} from "lucide-react";
 
 // Common units shown as one-tap chips before falling back to a bigger list
 // (via "Other") or free typing (via "Custom") — covers what most shops in
@@ -666,6 +677,19 @@ function ShopOffers() {
         }}
         onCropped={confirmBarcodePhoto}
       />
+
+      {roles.includes("admin") && (
+        <Link to="/admin" className="market-tap card-soft mt-8 flex items-center gap-3 p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Admin dashboard</p>
+            <p className="text-xs text-muted-foreground">Approvals, media, settings, and more</p>
+          </div>
+        </Link>
+      )}
+      <FeedbackBox />
     </AppShell>
   );
 }
