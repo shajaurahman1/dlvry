@@ -137,6 +137,10 @@ function OfferDetailPage() {
       getCategoryBySlug(offer.category ?? "")?.gradient ??
       "from-slate-400 to-slate-600")
     : "";
+  const sectionLabel = offer
+    ? (getServiceCategoryBySlug(offer.shop_category)?.label ??
+      getCategoryBySlug(offer.category ?? "")?.label)
+    : undefined;
 
   return (
     <div className="min-h-screen bg-background">
@@ -170,9 +174,20 @@ function OfferDetailPage() {
 
         {!loading && offer && (
           <div className="market-card-enter mt-4 overflow-hidden rounded-3xl bg-card shadow-sm">
-            <div className="h-48 w-full overflow-hidden sm:h-64">
+            <div className="relative h-48 w-full overflow-hidden sm:h-64">
               {photo ? (
-                <img src={photo} alt="" className="h-full w-full object-cover" />
+                <>
+                  {/* Blurred, cropped copy fills the frame behind the real
+                      photo, which is shown whole (object-contain) so nothing
+                      gets cropped or stretched. */}
+                  <img
+                    src={photo}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-md"
+                  />
+                  <img src={photo} alt="" className="relative h-full w-full object-contain" />
+                </>
               ) : (
                 <div
                   className={`grid h-full w-full place-items-center bg-gradient-to-br ${gradient}`}
@@ -223,6 +238,11 @@ function OfferDetailPage() {
                   {fmtCurrency(offer.price, offer.currency)}
                   {offer.unit ? `/${offer.unit}` : ""}
                 </span>
+                {sectionLabel && (
+                  <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+                    {sectionLabel}
+                  </span>
+                )}
                 <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
                   {DURATION_LABEL[offer.duration]}
                 </span>

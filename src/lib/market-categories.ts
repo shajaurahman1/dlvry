@@ -477,12 +477,21 @@ export interface RecognizedItem {
   category: MarketCategory;
 }
 
-/** Autocorrects the item name and works out which Market section it belongs in — exact keyword match first, then a typo-tolerant fallback, then the generic Food bucket. */
-export function recognizeItem(rawName: string): RecognizedItem {
+/** Many real grocery/fish/chicken/bakery items ("rice", "atta", "pomfret")
+ *  don't contain any of those sections' own (deliberately narrow) keywords,
+ *  so when nothing matches, fall back to the shop's own declared business
+ *  type rather than always defaulting to Food — a grocery shop's item
+ *  shouldn't land in Food just because its name is generic. */
+function shopCategoryFallback(shopCategorySlug?: string): MarketCategory {
+  const matched = shopCategorySlug ? getCategoryBySlug(shopCategorySlug) : undefined;
+  return matched ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
+}
+
+/** Autocorrects the item name and works out which Market section it belongs in — exact keyword match first, then a typo-tolerant fallback, then the posting shop's own business type (or Food if that doesn't map to a Market section either). */
+export function recognizeItem(rawName: string, shopCategorySlug?: string): RecognizedItem {
   const correctedName = autocorrectItemName(rawName);
   const term = correctedName.toLowerCase();
   const exact = categoriesInMatchOrder().find((c) => c.keywords.some((k) => term.includes(k)));
-  const category =
-    exact ?? fuzzyCategoryMatch(term) ?? getCategoryBySlug("food") ?? MARKET_CATEGORIES[0];
+  const category = exact ?? fuzzyCategoryMatch(term) ?? shopCategoryFallback(shopCategorySlug);
   return { correctedName, category };
 }

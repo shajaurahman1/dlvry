@@ -51,6 +51,11 @@ export function OfferCard({
     (offer.shop_category ? getServiceCategoryBySlug(offer.shop_category)?.gradient : undefined) ??
     getCategoryBySlug(offer.category ?? "")?.gradient ??
     "from-slate-400 to-slate-600";
+  // Same priority as the gradient above — a service shop's own type outranks
+  // the auto-detected product category.
+  const sectionLabel =
+    (offer.shop_category ? getServiceCategoryBySlug(offer.shop_category)?.label : undefined) ??
+    getCategoryBySlug(offer.category ?? "")?.label;
 
   return (
     <Link
@@ -59,9 +64,24 @@ export function OfferCard({
       className="market-card-enter card-soft market-tap block overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
     >
-      <div className="h-28 w-full overflow-hidden">
+      <div className="relative h-28 w-full overflow-hidden">
         {offer.photo_url ? (
-          <img src={offer.photo_url} alt="" className="h-full w-full object-cover" />
+          <>
+            {/* Blurred, cropped copy fills the frame behind the real photo,
+                which is shown whole (object-contain) so nothing gets cropped
+                or stretched — same letterbox trick as a video thumbnail. */}
+            <img
+              src={offer.photo_url}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-md"
+            />
+            <img
+              src={offer.photo_url}
+              alt=""
+              className="relative h-full w-full object-contain"
+            />
+          </>
         ) : (
           <div className={`grid h-full w-full place-items-center bg-gradient-to-br ${gradient}`}>
             <ImageOff className="h-6 w-6 text-white/70" />
@@ -110,9 +130,16 @@ export function OfferCard({
             </span>
           )}
         </div>
-        <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
-          {DURATION_LABEL[offer.duration]}
-        </span>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {sectionLabel && (
+            <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
+              {sectionLabel}
+            </span>
+          )}
+          <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-muted-foreground">
+            {DURATION_LABEL[offer.duration]}
+          </span>
+        </div>
       </div>
     </Link>
   );

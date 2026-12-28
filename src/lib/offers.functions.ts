@@ -102,7 +102,12 @@ export const createOffer = createServerFn({ method: "POST" })
       );
     }
 
-    const { correctedName, category } = recognizeItem(data.item_name);
+    const shopRow = await db.execute({
+      sql: "SELECT shop_category FROM shopkeepers WHERE id = ?",
+      args: [context.userId],
+    });
+    const shopCategorySlug = shopRow.rows[0]?.shop_category as string | undefined;
+    const { correctedName, category } = recognizeItem(data.item_name, shopCategorySlug);
 
     const id = crypto.randomUUID();
     // Collisions are vanishingly rare (32^6 possible codes) but the column is
