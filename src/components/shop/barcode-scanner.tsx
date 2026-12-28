@@ -9,12 +9,22 @@ import { Button } from "@/components/ui/button";
  *  policy. */
 async function lookupBarcode(code: string): Promise<{ name: string; photo: string | null } | null> {
   const res = await fetch(
-    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,image_front_url,image_url,image_front_small_url`,
+    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,generic_name,brands,image_front_url,image_url,image_front_small_url`,
   );
   if (!res.ok) return null;
   const json = await res.json();
   if (json.status !== 1 || !json.product) return null;
-  const name = [json.product.brands, json.product.product_name].filter(Boolean).join(" ").trim();
+  // product_name is missing on plenty of real, in-stock entries — a
+  // contributor photographed the barcode and left the rest blank. Falling
+  // back to generic_name (or brand alone) still beats forcing a manual
+  // retype for something the database does actually know about.
+  const name = [
+    json.product.brands,
+    json.product.product_name || json.product.generic_name,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
   if (!name) return null;
   // Prefer the larger "display" photo over the small thumbnail — the thumb
   // is the one that read blurry once shown at full offer-photo size. Handed
@@ -95,7 +105,11 @@ export function BarcodeScanner({
         setStatus("scanning");
         // @ts-expect-error -- BarcodeDetector isn't in the TS lib yet on all targets
         const detector = new window.BarcodeDetector({
-          formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"],
+          // Wider than just the common retail formats (EAN/UPC/Code 128) —
+          // Code 39, Codabar and ITF show up on local/wholesale packaging
+          // too, and recognizing a format we don't have a name for just
+          // falls through to "type it yourself" the same as any other miss.
+          formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "codabar", "itf"],
         });
         const tick = async () => {
           if (cancelled || !videoRef.current) return;
@@ -206,9 +220,15 @@ export function BarcodeScanner({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="relative aspect-square overflow-hidden rounded-xl bg-black">
+            {/* A square crop (object-cover inside aspect-square) throws away
+                most of the camera's actual field of view — fine for a
+                centered subject, but a real barcode is wide and short, so
+                anything not dead-center in that square never reached the
+                detector at all. Wider frame, wider guide: more of what the
+                camera actually sees gets scanned. */}
+            <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-black">
               <video ref={videoRef} className="h-full w-full object-cover" muted playsInline />
-              <div className="pointer-events-none absolute inset-8 rounded-lg border-2 border-white/70" />
+              <div className="pointer-events-none absolute inset-x-6 inset-y-12 rounded-lg border-2 border-white/70" />
             </div>
             <p className="text-center text-xs text-muted-foreground">
               {status === "looking-up" ? "Looking up product…" : "Point the camera at the barcode"}

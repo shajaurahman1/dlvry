@@ -12,7 +12,17 @@ import { DURATION_LABEL } from "@/components/market/offer-card";
 import { VerifiedBadge } from "@/components/market/verified-badge";
 import { getCategoryBySlug, getServiceCategoryBySlug } from "@/lib/market-categories";
 import { formatDistanceToNow } from "date-fns";
-import { ArrowLeft, Bell, ImageOff, MapPin, Navigation, Phone, Share2, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Bell,
+  ImageOff,
+  MapPin,
+  Navigation,
+  Phone,
+  Share2,
+  Star,
+  Store,
+} from "lucide-react";
 
 export const Route = createFileRoute("/market/offer/$id")({
   head: () => pageHead("Offer", "Local shop offer on MOVEBY Market.", "/market", { noindex: true }),
@@ -293,6 +303,14 @@ function OfferDetailPage() {
                   <Share2 className="h-3.5 w-3.5" /> Share
                 </button>
               </div>
+
+              <Link
+                to="/market/shop/$id"
+                params={{ id: offer.shop_id }}
+                className="market-tap mt-3 flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2.5 text-xs font-semibold text-foreground"
+              >
+                <Store className="h-3.5 w-3.5" /> View {offer.shop_name}&apos;s shop & other offers
+              </Link>
             </div>
           </div>
         )}
