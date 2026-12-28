@@ -6,12 +6,11 @@ import { SHOP_CATEGORY_OPTIONS } from "@/lib/market-categories";
 import { CUISINE_STOCK_PHOTOS, type StockPhoto } from "@/lib/stock-photos";
 import { PRODUCT_STOCK_PHOTOS } from "@/lib/product-photos";
 
-// Shop categories that actually get their own photo "environment" today —
-// restaurants/bakeries via cuisine, fish/chicken shops via their product
-// library. Every other category (grocery, plumber, tuition, ...) only ever
-// sees the small generic set, so there's nothing per-category to manage for
-// them here.
-const CATEGORY_KEYS_WITH_PHOTOS = ["fish", "chicken"];
+// Shop categories that get their own photo "environment" — restaurants/
+// bakeries via cuisine, and these via their own product/ad-photo library.
+// Every other category only ever sees the small generic set, so there's
+// nothing per-category to manage for them here.
+const CATEGORY_KEYS_WITH_PHOTOS = ["fish", "chicken", "grocery", "tuition"];
 
 const Kind = z.enum(["cuisine", "category"]);
 
@@ -218,6 +217,78 @@ export const adminUploadStockPhoto = createServerFn({ method: "POST" })
       args: [id, data.kind, data.group_key, data.label, blob.url, context.userId],
     });
     return { id, label: data.label, url: blob.url };
+  });
+
+const UpdateInput = z.object({
+  id: z.string().min(1),
+  label: z.string().trim().min(1).max(60).optional(),
+  // A new cropped/resized image to replace the current one with — omit to
+  // just rename without touching the photo itself.
+  dataUrl: z
+    .string()
+    .max(6_000_000)
+    .regex(/^data:image\/(jpeg|png|webp);base64,/)
+    .optional(),
+});
+
+/** Admin edits an existing admin-added photo — rename its label, replace its
+ *  underlying image (re-uploaded to Blob, old one best-effort cleaned up), or
+ *  both in one go. */
+export const adminUpdateStockPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.infer<typeof UpdateInput>) => UpdateInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { requireAdmin } = await import("@/integrations/turso/profile-helpers.server");
+    await requireAdmin(context.userId);
+    const { db } = await import("@/integrations/turso/client.server");
+
+    const existing = await db.execute({
+      sql: "SELECT kind, group_key, url FROM stock_photos WHERE id = ?",
+      args: [data.id],
+    });
+    const row = existing.rows[0];
+    if (!row) throw new Error("Photo not found");
+    const oldUrl = row.url as string;
+
+    let newUrl: string | undefined;
+    if (data.dataUrl) {
+      const { put } = await import("@vercel/blob");
+      const match = data.dataUrl.match(/^data:(image\/[a-z]+);base64,(.+)$/);
+      if (!match) throw new Error("Invalid image");
+      const [, mimeType, base64] = match;
+      const ext = mimeType.split("/")[1];
+      const buffer = Buffer.from(base64, "base64");
+      const blob = await put(
+        `stock-photos/${row.kind}/${row.group_key}/${crypto.randomUUID()}.${ext}`,
+        buffer,
+        { access: "public", contentType: mimeType, addRandomSuffix: false },
+      );
+      newUrl = blob.url;
+    }
+
+    if (data.label !== undefined && newUrl) {
+      await db.execute({
+        sql: "UPDATE stock_photos SET label = ?, url = ? WHERE id = ?",
+        args: [data.label, newUrl, data.id],
+      });
+    } else if (data.label !== undefined) {
+      await db.execute({
+        sql: "UPDATE stock_photos SET label = ? WHERE id = ?",
+        args: [data.label, data.id],
+      });
+    } else if (newUrl) {
+      await db.execute({ sql: "UPDATE stock_photos SET url = ? WHERE id = ?", args: [newUrl, data.id] });
+    }
+
+    if (newUrl && oldUrl) {
+      try {
+        const { del } = await import("@vercel/blob");
+        await del(oldUrl);
+      } catch (err) {
+        console.error("adminUpdateStockPhoto: failed to delete old blob", err);
+      }
+    }
+    return { ok: true, url: newUrl ?? oldUrl };
   });
 
 export const adminDeleteStockPhoto = createServerFn({ method: "POST" })

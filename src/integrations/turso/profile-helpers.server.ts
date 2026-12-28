@@ -29,6 +29,20 @@ export type Claims = { sub: string; email?: string; user_metadata?: { full_name?
 // Auth); only this email is special-cased here.
 const DESIGNATED_ADMIN_EMAIL = "mohammedshajaurahman@gmail.com";
 
+// Same idea, keyed on a verified WhatsApp phone number instead of email —
+// for admins who'd rather log in with their phone than share this one
+// email/password. Bare 10-digit Indian numbers; matched against the last 10
+// digits of profiles.phone (stored as "91" + 10 digits by the WhatsApp
+// webhook, see api/public/whatsapp/webhook.ts) so the "91" prefix doesn't
+// need to be repeated here.
+const DESIGNATED_ADMIN_PHONES = ["8129913205", "7025597052"];
+
+function phoneMatchesDesignatedAdmin(phone: string | null | undefined): boolean {
+  if (!phone) return false;
+  const last10 = phone.replace(/\D/g, "").slice(-10);
+  return DESIGNATED_ADMIN_PHONES.includes(last10);
+}
+
 /**
  * Lazily creates the profiles row for a just-authenticated Supabase user the
  * first time they hit any Turso-backed endpoint. Replaces the old Postgres
@@ -48,19 +62,30 @@ export async function ensureProfile(claims: Claims) {
     sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url, phone_verified_at FROM profiles WHERE id = ?",
     args: [id],
   });
-  if (existing.rows.length > 0) return toPlain(existing.rows[0]);
+  const profile =
+    existing.rows.length > 0
+      ? toPlain(existing.rows[0])
+      : await (async () => {
+          const fullName = claims.user_metadata?.full_name ?? "";
+          const email = claims.email ?? null;
+          await db.execute({
+            sql: "INSERT INTO profiles (id, full_name, email) VALUES (?, ?, ?)",
+            args: [id, fullName, email],
+          });
+          const created = await db.execute({
+            sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url, phone_verified_at FROM profiles WHERE id = ?",
+            args: [id],
+          });
+          return toPlain(created.rows[0]);
+        })();
 
-  const fullName = claims.user_metadata?.full_name ?? "";
-  const email = claims.email ?? null;
-  await db.execute({
-    sql: "INSERT INTO profiles (id, full_name, email) VALUES (?, ?, ?)",
-    args: [id, fullName, email],
-  });
-  const created = await db.execute({
-    sql: "SELECT id, full_name, email, phone, whatsapp, avatar_url, phone_verified_at FROM profiles WHERE id = ?",
-    args: [id],
-  });
-  return toPlain(created.rows[0]);
+  if (phoneMatchesDesignatedAdmin(profile?.phone as string | null | undefined)) {
+    await db.execute({
+      sql: "INSERT OR IGNORE INTO user_roles (id, user_id, role) VALUES (?, ?, 'admin')",
+      args: [crypto.randomUUID(), id],
+    });
+  }
+  return profile;
 }
 
 export async function getUserRoles(userId: string): Promise<string[]> {
