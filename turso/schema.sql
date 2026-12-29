@@ -199,7 +199,11 @@ CREATE TABLE IF NOT EXISTS offers (
  support_code TEXT,
  -- Optional free-text deal lines ("Buy 2 Get 1 Free", "6 pieces per pack"),
  -- up to 3 newline-separated lines, mainly for branded/packaged items.
- promo_note TEXT
+ promo_note TEXT,
+ -- Added directly against the live database (not via this file): a longer
+ -- (up to 500 words) free-text description, currently only offered to
+ -- tuition shops — subjects covered, experience, teaching style, etc.
+ description TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS offers_support_code_idx ON offers(support_code);
 

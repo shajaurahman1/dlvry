@@ -53,6 +53,7 @@ interface OfferDetail {
   distance_km: number | null;
   gst_verified_at: string | null;
   promo_note: string | null;
+  description: string | null;
 }
 
 function OfferDetailPage() {
@@ -278,6 +279,15 @@ function OfferDetailPage() {
                   Ends {formatDistanceToNow(new Date(offer.expires_at), { addSuffix: true })}
                 </p>
               </div>
+
+              {offer.description && (
+                <div className="mt-4 rounded-2xl bg-accent p-4">
+                  <p className="text-xs font-bold text-muted-foreground uppercase">About this</p>
+                  <p className="mt-1 whitespace-pre-line text-sm text-foreground">
+                    {offer.description}
+                  </p>
+                </div>
+              )}
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {offer.shop_phone && (
