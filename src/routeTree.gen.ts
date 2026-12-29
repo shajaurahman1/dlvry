@@ -22,6 +22,7 @@ import { Route as MedicalRouteImport } from './routes/medical'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TaxiRouteImport } from './routes/taxi'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TuitionRouteImport } from './routes/tuition'
 import { Route as VerifyContactRouteImport } from './routes/verify-contact'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as MarketIndexRouteImport } from './routes/market/index'
@@ -104,6 +105,11 @@ const TaxiRoute = TaxiRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TuitionRoute = TuitionRouteImport.update({
+  id: '/tuition',
+  path: '/tuition',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyContactRoute = VerifyContactRouteImport.update({
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
+  '/tuition': typeof TuitionRoute
   '/verify-contact': typeof VerifyContactRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
+  '/tuition': typeof TuitionRoute
   '/verify-contact': typeof VerifyContactRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
@@ -288,6 +296,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/taxi': typeof TaxiRoute
   '/terms': typeof TermsRoute
+  '/tuition': typeof TuitionRoute
   '/verify-contact': typeof VerifyContactRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/taxi'
     | '/terms'
+    | '/tuition'
     | '/verify-contact'
     | '/onboarding'
     | '/market/$category'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/taxi'
     | '/terms'
+    | '/tuition'
     | '/verify-contact'
     | '/onboarding'
     | '/market/$category'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/taxi'
     | '/terms'
+    | '/tuition'
     | '/verify-contact'
     | '/_authenticated/onboarding'
     | '/market/$category'
@@ -424,6 +436,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TaxiRoute: typeof TaxiRoute
   TermsRoute: typeof TermsRoute
+  TuitionRoute: typeof TuitionRoute
   VerifyContactRoute: typeof VerifyContactRoute
   ServicesCategoryRoute: typeof ServicesCategoryRoute
   ShopComboTrialRoute: typeof ShopComboTrialRoute
@@ -522,6 +535,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tuition': {
+      id: '/tuition'
+      path: '/tuition'
+      fullPath: '/tuition'
+      preLoaderRoute: typeof TuitionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-contact': {
@@ -721,6 +741,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TaxiRoute: TaxiRoute,
   TermsRoute: TermsRoute,
+  TuitionRoute: TuitionRoute,
   VerifyContactRoute: VerifyContactRoute,
   ServicesCategoryRoute: ServicesCategoryRoute,
   ShopComboTrialRoute: ShopComboTrialRoute,

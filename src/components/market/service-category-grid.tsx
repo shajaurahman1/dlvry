@@ -8,10 +8,16 @@ import { SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/market-categorie
 // product category tile, so "no plumbers nearby yet" is a normal empty
 // state there rather than the whole card just not existing here.
 function ServiceCategoryCard({ category }: { category: ServiceCategory }) {
+  // Tuition has its own dedicated page (/tuition — list yourself, one-tap
+  // call, same as blood/taxi) instead of the generic shop/offer category
+  // feed every other service type uses.
+  const linkProps =
+    category.slug === "tuition"
+      ? { to: "/tuition" as const }
+      : { to: "/services/$category" as const, params: { category: category.slug } };
   return (
     <Link
-      to="/services/$category"
-      params={{ category: category.slug }}
+      {...linkProps}
       className={`market-tap market-lift relative flex h-24 items-center overflow-hidden rounded-2xl bg-gradient-to-br px-4 shadow-sm ${category.gradient}`}
     >
       {category.photo && (

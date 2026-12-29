@@ -13,7 +13,7 @@ export function ReportButton({
   listingId,
   className = "",
 }: {
-  listingType: "blood" | "ride" | "medical";
+  listingType: "blood" | "ride" | "medical" | "tuition";
   listingId: string;
   className?: string;
 }) {
