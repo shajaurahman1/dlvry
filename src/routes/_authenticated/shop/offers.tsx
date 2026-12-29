@@ -1,6 +1,6 @@
 import { pageHead } from "@/lib/metadata";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -135,6 +135,7 @@ function ShopOffers() {
   const [originalPrice, setOriginalPrice] = useState("");
   const [posterTemplate, setPosterTemplate] = useState<PosterTemplateId>("bold");
   const [description, setDescription] = useState("");
+  const posterRef = useRef<HTMLDivElement>(null);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -197,6 +198,19 @@ function ShopOffers() {
     }
     setBusy(true);
     try {
+      let posterPhotoUrl: string | undefined;
+      if (shopCategory === "tuition" && posterRef.current) {
+        try {
+          const { toPng } = await import("html-to-image");
+          const dataUrl = await toPng(posterRef.current, { pixelRatio: 2 });
+          const uploaded = await uploadOfferPhoto({ data: { dataUrl } });
+          posterPhotoUrl = uploaded.url;
+        } catch (err) {
+          // Not fatal — the offer still posts, just without the poster as
+          // its photo, falling back to whatever matchStockPhoto() finds.
+          console.error("Poster snapshot failed", err);
+        }
+      }
       await createOffer({
         data: {
           item_name: itemName.trim(),
@@ -204,7 +218,7 @@ function ShopOffers() {
           unit: unit.trim() || undefined,
           duration,
           is_combo: isCombo,
-          stock_photo: stockPhoto ?? undefined,
+          stock_photo: posterPhotoUrl ?? stockPhoto ?? undefined,
           promo_note: promoNote.trim() || undefined,
           description: description.trim() || undefined,
         },
@@ -753,7 +767,7 @@ function ShopOffers() {
                       </button>
                     ))}
                   </div>
-                  <div id="tuition-poster-sheet" className="mt-3 w-full">
+                  <div id="tuition-poster-sheet" ref={posterRef} className="mt-3 w-full">
                     <TuitionPoster
                       template={posterTemplate}
                       data={{
