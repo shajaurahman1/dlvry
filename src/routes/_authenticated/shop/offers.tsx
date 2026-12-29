@@ -137,6 +137,7 @@ function ShopOffers() {
   const [originalPrice, setOriginalPrice] = useState("");
   const [posterImage, setPosterImage] = useState<string | null>(null);
   const [posterTemplate, setPosterTemplate] = useState<PosterTemplateId>("bold");
+  const [description, setDescription] = useState("");
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -150,7 +151,13 @@ function ShopOffers() {
   const hasMenu = shopCategory === "restaurant" || shopCategory === "bakery";
 
   useEffect(() => {
-    if (shopCategory === "tuition") setDuration("month");
+    // Tuition classes are always meant to be seen on the home page/search
+    // (that's the whole point of the poster builder below) — there's no
+    // "plain menu item" mode for them, unlike a restaurant's full menu.
+    if (shopCategory === "tuition") {
+      setDuration("month");
+      setIsCombo(true);
+    }
   }, [shopCategory]);
 
   useEffect(() => {
@@ -202,6 +209,7 @@ function ShopOffers() {
           is_combo: isCombo,
           stock_photo: stockPhoto ?? undefined,
           promo_note: promoNote.trim() || undefined,
+          description: description.trim() || undefined,
         },
       });
       toast.success(isCombo ? "Offer posted" : "Menu item added");
@@ -216,6 +224,7 @@ function ShopOffers() {
       setOriginalPrice("");
       setPosterImage(null);
       setPosterTemplate("bold");
+      setDescription("");
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -425,50 +434,57 @@ function ShopOffers() {
         </div>
       )}
 
-      <Link to="/shop/combo" className="card-soft market-tap mt-4 flex items-center gap-3 p-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-          <Tag className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">Build a combo offer</p>
-          <p className="text-xs text-muted-foreground">
-            Tap together a few of your own menu items into one combo and set its price.
-          </p>
-        </div>
-      </Link>
+      {shopCategory !== "tuition" && (
+        <Link to="/shop/combo" className="card-soft market-tap mt-4 flex items-center gap-3 p-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <Tag className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">Build a combo offer</p>
+            <p className="text-xs text-muted-foreground">
+              Tap together a few of your own menu items into one combo and set its price.
+            </p>
+          </div>
+        </Link>
+      )}
 
       <div className="card-elevated mt-4 p-5">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">
-            {comboSlotsLeft} of {MAX_COMBOS} special slots · {menuSlotsLeft} of {MAX_MENU_ITEMS}{" "}
-            menu slots free
+            {shopCategory === "tuition"
+              ? `${comboSlotsLeft} of ${MAX_COMBOS} class slots free`
+              : `${comboSlotsLeft} of ${MAX_COMBOS} special slots · ${menuSlotsLeft} of ${MAX_MENU_ITEMS} menu slots free`}
           </p>
         </div>
-        <div className="mt-3 flex gap-2 rounded-full bg-muted p-1">
-          <button
-            type="button"
-            onClick={() => setIsCombo(true)}
-            className={`market-tap flex-1 rounded-full py-1.5 text-xs font-semibold ${
-              isCombo ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-            }`}
-          >
-            Special / offer
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCombo(false)}
-            className={`market-tap flex-1 rounded-full py-1.5 text-xs font-semibold ${
-              !isCombo ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-            }`}
-          >
-            Plain menu item
-          </button>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {isCombo
-            ? "Shows on the home page and search — for your specials and combo deals."
-            : "Shows only on your own shop page — for everything else on your menu."}
-        </p>
+        {shopCategory !== "tuition" && (
+          <>
+            <div className="mt-3 flex gap-2 rounded-full bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => setIsCombo(true)}
+                className={`market-tap flex-1 rounded-full py-1.5 text-xs font-semibold ${
+                  isCombo ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Special / offer
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsCombo(false)}
+                className={`market-tap flex-1 rounded-full py-1.5 text-xs font-semibold ${
+                  !isCombo ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Plain menu item
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {isCombo
+                ? "Shows on the home page and search — for your specials and combo deals."
+                : "Shows only on your own shop page — for everything else on your menu."}
+            </p>
+          </>
+        )}
         {myCatalog.length > 0 && (
           <div className="mt-4">
             <Label>My items</Label>
@@ -715,6 +731,28 @@ function ShopOffers() {
                   onChange={(e) => setOriginalPrice(e.target.value)}
                   placeholder="e.g. 1500"
                 />
+              </div>
+
+              <div className="mt-3">
+                <Label htmlFor="description">Tell parents more (optional)</Label>
+                <textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => {
+                    const words = e.target.value.split(/\s+/).filter(Boolean);
+                    setDescription(
+                      words.length > 500 ? words.slice(0, 500).join(" ") : e.target.value,
+                    );
+                  }}
+                  placeholder="Subjects covered, your experience, batch timings, teaching style…"
+                  rows={5}
+                  disabled={slotsLeft <= 0}
+                  className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/70"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Up to 500 words ({description.split(/\s+/).filter(Boolean).length}/500) — shown on
+                  this class's own page, below the price.
+                </p>
               </div>
 
               {posterImage && itemName.trim() && Number(price) > 0 && (

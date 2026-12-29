@@ -75,6 +75,18 @@ const OfferInput = z.object({
     .max(150)
     .optional()
     .transform((v) => (v ? v.split("\n").slice(0, 3).join("\n") : v)),
+  // A longer free-text description — currently only offered to tuition
+  // shops, who get far more to say than a grocery item name allows
+  // (subjects covered, experience, teaching style, timings).
+  description: z
+    .string()
+    .trim()
+    .max(4000)
+    .optional()
+    .refine(
+      (v) => !v || v.split(/\s+/).filter(Boolean).length <= 500,
+      "Keep the description to 500 words or fewer",
+    ),
 });
 
 // ---- Shop side: post and manage offers ----
@@ -116,8 +128,8 @@ export const createOffer = createServerFn({ method: "POST" })
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         await db.execute({
-          sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo, support_code, promo_note)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?, ?, ?)`,
+          sql: `INSERT INTO offers (id, shop_id, item_name, category, photo_url, price, unit, duration, expires_at, is_combo, support_code, promo_note, description)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?), ?, ?, ?, ?)`,
           args: [
             id,
             context.userId,
@@ -131,6 +143,7 @@ export const createOffer = createServerFn({ method: "POST" })
             data.is_combo ? 1 : 0,
             supportCode,
             data.promo_note ?? null,
+            data.description ?? null,
           ],
         });
         break;
@@ -618,6 +631,7 @@ interface OfferDetailRow {
   currency: string | null;
   gst_verified_at: string | null;
   promo_note: string | null;
+  description: string | null;
 }
 
 const OfferDetailInput = z.object({
