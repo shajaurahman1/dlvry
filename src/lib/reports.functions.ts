@@ -14,10 +14,11 @@ const TABLE_BY_TYPE = {
   blood: "blood_entries",
   ride: "ride_drivers",
   medical: "medical_listings",
+  tuition: "tuition_tutors",
 } as const;
 
 const ReportInput = z.object({
-  listing_type: z.enum(["blood", "ride", "medical"]),
+  listing_type: z.enum(["blood", "ride", "medical", "tuition"]),
   listing_id: z.string().trim().min(1),
   reason: z.string().trim().max(200).optional(),
 });

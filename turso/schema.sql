@@ -292,13 +292,39 @@ CREATE INDEX IF NOT EXISTS medical_listings_user_idx ON medical_listings(user_id
 CREATE INDEX IF NOT EXISTS medical_listings_type_idx ON medical_listings(facility_type);
 CREATE INDEX IF NOT EXISTS medical_listings_expires_idx ON medical_listings(expires_at);
 
--- Flags against a blood_entries/ride_drivers/medical_listings row, so a
--- listing posted with someone else's phone number (to harass them) can be
--- taken down once a few distinct accounts report it, without a moderator
--- having to be watching at that moment. One report per (listing, reporter).
+-- A public tuition-tutor board, same shape as ride_drivers/blood_entries/
+-- medical_listings above. Replaces the old shop/offer-based tuition flow
+-- (poster builder, per-item pricing) — tutoring is a direct person-to-person
+-- service like a ride or a blood donor, not inventory with a price, so
+-- signing up as a full "shop" was unnecessary friction. Anyone signed in
+-- can list themselves so students/parents nearby can call them directly;
+-- one active listing per person (app-enforced).
+CREATE TABLE IF NOT EXISTS tuition_tutors (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ full_name TEXT NOT NULL, phone TEXT NOT NULL,
+ subject TEXT NOT NULL,
+ description TEXT,
+ latitude REAL NOT NULL, longitude REAL NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tuition_tutors_user_idx ON tuition_tutors(user_id);
+CREATE INDEX IF NOT EXISTS tuition_tutors_expires_idx ON tuition_tutors(expires_at);
+
+-- Flags against a blood_entries/ride_drivers/medical_listings/tuition_tutors
+-- row, so a listing posted with someone else's phone number (to harass
+-- them) can be taken down once a few distinct accounts report it, without a
+-- moderator having to be watching at that moment. One report per
+-- (listing, reporter).
+-- NOTE: the live database's CHECK constraint on listing_type still only
+-- allows ('blood','ride','medical') as of this comment — widening it to
+-- include 'tuition' needs a table recreate (SQLite can't ALTER a CHECK),
+-- which is a destructive-looking operation pending explicit approval. The
+-- definition below is the intended target once that's applied.
 CREATE TABLE IF NOT EXISTS listing_reports (
  id TEXT PRIMARY KEY,
- listing_type TEXT NOT NULL CHECK (listing_type IN ('blood','ride','medical')),
+ listing_type TEXT NOT NULL CHECK (listing_type IN ('blood','ride','medical','tuition')),
  listing_id TEXT NOT NULL,
  reporter_user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
  reason TEXT,
