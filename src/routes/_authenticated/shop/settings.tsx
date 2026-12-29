@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { CURRENCIES, currencyForCountry, timeAgo } from "@/lib/orders";
 import { BusinessTypeWheel } from "@/components/business-type-wheel";
 import type { PickedLocation } from "@/components/location-picker";
-import { UserX, QrCode, ChevronRight, Store } from "lucide-react";
+import { UserX, QrCode, ChevronRight, Store, Tag } from "lucide-react";
 import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
 import { GstField } from "@/components/account/gst-field";
 import { VerifiedBadge } from "@/components/market/verified-badge";
@@ -60,7 +60,7 @@ type Shop = NonNullable<Awaited<ReturnType<typeof getMyShop>>> & {
 };
 
 function ShopSettings() {
-  const { user, profile } = useAuth();
+  const { user, profile, refresh } = useAuth();
   const navigate = useNavigate();
   const [shop, setShop] = useState<Shop | null>(null);
   const [coords, setCoords] = useState<PickedLocation | null>(null);
@@ -158,6 +158,10 @@ function ShopSettings() {
       } else {
         toast.success("Shop updated");
       }
+      // Without this, a category change (e.g. restaurant → grocery) only
+      // took effect after a full sign-out/sign-in, since useAuth()'s `shop`
+      // stays whatever it was at the last session load otherwise.
+      await refresh();
       navigate({ to: "/shop" });
     } catch (err) {
       toast.error(errorMessage(err, "Failed to save changes"));
@@ -327,6 +331,18 @@ function ShopSettings() {
       </form>
 
       <div className="mt-8 space-y-2">
+        <Link to="/shop/catalog" className="market-tap card-soft flex items-center gap-3 p-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <Tag className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">My items</p>
+            <p className="text-xs text-muted-foreground">
+              Pick what you carry, so posting an offer later is just a tap
+            </p>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </Link>
         <Link to="/shop/qr-poster" className="market-tap card-soft flex items-center gap-3 p-4">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
             <QrCode className="h-4 w-4" />

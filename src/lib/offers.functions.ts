@@ -680,7 +680,7 @@ export const getShopProfile = createServerFn({ method: "GET" })
     if (!shop) throw new Error("Shop not found");
 
     const offersRes = await db.execute({
-      sql: `SELECT id, shop_id, item_name, category, photo_url, price, unit, duration, posted_at, expires_at, is_combo
+      sql: `SELECT id, shop_id, item_name, category, photo_url, price, unit, duration, posted_at, expires_at, is_combo, promo_note
             FROM offers
             WHERE shop_id = ? AND expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
             ORDER BY is_combo DESC, posted_at DESC`,
@@ -696,6 +696,7 @@ export const getShopProfile = createServerFn({ method: "GET" })
       unit: string | null;
       duration: string;
       is_combo: number;
+      promo_note: string | null;
     }>;
 
     return {

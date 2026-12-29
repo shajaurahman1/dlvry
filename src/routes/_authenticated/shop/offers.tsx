@@ -21,6 +21,7 @@ import {
   updateOfferPhoto,
   uploadOfferPhoto,
 } from "@/lib/offers.functions";
+import { listMyCatalog } from "@/lib/shop-catalog.functions";
 import { SERVICE_SHOP_CATEGORY_SLUGS, getCategoryBySlug } from "@/lib/market-categories";
 import { fmtCurrency } from "@/lib/orders";
 import { errorMessage } from "@/lib/utils";
@@ -121,6 +122,9 @@ function ShopOffers() {
   const [editingOffer, setEditingOffer] = useState<Offer | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [barcodePhotoBusy, setBarcodePhotoBusy] = useState(false);
+  const [myCatalog, setMyCatalog] = useState<
+    { id: string; item_name: string; photo_url: string | null }[]
+  >([]);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -147,6 +151,15 @@ function ShopOffers() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    void listMyCatalog().then(setMyCatalog);
+  }, []);
+
+  const pickFromCatalog = (item: { item_name: string; photo_url: string | null }) => {
+    setItemName(item.item_name);
+    if (item.photo_url) setStockPhoto(item.photo_url);
+  };
 
   const now = Date.now();
   const active = offers.filter((o) => new Date(o.expires_at).getTime() > now);
@@ -424,6 +437,42 @@ function ShopOffers() {
             ? "Shows on the home page and search — for your specials and combo deals."
             : "Shows only on your own shop page — for everything else on your menu."}
         </p>
+        {myCatalog.length > 0 && (
+          <div className="mt-4">
+            <Label>My items</Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Tap one to fill in the name and photo below.
+            </p>
+            <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
+              {myCatalog.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => pickFromCatalog(item)}
+                  disabled={slotsLeft <= 0}
+                  className="market-tap flex shrink-0 flex-col items-center gap-1 disabled:opacity-50"
+                >
+                  <div className="h-12 w-12 overflow-hidden rounded-lg bg-muted">
+                    {item.photo_url ? (
+                      <img
+                        src={item.photo_url}
+                        alt={item.item_name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-muted-foreground">
+                        <Tag className="h-4 w-4" />
+                      </span>
+                    )}
+                  </div>
+                  <span className="max-w-[3.5rem] truncate text-[10px] text-muted-foreground">
+                    {item.item_name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <form onSubmit={submit} className="mt-4 space-y-4">
           {!isServiceShop && (
             <div>

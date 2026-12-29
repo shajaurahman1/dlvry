@@ -211,9 +211,16 @@ function ShopProfilePage() {
                                 <Tag className="h-4 w-4" />
                               </span>
                             )}
-                            <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                              {o.item_name}
-                            </p>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium text-foreground">
+                                {o.item_name}
+                              </p>
+                              {o.promo_note && (
+                                <p className="truncate text-xs font-extrabold text-primary">
+                                  {o.promo_note.split("\n")[0]}
+                                </p>
+                              )}
+                            </div>
                             <span className="shrink-0 text-sm font-bold text-foreground">
                               {fmtCurrency(o.price, o.currency)}
                               {o.unit ? `/${o.unit}` : ""}
