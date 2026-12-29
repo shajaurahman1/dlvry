@@ -753,7 +753,7 @@ function ShopOffers() {
                       </button>
                     ))}
                   </div>
-                  <div id="tuition-poster-sheet" className="mx-auto mt-3 max-w-sm">
+                  <div id="tuition-poster-sheet" className="mt-3 w-full">
                     <TuitionPoster
                       template={posterTemplate}
                       data={{
