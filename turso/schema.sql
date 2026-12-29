@@ -315,6 +315,20 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 CREATE INDEX IF NOT EXISTS feedback_created_idx ON feedback(created_at DESC);
 
+-- A shop's own shortlist of items it actually carries, picked once from the
+-- curated stock-photo library (see product-photos.ts/grocery-photos.ts) —
+-- lets posting a new offer later be "tap the item" instead of re-browsing
+-- the whole library and retyping the name every time. See shop-catalog.functions.ts.
+CREATE TABLE IF NOT EXISTS shop_catalog_items (
+ id TEXT PRIMARY KEY,
+ shop_id TEXT NOT NULL REFERENCES shopkeepers(id) ON DELETE CASCADE,
+ item_name TEXT NOT NULL,
+ photo_url TEXT,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ UNIQUE(shop_id, item_name)
+);
+CREATE INDEX IF NOT EXISTS shop_catalog_items_shop_idx ON shop_catalog_items(shop_id);
+
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
 CREATE INDEX IF NOT EXISTS orders_shop_idx ON orders(shop_id);
 CREATE INDEX IF NOT EXISTS orders_driver_idx ON orders(driver_id);
