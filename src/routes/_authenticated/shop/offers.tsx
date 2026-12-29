@@ -43,7 +43,12 @@ import {
   Truck,
   ShieldCheck,
   Settings,
+  MapPin,
+  Phone,
+  Printer,
+  Check,
 } from "lucide-react";
+import { TUITION_STOCK_PHOTOS } from "@/lib/tuition-photos";
 
 // Common units shown as one-tap chips before falling back to a bigger list
 // (via "Other") or free typing (via "Custom") — covers what most shops in
@@ -126,9 +131,14 @@ function ShopOffers() {
   const [myCatalog, setMyCatalog] = useState<
     { id: string; item_name: string; photo_url: string | null }[]
   >([]);
+  const [originalPrice, setOriginalPrice] = useState("");
+  const [posterImage, setPosterImage] = useState<string | null>(null);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
+  const shopAddress = (shop?.address as string | undefined) ?? "";
+  const shopPhone = (shop?.shop_phone as string | undefined) ?? "";
+  const shopCurrency = (shop?.currency as string | undefined) ?? "INR";
   const isServiceShop = SERVICE_SHOP_CATEGORY_SLUGS.includes(shopCategory);
   // Only shops that actually hand out a menu/price-list benefit from
   // photographing one — a grocery/fish/chicken shop just prices individual
@@ -199,6 +209,8 @@ function ShopOffers() {
       setStockPhoto(null);
       setDealNoteEnabled(false);
       setPromoNote("");
+      setOriginalPrice("");
+      setPosterImage(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -664,6 +676,92 @@ function ShopOffers() {
               </SelectContent>
             </Select>
           </div>
+          {shopCategory === "tuition" && (
+            <div>
+              <Label>Create a poster (optional)</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Pick a photo below — once you've added the class name and price above, a poster
+                appears here that you can print or screenshot to share.
+              </p>
+              <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
+                {TUITION_STOCK_PHOTOS.map((p) => (
+                  <button
+                    key={p.path}
+                    type="button"
+                    onClick={() => setPosterImage((cur) => (cur === p.path ? null : p.path))}
+                    className="market-tap relative h-14 w-14 shrink-0 overflow-hidden rounded-lg"
+                  >
+                    <img src={p.path} alt={p.label} className="h-full w-full object-cover" />
+                    {posterImage === p.path && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-primary/50">
+                        <Check className="h-5 w-5 text-white" strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3">
+                <Label htmlFor="original_price">Price before the offer (optional)</Label>
+                <Input
+                  id="original_price"
+                  type="number"
+                  min={1}
+                  value={originalPrice}
+                  onChange={(e) => setOriginalPrice(e.target.value)}
+                  placeholder="e.g. 1500"
+                />
+              </div>
+
+              {posterImage && itemName.trim() && Number(price) > 0 && (
+                <div className="mt-4">
+                  <div
+                    id="tuition-poster-sheet"
+                    className="mx-auto overflow-hidden rounded-3xl bg-navy text-center shadow-sm"
+                  >
+                    <img src={posterImage} alt="" className="h-48 w-full object-cover" />
+                    <div className="p-6">
+                      <h3 className="font-display text-xl text-white">{itemName.trim()}</h3>
+                      {shopAddress && (
+                        <p className="mt-2 flex items-center justify-center gap-1.5 text-sm text-white/80">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" /> {shopAddress}
+                        </p>
+                      )}
+                      {shopPhone && (
+                        <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-white/80">
+                          <Phone className="h-3.5 w-3.5 shrink-0" /> {shopPhone}
+                        </p>
+                      )}
+                      <div className="mt-5">
+                        {originalPrice.trim() && Number(originalPrice) > Number(price) && (
+                          <p className="text-base font-medium text-white/50 line-through">
+                            {fmtCurrency(originalPrice, shopCurrency)}
+                          </p>
+                        )}
+                        <p className="mt-0.5 text-4xl font-black text-white">
+                          {fmtCurrency(price, shopCurrency)}
+                          {unit ? `/${unit}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="market-tap mt-3 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-xs font-semibold text-foreground print:hidden"
+                  >
+                    <Printer className="h-3.5 w-3.5" /> Print / save poster
+                  </button>
+                  <style>{`
+                    @media print {
+                      body * { visibility: hidden; }
+                      #tuition-poster-sheet, #tuition-poster-sheet * { visibility: visible; }
+                      #tuition-poster-sheet { position: fixed; inset: 0; margin: 0; max-width: none; width: 100%; height: 100%; border-radius: 0; }
+                    }
+                  `}</style>
+                </div>
+              )}
+            </div>
+          )}
           <Button
             type="submit"
             disabled={busy || slotsLeft <= 0}
