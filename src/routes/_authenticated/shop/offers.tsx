@@ -42,6 +42,7 @@ import {
   Pencil,
   Truck,
   ShieldCheck,
+  Settings,
 } from "lucide-react";
 
 // Common units shown as one-tap chips before falling back to a bigger list
@@ -310,7 +311,21 @@ function ShopOffers() {
   };
 
   return (
-    <AppShell title="Market offers" subtitle={shop ? (shop.shop_name as string) : undefined}>
+    <AppShell
+      title="Market offers"
+      subtitle={shop ? (shop.shop_name as string) : undefined}
+      actions={
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-11 w-11 shrink-0 rounded-full"
+          onClick={() => navigate({ to: "/shop/settings" })}
+          aria-label="Edit shop"
+        >
+          <Settings className="h-4 w-4" />
+        </Button>
+      }
+    >
       {!isServiceShop && (
         <Link
           to="/shop"
