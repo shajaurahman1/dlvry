@@ -44,9 +44,7 @@ import {
   ShieldCheck,
   Settings,
   Printer,
-  Check,
 } from "lucide-react";
-import { TUITION_STOCK_PHOTOS } from "@/lib/tuition-photos";
 import {
   TuitionPoster,
   POSTER_TEMPLATES,
@@ -135,7 +133,6 @@ function ShopOffers() {
     { id: string; item_name: string; photo_url: string | null }[]
   >([]);
   const [originalPrice, setOriginalPrice] = useState("");
-  const [posterImage, setPosterImage] = useState<string | null>(null);
   const [posterTemplate, setPosterTemplate] = useState<PosterTemplateId>("bold");
   const [description, setDescription] = useState("");
 
@@ -222,7 +219,6 @@ function ShopOffers() {
       setDealNoteEnabled(false);
       setPromoNote("");
       setOriginalPrice("");
-      setPosterImage(null);
       setPosterTemplate("bold");
       setDescription("");
       void load();
@@ -701,26 +697,9 @@ function ShopOffers() {
             <div>
               <Label>Create a poster (optional)</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Pick a photo below — once you've added the class name and price above, a poster
-                appears here that you can print or screenshot to share.
+                Once you've added the class name and price above, a poster appears here that you can
+                print or screenshot to share.
               </p>
-              <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
-                {TUITION_STOCK_PHOTOS.map((p) => (
-                  <button
-                    key={p.path}
-                    type="button"
-                    onClick={() => setPosterImage((cur) => (cur === p.path ? null : p.path))}
-                    className="market-tap relative h-14 w-14 shrink-0 overflow-hidden rounded-lg"
-                  >
-                    <img src={p.path} alt={p.label} className="h-full w-full object-cover" />
-                    {posterImage === p.path && (
-                      <span className="absolute inset-0 flex items-center justify-center bg-primary/50">
-                        <Check className="h-5 w-5 text-white" strokeWidth={3} />
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
               <div className="mt-3">
                 <Label htmlFor="original_price">Price before the offer (optional)</Label>
                 <Input
@@ -755,10 +734,10 @@ function ShopOffers() {
                 </p>
               </div>
 
-              {posterImage && itemName.trim() && Number(price) > 0 && (
+              {itemName.trim() && Number(price) > 0 && (
                 <div className="mt-4">
                   <Label>Poster style</Label>
-                  <div className="mt-1.5 flex gap-2">
+                  <div className="mt-1.5 flex flex-wrap gap-2">
                     {POSTER_TEMPLATES.map((t) => (
                       <button
                         key={t.id}
@@ -774,7 +753,7 @@ function ShopOffers() {
                       </button>
                     ))}
                   </div>
-                  <div id="tuition-poster-sheet" className="mx-auto mt-3 max-w-sm">
+                  <div id="tuition-poster-sheet" className="mt-3 w-full">
                     <TuitionPoster
                       template={posterTemplate}
                       data={{
@@ -786,7 +765,6 @@ function ShopOffers() {
                         unit,
                         originalPrice,
                         currency: shopCurrency,
-                        photo: posterImage,
                       }}
                     />
                   </div>
