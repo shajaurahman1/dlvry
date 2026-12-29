@@ -44,6 +44,7 @@ import {
   ShieldCheck,
   Settings,
   Printer,
+  X,
 } from "lucide-react";
 import {
   TuitionPoster,
@@ -136,6 +137,9 @@ function ShopOffers() {
   const [posterTemplate, setPosterTemplate] = useState<PosterTemplateId>("bold");
   const [description, setDescription] = useState("");
   const posterRef = useRef<HTMLDivElement>(null);
+  const [ownPhoto, setOwnPhoto] = useState<string | null>(null);
+  const [pendingOwnPhotoFile, setPendingOwnPhotoFile] = useState<File | null>(null);
+  const [ownPhotoCropOpen, setOwnPhotoCropOpen] = useState(false);
 
   const shopCategory = (shop?.shop_category as string | undefined) ?? "";
   const cuisine = (shop?.cuisine as string | undefined) ?? null;
@@ -199,7 +203,14 @@ function ShopOffers() {
     setBusy(true);
     try {
       let posterPhotoUrl: string | undefined;
-      if (shopCategory === "tuition" && posterRef.current) {
+      if (shopCategory === "tuition" && ownPhoto) {
+        try {
+          const uploaded = await uploadOfferPhoto({ data: { dataUrl: ownPhoto } });
+          posterPhotoUrl = uploaded.url;
+        } catch (err) {
+          console.error("Own photo upload failed", err);
+        }
+      } else if (shopCategory === "tuition" && posterRef.current) {
         try {
           const { toPng } = await import("html-to-image");
           const dataUrl = await toPng(posterRef.current, { pixelRatio: 2 });
@@ -235,6 +246,7 @@ function ShopOffers() {
       setOriginalPrice("");
       setPosterTemplate("bold");
       setDescription("");
+      setOwnPhoto(null);
       void load();
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't post this offer."));
@@ -273,6 +285,14 @@ function ShopOffers() {
     } finally {
       setBarcodePhotoBusy(false);
     }
+  };
+
+  const onOwnPhotoChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setPendingOwnPhotoFile(f);
+    setOwnPhotoCropOpen(true);
   };
 
   const scanMenuPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -748,6 +768,54 @@ function ShopOffers() {
                 </p>
               </div>
 
+              <div className="mt-4">
+                <Label>Your own photo (optional)</Label>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Upload a real photo — of you, your classroom, or your students — to use as this
+                  class's listing photo instead of an auto-generated poster.
+                </p>
+                {ownPhoto ? (
+                  <div className="mt-2 flex items-center gap-3">
+                    <img
+                      src={ownPhoto}
+                      alt="Your uploaded photo"
+                      className="h-16 w-16 rounded-lg object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setOwnPhoto(null)}
+                      className="market-tap flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground"
+                    >
+                      <X className="h-3.5 w-3.5" /> Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex gap-2">
+                    {(
+                      [
+                        { label: "Take photo", icon: Camera, capture: "environment" as const },
+                        { label: "From gallery", icon: ImagePlus, capture: undefined },
+                      ] as const
+                    ).map(({ label, icon: Icon, capture }) => (
+                      <label
+                        key={label}
+                        className="market-tap flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-muted px-3 py-2 text-xs font-semibold text-foreground"
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        {label}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture={capture}
+                          className="hidden"
+                          onChange={onOwnPhotoChosen}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {itemName.trim() && Number(price) > 0 && (
                 <div className="mt-4">
                   <Label>Poster style</Label>
@@ -876,6 +944,15 @@ function ShopOffers() {
           if (!v && !barcodePhotoBusy) setBarcodePhotoUrl(null);
         }}
         onCropped={confirmBarcodePhoto}
+      />
+      <ImageCropper
+        file={pendingOwnPhotoFile}
+        open={ownPhotoCropOpen}
+        onOpenChange={setOwnPhotoCropOpen}
+        onCropped={(dataUrl) => {
+          setOwnPhoto(dataUrl);
+          setOwnPhotoCropOpen(false);
+        }}
       />
 
       {roles.includes("admin") && (
