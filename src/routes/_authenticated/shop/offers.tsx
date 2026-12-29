@@ -790,29 +790,16 @@ function ShopOffers() {
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-2 flex gap-2">
-                    {(
-                      [
-                        { label: "Take photo", icon: Camera, capture: "environment" as const },
-                        { label: "From gallery", icon: ImagePlus, capture: undefined },
-                      ] as const
-                    ).map(({ label, icon: Icon, capture }) => (
-                      <label
-                        key={label}
-                        className="market-tap flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-muted px-3 py-2 text-xs font-semibold text-foreground"
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        {label}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          capture={capture}
-                          className="hidden"
-                          onChange={onOwnPhotoChosen}
-                        />
-                      </label>
-                    ))}
-                  </div>
+                  <label className="market-tap mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-muted px-3 py-2 text-xs font-semibold text-foreground">
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    Upload photo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={onOwnPhotoChosen}
+                    />
+                  </label>
                 )}
               </div>
 
