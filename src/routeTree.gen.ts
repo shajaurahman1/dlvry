@@ -30,6 +30,7 @@ import { Route as MarketCategoryRouteImport } from './routes/market/$category'
 import { Route as ServicesCategoryRouteImport } from './routes/services/$category'
 import { Route as ServicesBabysittingRouteImport } from './routes/services/babysitting'
 import { Route as ServicesCarpenterRouteImport } from './routes/services/carpenter'
+import { Route as ServicesCarwashRouteImport } from './routes/services/carwash'
 import { Route as ServicesCateringRouteImport } from './routes/services/catering'
 import { Route as ServicesCleaningRouteImport } from './routes/services/cleaning'
 import { Route as ServicesElectricianRouteImport } from './routes/services/electrician'
@@ -161,6 +162,11 @@ const ServicesBabysittingRoute = ServicesBabysittingRouteImport.update({
 const ServicesCarpenterRoute = ServicesCarpenterRouteImport.update({
   id: '/services/carpenter',
   path: '/services/carpenter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesCarwashRoute = ServicesCarwashRouteImport.update({
+  id: '/services/carwash',
+  path: '/services/carwash',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesCateringRoute = ServicesCateringRouteImport.update({
@@ -330,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/services/$category': typeof ServicesCategoryRoute
   '/services/babysitting': typeof ServicesBabysittingRoute
   '/services/carpenter': typeof ServicesCarpenterRoute
+  '/services/carwash': typeof ServicesCarwashRoute
   '/services/catering': typeof ServicesCateringRoute
   '/services/cleaning': typeof ServicesCleaningRoute
   '/services/electrician': typeof ServicesElectricianRoute
@@ -379,6 +386,7 @@ export interface FileRoutesByTo {
   '/services/$category': typeof ServicesCategoryRoute
   '/services/babysitting': typeof ServicesBabysittingRoute
   '/services/carpenter': typeof ServicesCarpenterRoute
+  '/services/carwash': typeof ServicesCarwashRoute
   '/services/catering': typeof ServicesCateringRoute
   '/services/cleaning': typeof ServicesCleaningRoute
   '/services/electrician': typeof ServicesElectricianRoute
@@ -431,6 +439,7 @@ export interface FileRoutesById {
   '/services/$category': typeof ServicesCategoryRoute
   '/services/babysitting': typeof ServicesBabysittingRoute
   '/services/carpenter': typeof ServicesCarpenterRoute
+  '/services/carwash': typeof ServicesCarwashRoute
   '/services/catering': typeof ServicesCateringRoute
   '/services/cleaning': typeof ServicesCleaningRoute
   '/services/electrician': typeof ServicesElectricianRoute
@@ -483,6 +492,7 @@ export interface FileRouteTypes {
     | '/services/$category'
     | '/services/babysitting'
     | '/services/carpenter'
+    | '/services/carwash'
     | '/services/catering'
     | '/services/cleaning'
     | '/services/electrician'
@@ -532,6 +542,7 @@ export interface FileRouteTypes {
     | '/services/$category'
     | '/services/babysitting'
     | '/services/carpenter'
+    | '/services/carwash'
     | '/services/catering'
     | '/services/cleaning'
     | '/services/electrician'
@@ -583,6 +594,7 @@ export interface FileRouteTypes {
     | '/services/$category'
     | '/services/babysitting'
     | '/services/carpenter'
+    | '/services/carwash'
     | '/services/catering'
     | '/services/cleaning'
     | '/services/electrician'
@@ -633,6 +645,7 @@ export interface RootRouteChildren {
   ServicesCategoryRoute: typeof ServicesCategoryRoute
   ServicesBabysittingRoute: typeof ServicesBabysittingRoute
   ServicesCarpenterRoute: typeof ServicesCarpenterRoute
+  ServicesCarwashRoute: typeof ServicesCarwashRoute
   ServicesCateringRoute: typeof ServicesCateringRoute
   ServicesCleaningRoute: typeof ServicesCleaningRoute
   ServicesElectricianRoute: typeof ServicesElectricianRoute
@@ -799,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/services/carpenter'
       fullPath: '/services/carpenter'
       preLoaderRoute: typeof ServicesCarpenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/carwash': {
+      id: '/services/carwash'
+      path: '/services/carwash'
+      fullPath: '/services/carwash'
+      preLoaderRoute: typeof ServicesCarwashRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/catering': {
@@ -1066,6 +1086,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesCategoryRoute: ServicesCategoryRoute,
   ServicesBabysittingRoute: ServicesBabysittingRoute,
   ServicesCarpenterRoute: ServicesCarpenterRoute,
+  ServicesCarwashRoute: ServicesCarwashRoute,
   ServicesCateringRoute: ServicesCateringRoute,
   ServicesCleaningRoute: ServicesCleaningRoute,
   ServicesElectricianRoute: ServicesElectricianRoute,

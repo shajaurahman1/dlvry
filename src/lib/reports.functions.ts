@@ -31,6 +31,7 @@ const TABLE_BY_TYPE = {
   "makeup-artist": "makeup_artist_providers",
   photographer: "photographer_providers",
   "pest-control": "pest_control_providers",
+  carwash: "carwash_providers",
 } as const;
 
 const ReportInput = z.object({
@@ -55,6 +56,7 @@ const ReportInput = z.object({
     "makeup-artist",
     "photographer",
     "pest-control",
+    "carwash",
   ]),
   listing_id: z.string().trim().min(1),
   reason: z.string().trim().max(200).optional(),
