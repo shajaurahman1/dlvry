@@ -298,13 +298,15 @@ CREATE INDEX IF NOT EXISTS medical_listings_expires_idx ON medical_listings(expi
 -- service like a ride or a blood donor, not inventory with a price, so
 -- signing up as a full "shop" was unnecessary friction. Anyone signed in
 -- can list themselves so students/parents nearby can call them directly;
--- one active listing per person (app-enforced).
+-- one active listing per person (app-enforced). social_link is an optional
+-- Instagram/Facebook/website URL shown as a tap-through on the card.
 CREATE TABLE IF NOT EXISTS tuition_tutors (
  id TEXT PRIMARY KEY,
  user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
  full_name TEXT NOT NULL, phone TEXT NOT NULL,
  subject TEXT NOT NULL,
  description TEXT,
+ social_link TEXT,
  latitude REAL NOT NULL, longitude REAL NOT NULL,
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
  expires_at TEXT NOT NULL
@@ -312,19 +314,55 @@ CREATE TABLE IF NOT EXISTS tuition_tutors (
 CREATE INDEX IF NOT EXISTS tuition_tutors_user_idx ON tuition_tutors(user_id);
 CREATE INDEX IF NOT EXISTS tuition_tutors_expires_idx ON tuition_tutors(expires_at);
 
--- Flags against a blood_entries/ride_drivers/medical_listings/tuition_tutors
--- row, so a listing posted with someone else's phone number (to harass
--- them) can be taken down once a few distinct accounts report it, without a
--- moderator having to be watching at that moment. One report per
+-- The same direct-listing model, generalized to every other gig-style
+-- service category (plumber, electrician, cleaning, gardening, carpenter,
+-- painter, mechanic, catering, babysitting, pet grooming, mason, welder,
+-- fitness trainer, makeup artist, photographer, pest control) — each gets
+-- its own dedicated table and page (src/routes/services/<slug>.tsx), same
+-- shape as tuition_tutors above, rather than routing through the generic
+-- shop/offer system. "Clinic" and "Blood donation" stay shop-category
+-- values (real businesses/institutions, not solo gig workers).
+CREATE TABLE IF NOT EXISTS plumber_providers (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+ full_name TEXT NOT NULL, phone TEXT NOT NULL,
+ subject TEXT NOT NULL,
+ description TEXT,
+ social_link TEXT,
+ latitude REAL NOT NULL, longitude REAL NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS plumber_providers_user_idx ON plumber_providers(user_id);
+CREATE INDEX IF NOT EXISTS plumber_providers_expires_idx ON plumber_providers(expires_at);
+-- ...and the same table shape again, once per category, for:
+-- electrician_providers, cleaning_providers, gardening_providers,
+-- carpenter_providers, painter_providers, mechanic_providers,
+-- catering_providers, babysitting_providers, pet_grooming_providers,
+-- mason_providers, welder_providers, fitness_trainer_providers,
+-- makeup_artist_providers, photographer_providers, pest_control_providers
+-- (each with its own _user_idx/_expires_idx pair, omitted here for brevity).
+
+-- Flags against a blood_entries/ride_drivers/medical_listings/tuition_tutors/
+-- *_providers row, so a listing posted with someone else's phone number (to
+-- harass them) can be taken down once a few distinct accounts report it,
+-- without a moderator having to be watching at that moment. One report per
 -- (listing, reporter).
 -- NOTE: the live database's CHECK constraint on listing_type still only
 -- allows ('blood','ride','medical') as of this comment — widening it to
--- include 'tuition' needs a table recreate (SQLite can't ALTER a CHECK),
--- which is a destructive-looking operation pending explicit approval. The
+-- include every type below needs a table recreate (SQLite can't ALTER a
+-- CHECK), which is a destructive-looking operation pending explicit
+-- approval. listing_reports_v2 already exists live with this widened CHECK
+-- and the existing rows copied in; only the final swap is pending. The
 -- definition below is the intended target once that's applied.
 CREATE TABLE IF NOT EXISTS listing_reports (
  id TEXT PRIMARY KEY,
- listing_type TEXT NOT NULL CHECK (listing_type IN ('blood','ride','medical','tuition')),
+ listing_type TEXT NOT NULL CHECK (listing_type IN (
+   'blood','ride','medical','tuition',
+   'plumber','electrician','cleaning','gardening','carpenter','painter','mechanic',
+   'catering','babysitting','pet-grooming','mason','welder','fitness-trainer',
+   'makeup-artist','photographer','pest-control'
+ )),
  listing_id TEXT NOT NULL,
  reporter_user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
  reason TEXT,

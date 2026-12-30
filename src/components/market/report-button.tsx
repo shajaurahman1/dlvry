@@ -13,7 +13,27 @@ export function ReportButton({
   listingId,
   className = "",
 }: {
-  listingType: "blood" | "ride" | "medical" | "tuition";
+  listingType:
+    | "blood"
+    | "ride"
+    | "medical"
+    | "tuition"
+    | "plumber"
+    | "electrician"
+    | "cleaning"
+    | "gardening"
+    | "carpenter"
+    | "painter"
+    | "mechanic"
+    | "catering"
+    | "babysitting"
+    | "pet-grooming"
+    | "mason"
+    | "welder"
+    | "fitness-trainer"
+    | "makeup-artist"
+    | "photographer"
+    | "pest-control";
   listingId: string;
   className?: string;
 }) {
