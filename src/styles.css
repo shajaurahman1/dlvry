@@ -163,6 +163,17 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* Android 15+ enforces edge-to-edge for every app targeting SDK 35+ (no
+   manifest opt-out exists past the SDK 35 grace period, and this app
+   targets 36) — the WebView draws behind the status bar on every device
+   now, not just ones with a notch, so every page's own top header needs to
+   push itself below the status bar instead of relying on the OS to leave
+   room for it. Global rather than per-page: new pages get this for free,
+   and it's one rule instead of repeating pt-safe on every header. */
+header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
