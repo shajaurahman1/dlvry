@@ -10,8 +10,6 @@ import {
   listMyMedicalListings,
   listNearbyMedicalListings,
 } from "@/lib/medical.functions";
-import { nearbyServiceOffers } from "@/lib/offers.functions";
-import { OfferCard, type Offer } from "@/components/market/offer-card";
 import { errorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -60,8 +58,6 @@ function MedicalPage() {
   const [entries, setEntries] = useState<MedicalListingEntry[]>([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [myEntries, setMyEntries] = useState<MyMedicalListing[]>([]);
-  const [clinicOffers, setClinicOffers] = useState<Offer[]>([]);
-  const [following, setFollowing] = useState<Set<string>>(new Set());
   const [formOpen, setFormOpen] = useState(false);
   const coordsRef = useRef<{ lat: number; lng: number } | null>(null);
   if (loc.status === "granted" && loc.coords) coordsRef.current = loc.coords;
@@ -85,48 +81,6 @@ function MedicalPage() {
       .finally(() => setLoadingEntries(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc.status, loc.coords?.lat, loc.coords?.lng, radiusKm]);
-
-  // Clinics post ads (service offers), not pharmacy/hospital-style listings —
-  // shown here as a separate ad window below the call board.
-  useEffect(() => {
-    if (loc.status !== "granted" || !loc.coords) return;
-    const c = loc.coords;
-    nearbyServiceOffers({ data: { lat: c.lat, lng: c.lng, radiusKm: Math.min(radiusKm, 10) } })
-      .then((rows) =>
-        setClinicOffers((rows as unknown as Offer[]).filter((o) => o.shop_category === "clinic")),
-      )
-      .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loc.status, loc.coords?.lat, loc.coords?.lng]);
-
-  const toggleFollow = async (shopId: string) => {
-    if (!user) {
-      toast("Sign in to follow a shop", {
-        description: "You'll get notified when they post a new offer.",
-      });
-      return;
-    }
-    const { followShop, unfollowShop } = await import("@/lib/offers.functions");
-    const isFollowing = following.has(shopId);
-    setFollowing((prev) => {
-      const next = new Set(prev);
-      if (isFollowing) next.delete(shopId);
-      else next.add(shopId);
-      return next;
-    });
-    try {
-      if (isFollowing) await unfollowShop({ data: { shopId } });
-      else await followShop({ data: { shopId } });
-    } catch (err) {
-      setFollowing((prev) => {
-        const next = new Set(prev);
-        if (isFollowing) next.add(shopId);
-        else next.delete(shopId);
-        return next;
-      });
-      toast.error(errorMessage(err, "Couldn't update follow."));
-    }
-  };
 
   const openForm = () => {
     if (!user) {
@@ -288,24 +242,6 @@ function MedicalPage() {
             )}
           </div>
         </section>
-
-        {clinicOffers.length > 0 && (
-          <section className="pb-6">
-            <h2 className="font-display mb-3 text-lg text-white">Clinics near you</h2>
-            <div className="hscroll -mx-5 px-5 pb-2">
-              {clinicOffers.map((o, i) => (
-                <div key={o.id} className="w-56 shrink-0">
-                  <OfferCard
-                    offer={o}
-                    index={i}
-                    following={following.has(o.shop_id)}
-                    onToggleFollow={() => toggleFollow(o.shop_id)}
-                  />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
 
         <p className="pb-2 text-center text-[11px] leading-relaxed text-white/70">
           Listings are shared directly between people — MOVEBY doesn't verify facilities, licences,

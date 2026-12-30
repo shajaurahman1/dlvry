@@ -33,7 +33,8 @@ export function ReportButton({
     | "fitness-trainer"
     | "makeup-artist"
     | "photographer"
-    | "pest-control";
+    | "pest-control"
+    | "carwash";
   listingId: string;
   className?: string;
 }) {

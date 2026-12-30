@@ -13,13 +13,12 @@ import {
   MoreHorizontal,
   Fish,
   Drumstick,
-  Stethoscope,
   type LucideIcon,
 } from "lucide-react";
 import tuitionServicePhoto from "@/assets/market/services/tuition.webp";
 import plumberPhoto from "@/assets/market/services/plumber.webp";
 import electricianPhoto from "@/assets/market/services/electrician.webp";
-import clinicPhoto from "@/assets/market/services/clinic.webp";
+import carwashPhoto from "@/assets/market/services/carwash.webp";
 import bloodDonationPhoto from "@/assets/market/services/blood-donation.webp";
 import cleaningPhoto from "@/assets/market/services/cleaning.webp";
 import gardeningPhoto from "@/assets/market/services/gardening.webp";
@@ -158,11 +157,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     photo: electricianPhoto,
   },
   {
-    slug: "clinic",
-    label: "Clinic",
-    headline: "Clinic appointments available",
-    gradient: "from-teal-600 to-cyan-800",
-    photo: clinicPhoto,
+    slug: "carwash",
+    label: "Car wash",
+    headline: "Car wash available",
+    gradient: "from-blue-600 to-cyan-800",
+    photo: carwashPhoto,
   },
   {
     slug: "blood-donation",
@@ -290,7 +289,6 @@ export const SHOP_CATEGORY_OPTIONS: ShopCategoryOption[] = [
   { value: "restaurant", label: "Restaurant", icon: UtensilsCrossed, nameLabel: "Restaurant name" },
   { value: "bakery", label: "Bakery", icon: Croissant, nameLabel: "Bakery name" },
   { value: "stationery", label: "Stationery", icon: PenTool, nameLabel: "Shop name" },
-  { value: "clinic", label: "Clinic", icon: Stethoscope, nameLabel: "Clinic name" },
   { value: "blood-donation", label: "Blood donation", icon: Droplet, nameLabel: "Center name" },
   { value: "other", label: "Other", icon: MoreHorizontal, nameLabel: "Business name" },
 ];

@@ -317,11 +317,12 @@ CREATE INDEX IF NOT EXISTS tuition_tutors_expires_idx ON tuition_tutors(expires_
 -- The same direct-listing model, generalized to every other gig-style
 -- service category (plumber, electrician, cleaning, gardening, carpenter,
 -- painter, mechanic, catering, babysitting, pet grooming, mason, welder,
--- fitness trainer, makeup artist, photographer, pest control) — each gets
--- its own dedicated table and page (src/routes/services/<slug>.tsx), same
--- shape as tuition_tutors above, rather than routing through the generic
--- shop/offer system. "Clinic" and "Blood donation" stay shop-category
--- values (real businesses/institutions, not solo gig workers).
+-- fitness trainer, makeup artist, photographer, pest control, car wash)
+-- — each gets its own dedicated table and page
+-- (src/routes/services/<slug>.tsx), same shape as tuition_tutors above,
+-- rather than routing through the generic shop/offer system. "Blood
+-- donation" stays a shop-category value (a real business/institution, not
+-- a solo gig worker) — "Clinic" was removed outright (no demand).
 CREATE TABLE IF NOT EXISTS plumber_providers (
  id TEXT PRIMARY KEY,
  user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
@@ -340,7 +341,8 @@ CREATE INDEX IF NOT EXISTS plumber_providers_expires_idx ON plumber_providers(ex
 -- carpenter_providers, painter_providers, mechanic_providers,
 -- catering_providers, babysitting_providers, pet_grooming_providers,
 -- mason_providers, welder_providers, fitness_trainer_providers,
--- makeup_artist_providers, photographer_providers, pest_control_providers
+-- makeup_artist_providers, photographer_providers, pest_control_providers,
+-- carwash_providers
 -- (each with its own _user_idx/_expires_idx pair, omitted here for brevity).
 
 -- Flags against a blood_entries/ride_drivers/medical_listings/tuition_tutors/
@@ -361,7 +363,7 @@ CREATE TABLE IF NOT EXISTS listing_reports (
    'blood','ride','medical','tuition',
    'plumber','electrician','cleaning','gardening','carpenter','painter','mechanic',
    'catering','babysitting','pet-grooming','mason','welder','fitness-trainer',
-   'makeup-artist','photographer','pest-control'
+   'makeup-artist','photographer','pest-control','carwash'
  )),
  listing_id TEXT NOT NULL,
  reporter_user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
