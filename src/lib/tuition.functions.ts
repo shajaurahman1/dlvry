@@ -22,6 +22,11 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   return R * 2 * Math.asin(Math.sqrt(a));
 }
 
+function normalizeLink(raw: string): string {
+  const trimmed = raw.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 const TuitionTutorInput = z.object({
   subject: z.string().trim().min(2).max(80),
   full_name: z.string().trim().min(1).max(80),
@@ -31,6 +36,16 @@ const TuitionTutorInput = z.object({
     .max(600)
     .optional()
     .refine((v) => !v || v.split("\n").length <= 6, "Keep it to a few lines"),
+  social_link: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .transform((v) => (v ? normalizeLink(v) : undefined))
+    .refine(
+      (v) => !v || z.string().url().safeParse(v).success,
+      "That doesn't look like a valid link",
+    ),
   lat: z.number(),
   lng: z.number(),
 });
@@ -65,8 +80,8 @@ export const createTuitionTutor = createServerFn({ method: "POST" })
     const id = crypto.randomUUID();
     await db.execute({
       sql: `INSERT INTO tuition_tutors
-              (id, user_id, full_name, phone, subject, description, latitude, longitude, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
+              (id, user_id, full_name, phone, subject, description, social_link, latitude, longitude, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now', ?))`,
       args: [
         id,
         context.userId,
@@ -74,6 +89,7 @@ export const createTuitionTutor = createServerFn({ method: "POST" })
         phone,
         data.subject,
         data.description ?? null,
+        data.social_link ?? null,
         data.lat,
         data.lng,
         EXPIRY,
@@ -114,6 +130,7 @@ interface TuitionTutorRow {
   phone: string;
   subject: string;
   description: string | null;
+  social_link: string | null;
   latitude: number;
   longitude: number;
   created_at: string;
@@ -134,7 +151,7 @@ export const listNearbyTuitionTutors = createServerFn({ method: "GET" })
     const { db } = await import("@/integrations/turso/client.server");
     const { toPlainRows } = await import("@/integrations/turso/profile-helpers.server");
     const res = await db.execute({
-      sql: `SELECT id, full_name, phone, subject, description, latitude, longitude, created_at
+      sql: `SELECT id, full_name, phone, subject, description, social_link, latitude, longitude, created_at
             FROM tuition_tutors
             WHERE expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
       args: [],

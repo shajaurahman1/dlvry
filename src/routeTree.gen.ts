@@ -28,6 +28,22 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as MarketIndexRouteImport } from './routes/market/index'
 import { Route as MarketCategoryRouteImport } from './routes/market/$category'
 import { Route as ServicesCategoryRouteImport } from './routes/services/$category'
+import { Route as ServicesBabysittingRouteImport } from './routes/services/babysitting'
+import { Route as ServicesCarpenterRouteImport } from './routes/services/carpenter'
+import { Route as ServicesCateringRouteImport } from './routes/services/catering'
+import { Route as ServicesCleaningRouteImport } from './routes/services/cleaning'
+import { Route as ServicesElectricianRouteImport } from './routes/services/electrician'
+import { Route as ServicesFitnessTrainerRouteImport } from './routes/services/fitness-trainer'
+import { Route as ServicesGardeningRouteImport } from './routes/services/gardening'
+import { Route as ServicesMakeupArtistRouteImport } from './routes/services/makeup-artist'
+import { Route as ServicesMasonRouteImport } from './routes/services/mason'
+import { Route as ServicesMechanicRouteImport } from './routes/services/mechanic'
+import { Route as ServicesPainterRouteImport } from './routes/services/painter'
+import { Route as ServicesPestControlRouteImport } from './routes/services/pest-control'
+import { Route as ServicesPetGroomingRouteImport } from './routes/services/pet-grooming'
+import { Route as ServicesPhotographerRouteImport } from './routes/services/photographer'
+import { Route as ServicesPlumberRouteImport } from './routes/services/plumber'
+import { Route as ServicesWelderRouteImport } from './routes/services/welder'
 import { Route as ShopComboTrialRouteImport } from './routes/shop/combo-trial'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
@@ -137,6 +153,86 @@ const ServicesCategoryRoute = ServicesCategoryRouteImport.update({
   path: '/services/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesBabysittingRoute = ServicesBabysittingRouteImport.update({
+  id: '/services/babysitting',
+  path: '/services/babysitting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesCarpenterRoute = ServicesCarpenterRouteImport.update({
+  id: '/services/carpenter',
+  path: '/services/carpenter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesCateringRoute = ServicesCateringRouteImport.update({
+  id: '/services/catering',
+  path: '/services/catering',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesCleaningRoute = ServicesCleaningRouteImport.update({
+  id: '/services/cleaning',
+  path: '/services/cleaning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesElectricianRoute = ServicesElectricianRouteImport.update({
+  id: '/services/electrician',
+  path: '/services/electrician',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesFitnessTrainerRoute = ServicesFitnessTrainerRouteImport.update({
+  id: '/services/fitness-trainer',
+  path: '/services/fitness-trainer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesGardeningRoute = ServicesGardeningRouteImport.update({
+  id: '/services/gardening',
+  path: '/services/gardening',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesMakeupArtistRoute = ServicesMakeupArtistRouteImport.update({
+  id: '/services/makeup-artist',
+  path: '/services/makeup-artist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesMasonRoute = ServicesMasonRouteImport.update({
+  id: '/services/mason',
+  path: '/services/mason',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesMechanicRoute = ServicesMechanicRouteImport.update({
+  id: '/services/mechanic',
+  path: '/services/mechanic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesPainterRoute = ServicesPainterRouteImport.update({
+  id: '/services/painter',
+  path: '/services/painter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesPestControlRoute = ServicesPestControlRouteImport.update({
+  id: '/services/pest-control',
+  path: '/services/pest-control',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesPetGroomingRoute = ServicesPetGroomingRouteImport.update({
+  id: '/services/pet-grooming',
+  path: '/services/pet-grooming',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesPhotographerRoute = ServicesPhotographerRouteImport.update({
+  id: '/services/photographer',
+  path: '/services/photographer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesPlumberRoute = ServicesPlumberRouteImport.update({
+  id: '/services/plumber',
+  path: '/services/plumber',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesWelderRoute = ServicesWelderRouteImport.update({
+  id: '/services/welder',
+  path: '/services/welder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopComboTrialRoute = ShopComboTrialRouteImport.update({
   id: '/shop/combo-trial',
   path: '/shop/combo-trial',
@@ -232,6 +328,22 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
+  '/services/babysitting': typeof ServicesBabysittingRoute
+  '/services/carpenter': typeof ServicesCarpenterRoute
+  '/services/catering': typeof ServicesCateringRoute
+  '/services/cleaning': typeof ServicesCleaningRoute
+  '/services/electrician': typeof ServicesElectricianRoute
+  '/services/fitness-trainer': typeof ServicesFitnessTrainerRoute
+  '/services/gardening': typeof ServicesGardeningRoute
+  '/services/makeup-artist': typeof ServicesMakeupArtistRoute
+  '/services/mason': typeof ServicesMasonRoute
+  '/services/mechanic': typeof ServicesMechanicRoute
+  '/services/painter': typeof ServicesPainterRoute
+  '/services/pest-control': typeof ServicesPestControlRoute
+  '/services/pet-grooming': typeof ServicesPetGroomingRoute
+  '/services/photographer': typeof ServicesPhotographerRoute
+  '/services/plumber': typeof ServicesPlumberRoute
+  '/services/welder': typeof ServicesWelderRoute
   '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market/': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
@@ -265,6 +377,22 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
+  '/services/babysitting': typeof ServicesBabysittingRoute
+  '/services/carpenter': typeof ServicesCarpenterRoute
+  '/services/catering': typeof ServicesCateringRoute
+  '/services/cleaning': typeof ServicesCleaningRoute
+  '/services/electrician': typeof ServicesElectricianRoute
+  '/services/fitness-trainer': typeof ServicesFitnessTrainerRoute
+  '/services/gardening': typeof ServicesGardeningRoute
+  '/services/makeup-artist': typeof ServicesMakeupArtistRoute
+  '/services/mason': typeof ServicesMasonRoute
+  '/services/mechanic': typeof ServicesMechanicRoute
+  '/services/painter': typeof ServicesPainterRoute
+  '/services/pest-control': typeof ServicesPestControlRoute
+  '/services/pet-grooming': typeof ServicesPetGroomingRoute
+  '/services/photographer': typeof ServicesPhotographerRoute
+  '/services/plumber': typeof ServicesPlumberRoute
+  '/services/welder': typeof ServicesWelderRoute
   '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market': typeof MarketIndexRoute
   '/driver/settings': typeof AuthenticatedDriverSettingsRoute
@@ -301,6 +429,22 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/market/$category': typeof MarketCategoryRoute
   '/services/$category': typeof ServicesCategoryRoute
+  '/services/babysitting': typeof ServicesBabysittingRoute
+  '/services/carpenter': typeof ServicesCarpenterRoute
+  '/services/catering': typeof ServicesCateringRoute
+  '/services/cleaning': typeof ServicesCleaningRoute
+  '/services/electrician': typeof ServicesElectricianRoute
+  '/services/fitness-trainer': typeof ServicesFitnessTrainerRoute
+  '/services/gardening': typeof ServicesGardeningRoute
+  '/services/makeup-artist': typeof ServicesMakeupArtistRoute
+  '/services/mason': typeof ServicesMasonRoute
+  '/services/mechanic': typeof ServicesMechanicRoute
+  '/services/painter': typeof ServicesPainterRoute
+  '/services/pest-control': typeof ServicesPestControlRoute
+  '/services/pet-grooming': typeof ServicesPetGroomingRoute
+  '/services/photographer': typeof ServicesPhotographerRoute
+  '/services/plumber': typeof ServicesPlumberRoute
+  '/services/welder': typeof ServicesWelderRoute
   '/shop/combo-trial': typeof ShopComboTrialRoute
   '/market/': typeof MarketIndexRoute
   '/_authenticated/driver/settings': typeof AuthenticatedDriverSettingsRoute
@@ -337,6 +481,22 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/market/$category'
     | '/services/$category'
+    | '/services/babysitting'
+    | '/services/carpenter'
+    | '/services/catering'
+    | '/services/cleaning'
+    | '/services/electrician'
+    | '/services/fitness-trainer'
+    | '/services/gardening'
+    | '/services/makeup-artist'
+    | '/services/mason'
+    | '/services/mechanic'
+    | '/services/painter'
+    | '/services/pest-control'
+    | '/services/pet-grooming'
+    | '/services/photographer'
+    | '/services/plumber'
+    | '/services/welder'
     | '/shop/combo-trial'
     | '/market/'
     | '/driver/settings'
@@ -370,6 +530,22 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/market/$category'
     | '/services/$category'
+    | '/services/babysitting'
+    | '/services/carpenter'
+    | '/services/catering'
+    | '/services/cleaning'
+    | '/services/electrician'
+    | '/services/fitness-trainer'
+    | '/services/gardening'
+    | '/services/makeup-artist'
+    | '/services/mason'
+    | '/services/mechanic'
+    | '/services/painter'
+    | '/services/pest-control'
+    | '/services/pet-grooming'
+    | '/services/photographer'
+    | '/services/plumber'
+    | '/services/welder'
     | '/shop/combo-trial'
     | '/market'
     | '/driver/settings'
@@ -405,6 +581,22 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/market/$category'
     | '/services/$category'
+    | '/services/babysitting'
+    | '/services/carpenter'
+    | '/services/catering'
+    | '/services/cleaning'
+    | '/services/electrician'
+    | '/services/fitness-trainer'
+    | '/services/gardening'
+    | '/services/makeup-artist'
+    | '/services/mason'
+    | '/services/mechanic'
+    | '/services/painter'
+    | '/services/pest-control'
+    | '/services/pet-grooming'
+    | '/services/photographer'
+    | '/services/plumber'
+    | '/services/welder'
     | '/shop/combo-trial'
     | '/market/'
     | '/_authenticated/driver/settings'
@@ -439,6 +631,22 @@ export interface RootRouteChildren {
   TuitionRoute: typeof TuitionRoute
   VerifyContactRoute: typeof VerifyContactRoute
   ServicesCategoryRoute: typeof ServicesCategoryRoute
+  ServicesBabysittingRoute: typeof ServicesBabysittingRoute
+  ServicesCarpenterRoute: typeof ServicesCarpenterRoute
+  ServicesCateringRoute: typeof ServicesCateringRoute
+  ServicesCleaningRoute: typeof ServicesCleaningRoute
+  ServicesElectricianRoute: typeof ServicesElectricianRoute
+  ServicesFitnessTrainerRoute: typeof ServicesFitnessTrainerRoute
+  ServicesGardeningRoute: typeof ServicesGardeningRoute
+  ServicesMakeupArtistRoute: typeof ServicesMakeupArtistRoute
+  ServicesMasonRoute: typeof ServicesMasonRoute
+  ServicesMechanicRoute: typeof ServicesMechanicRoute
+  ServicesPainterRoute: typeof ServicesPainterRoute
+  ServicesPestControlRoute: typeof ServicesPestControlRoute
+  ServicesPetGroomingRoute: typeof ServicesPetGroomingRoute
+  ServicesPhotographerRoute: typeof ServicesPhotographerRoute
+  ServicesPlumberRoute: typeof ServicesPlumberRoute
+  ServicesWelderRoute: typeof ServicesWelderRoute
   ShopComboTrialRoute: typeof ShopComboTrialRoute
   ApiPublicPushSendRoute: typeof ApiPublicPushSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
@@ -577,6 +785,118 @@ declare module '@tanstack/react-router' {
       path: '/services/$category'
       fullPath: '/services/$category'
       preLoaderRoute: typeof ServicesCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/babysitting': {
+      id: '/services/babysitting'
+      path: '/services/babysitting'
+      fullPath: '/services/babysitting'
+      preLoaderRoute: typeof ServicesBabysittingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/carpenter': {
+      id: '/services/carpenter'
+      path: '/services/carpenter'
+      fullPath: '/services/carpenter'
+      preLoaderRoute: typeof ServicesCarpenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/catering': {
+      id: '/services/catering'
+      path: '/services/catering'
+      fullPath: '/services/catering'
+      preLoaderRoute: typeof ServicesCateringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/cleaning': {
+      id: '/services/cleaning'
+      path: '/services/cleaning'
+      fullPath: '/services/cleaning'
+      preLoaderRoute: typeof ServicesCleaningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/electrician': {
+      id: '/services/electrician'
+      path: '/services/electrician'
+      fullPath: '/services/electrician'
+      preLoaderRoute: typeof ServicesElectricianRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/fitness-trainer': {
+      id: '/services/fitness-trainer'
+      path: '/services/fitness-trainer'
+      fullPath: '/services/fitness-trainer'
+      preLoaderRoute: typeof ServicesFitnessTrainerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/gardening': {
+      id: '/services/gardening'
+      path: '/services/gardening'
+      fullPath: '/services/gardening'
+      preLoaderRoute: typeof ServicesGardeningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/makeup-artist': {
+      id: '/services/makeup-artist'
+      path: '/services/makeup-artist'
+      fullPath: '/services/makeup-artist'
+      preLoaderRoute: typeof ServicesMakeupArtistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/mason': {
+      id: '/services/mason'
+      path: '/services/mason'
+      fullPath: '/services/mason'
+      preLoaderRoute: typeof ServicesMasonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/mechanic': {
+      id: '/services/mechanic'
+      path: '/services/mechanic'
+      fullPath: '/services/mechanic'
+      preLoaderRoute: typeof ServicesMechanicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/painter': {
+      id: '/services/painter'
+      path: '/services/painter'
+      fullPath: '/services/painter'
+      preLoaderRoute: typeof ServicesPainterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/pest-control': {
+      id: '/services/pest-control'
+      path: '/services/pest-control'
+      fullPath: '/services/pest-control'
+      preLoaderRoute: typeof ServicesPestControlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/pet-grooming': {
+      id: '/services/pet-grooming'
+      path: '/services/pet-grooming'
+      fullPath: '/services/pet-grooming'
+      preLoaderRoute: typeof ServicesPetGroomingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/photographer': {
+      id: '/services/photographer'
+      path: '/services/photographer'
+      fullPath: '/services/photographer'
+      preLoaderRoute: typeof ServicesPhotographerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/plumber': {
+      id: '/services/plumber'
+      path: '/services/plumber'
+      fullPath: '/services/plumber'
+      preLoaderRoute: typeof ServicesPlumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/welder': {
+      id: '/services/welder'
+      path: '/services/welder'
+      fullPath: '/services/welder'
+      preLoaderRoute: typeof ServicesWelderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/combo-trial': {
@@ -744,6 +1064,22 @@ const rootRouteChildren: RootRouteChildren = {
   TuitionRoute: TuitionRoute,
   VerifyContactRoute: VerifyContactRoute,
   ServicesCategoryRoute: ServicesCategoryRoute,
+  ServicesBabysittingRoute: ServicesBabysittingRoute,
+  ServicesCarpenterRoute: ServicesCarpenterRoute,
+  ServicesCateringRoute: ServicesCateringRoute,
+  ServicesCleaningRoute: ServicesCleaningRoute,
+  ServicesElectricianRoute: ServicesElectricianRoute,
+  ServicesFitnessTrainerRoute: ServicesFitnessTrainerRoute,
+  ServicesGardeningRoute: ServicesGardeningRoute,
+  ServicesMakeupArtistRoute: ServicesMakeupArtistRoute,
+  ServicesMasonRoute: ServicesMasonRoute,
+  ServicesMechanicRoute: ServicesMechanicRoute,
+  ServicesPainterRoute: ServicesPainterRoute,
+  ServicesPestControlRoute: ServicesPestControlRoute,
+  ServicesPetGroomingRoute: ServicesPetGroomingRoute,
+  ServicesPhotographerRoute: ServicesPhotographerRoute,
+  ServicesPlumberRoute: ServicesPlumberRoute,
+  ServicesWelderRoute: ServicesWelderRoute,
   ShopComboTrialRoute: ShopComboTrialRoute,
   ApiPublicPushSendRoute: ApiPublicPushSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,

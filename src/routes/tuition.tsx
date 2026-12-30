@@ -20,7 +20,7 @@ import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ReportButton } from "@/components/market/report-button";
 import { VerifiedPhoneField } from "@/components/account/verified-phone-field";
-import { ArrowLeft, GraduationCap, MapPin, Phone, Trash2 } from "lucide-react";
+import { ArrowLeft, GraduationCap, Link as LinkIcon, MapPin, Phone, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/tuition")({
   head: () =>
@@ -38,6 +38,7 @@ interface TuitionEntry {
   phone: string;
   subject: string;
   description: string | null;
+  social_link: string | null;
   distance_km: number;
 }
 
@@ -272,7 +273,19 @@ function TutorCard({ entry }: { entry: TuitionEntry }) {
         {entry.description && (
           <p className="mt-1 whitespace-pre-line text-xs text-indigo-700/60">{entry.description}</p>
         )}
-        <p className="mt-1 text-xs text-indigo-700/60">{entry.distance_km.toFixed(1)} km away</p>
+        <div className="mt-1 flex items-center gap-2 text-xs text-indigo-700/60">
+          <span>{entry.distance_km.toFixed(1)} km away</span>
+          {entry.social_link && (
+            <a
+              href={entry.social_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="market-tap inline-flex items-center gap-0.5 font-semibold text-indigo-600 underline"
+            >
+              <LinkIcon className="h-3 w-3" /> Profile
+            </a>
+          )}
+        </div>
       </div>
       <a
         href={`tel:${entry.phone}`}
@@ -291,6 +304,7 @@ function TutorForm({ onDone }: { onDone: () => void }) {
   const [fullName, setFullName] = useState("");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
+  const [socialLink, setSocialLink] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -305,6 +319,7 @@ function TutorForm({ onDone }: { onDone: () => void }) {
           full_name: fullName.trim(),
           subject: subject.trim(),
           description: description.trim() || undefined,
+          social_link: socialLink.trim() || undefined,
           lat: pos.lat,
           lng: pos.lng,
         },
@@ -356,6 +371,19 @@ function TutorForm({ onDone }: { onDone: () => void }) {
         />
         <p className="mt-1 text-xs text-muted-foreground">
           Up to 3–4 lines ({description.length}/400)
+        </p>
+      </div>
+      <div>
+        <Label className="text-sm font-medium">Social link or website (optional)</Label>
+        <Input
+          className="mt-1.5"
+          value={socialLink}
+          onChange={(e) => setSocialLink(e.target.value)}
+          placeholder="Instagram, Facebook, or your website"
+          maxLength={300}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Shown as a tap-through link on your card, so parents can see your profile before calling.
         </p>
       </div>
       <p className="text-xs text-muted-foreground">
