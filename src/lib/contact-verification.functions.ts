@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // Proving a phone number is real, for free, without an SMS gateway: the
@@ -43,6 +44,44 @@ export const startPhoneVerification = createServerFn({ method: "POST" })
       args: [context.userId, code, nowIso(), expiresAt],
     });
     return { code, businessNumber };
+  });
+
+const SetInitialPhoneInput = z.object({
+  phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s-]/g, ""))
+    .refine((v) => /^\+?\d{7,15}$/.test(v), "Enter a valid phone number"),
+});
+
+// WhatsApp verification above is the strong proof, but nothing in the app
+// actually sends a brand-new user there — so someone with no phone on file
+// yet hits a dead end: every place that asks for a phone number only ever
+// shows the locked, read-only display. This is the escape hatch: a number
+// can be typed in directly exactly once, while profiles.phone is still
+// empty, and it's locked immediately afterwards (this function simply
+// won't overwrite a phone that's already set) — same "can't be swapped
+// out" guarantee as the verified flow, just without the WhatsApp round
+// trip for that first number.
+export const setInitialPhone = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.infer<typeof SetInitialPhoneInput>) => SetInitialPhoneInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { db } = await import("@/integrations/turso/client.server");
+
+    const existing = await db.execute({
+      sql: "SELECT phone FROM profiles WHERE id = ?",
+      args: [context.userId],
+    });
+    if (existing.rows[0]?.phone) {
+      throw new Error("You already have a number set.");
+    }
+
+    await db.execute({
+      sql: "UPDATE profiles SET phone = ? WHERE id = ? AND (phone IS NULL OR phone = '')",
+      args: [data.phone, context.userId],
+    });
+    return { phone: data.phone };
   });
 
 export const checkPhoneVerificationStatus = createServerFn({ method: "GET" })
