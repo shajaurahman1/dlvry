@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Store, Bike, Sparkles, Pencil } from "lucide-react";
+import { Sparkles, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
 import { currencyForCountry } from "@/lib/orders";
@@ -51,7 +51,11 @@ function Onboarding() {
   const { user, profile, roles, refresh, loading } = useAuth();
   const navigate = useNavigate();
   const { role: requestedRole } = Route.useSearch();
-  const [role, setRole] = useState<"shopkeeper" | "driver" | null>(requestedRole ?? null);
+  // Signup no longer offers a delivery-partner choice — the only way to reach
+  // this page wanting that role is "Switch to Delivery Partner" in account
+  // settings, which always passes role=driver explicitly. Anyone else lands
+  // here to list a business, so there's no picker screen to show.
+  const role: "shopkeeper" | "driver" = requestedRole ?? "shopkeeper";
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -66,42 +70,13 @@ function Onboarding() {
 
   if (!user) return null;
 
-  if (!role) {
-    return (
-      <AppShell title="Choose your role" subtitle="What brings you to MOVEBY?">
-        <div className="grid gap-4 md:grid-cols-2">
-          <button
-            onClick={() => setRole("shopkeeper")}
-            className="card-soft group p-8 text-left transition hover:shadow-elevated"
-          >
-            <Store className="h-8 w-8 text-primary" strokeWidth={1.5} />
-            <h3 className="mt-6 text-xl font-bold">Business</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Take customer calls and dispatch orders to nearby delivery partners.
-            </p>
-          </button>
-          <button
-            onClick={() => setRole("driver")}
-            className="card-soft group p-8 text-left transition hover:shadow-elevated"
-          >
-            <Bike className="h-8 w-8 text-primary" strokeWidth={1.5} />
-            <h3 className="mt-6 text-xl font-bold">Delivery partner</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Accept orders from shops within 3 km of your live location.
-            </p>
-          </button>
-        </div>
-      </AppShell>
-    );
-  }
-
   const verifiedPhone = (profile?.phone as string) ?? "";
 
   return role === "shopkeeper" ? (
     <ShopkeeperForm
       onDone={async () => {
         await refresh();
-        navigate({ to: "/shop/offers" });
+        navigate({ to: "/" });
       }}
       setBusy={setBusy}
       busy={busy}
@@ -112,7 +87,7 @@ function Onboarding() {
     <DriverForm
       onDone={async () => {
         await refresh();
-        navigate({ to: "/driver" });
+        navigate({ to: "/" });
       }}
       setBusy={setBusy}
       busy={busy}
