@@ -234,13 +234,14 @@ function OfferDetailPage() {
                     following ? `Unfollow ${offer.shop_name}` : `Follow ${offer.shop_name}`
                   }
                   onClick={toggleFollow}
-                  className={`market-tap grid h-9 w-9 shrink-0 place-items-center rounded-full ${
+                  className={`market-tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                     following
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  <Bell className="h-4 w-4" fill={following ? "currentColor" : "none"} />
+                  <Bell className="h-3.5 w-3.5" fill={following ? "currentColor" : "none"} />
+                  {following ? "Following" : "Follow"}
                 </button>
               </div>
 

@@ -112,11 +112,12 @@ export function OfferCard({
               onToggleFollow();
               setTimeout(() => setPop(false), 380);
             }}
-            className={`market-tap grid h-8 w-8 shrink-0 place-items-center rounded-full ${pop ? "market-bell-pop" : ""} ${
+            className={`market-tap inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${pop ? "market-bell-pop" : ""} ${
               following ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             }`}
           >
-            <Bell className="h-3.5 w-3.5" fill={following ? "currentColor" : "none"} />
+            <Bell className="h-3 w-3" fill={following ? "currentColor" : "none"} />
+            {following ? "Following" : "Follow"}
           </button>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
