@@ -26,6 +26,14 @@ import { MARKET_CATEGORIES, getShopCategoryOption } from "@/lib/market-categorie
 import { ServiceCategoryGrid } from "@/components/market/service-category-grid";
 import { RateTicker } from "@/components/market/rate-ticker";
 import { isChristmasActive } from "@/lib/christmas";
+import { GoogleSignInButton } from "@/components/auth/google-signin-button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import snowflakeDecor from "@/assets/decor/christmas/snowflake.webp";
 import santaHatDecor from "@/assets/decor/christmas/santa-hat.webp";
 import {
@@ -89,7 +97,7 @@ const TRUST_POINTS = [
   {
     Icon: BellRing,
     title: "Follow, don't refresh",
-    body: "Tap the bell on a shop and hear about its next offer.",
+    body: "Tap Follow on a shop and hear about its next offer.",
   },
 ] as const;
 
@@ -146,6 +154,7 @@ function MarketHome() {
   const [keyword, setKeyword] = useState("");
   const [activeSearch, setActiveSearch] = useState<string | null>(null);
   const [following, setFollowing] = useState<Set<string>>(new Set());
+  const [listVentureOpen, setListVentureOpen] = useState(false);
   const [lastSearch, setLastSearch] = useState<string | null>(() => {
     try {
       return sessionStorage.getItem(LAST_SEARCH_KEY);
@@ -304,12 +313,13 @@ function MarketHome() {
             </div>
           </div>
           {!user ? (
-            <Link
-              to="/auth"
+            <button
+              type="button"
+              onClick={() => setListVentureOpen(true)}
               className="market-tap shrink-0 rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-secondary-foreground hover:bg-secondary/90"
             >
               List your venture
-            </Link>
+            </button>
           ) : roles.length === 0 ? (
             <Link
               to="/onboarding"
@@ -639,7 +649,11 @@ function MarketHome() {
         <ServiceCategoryGrid />
 
         <div className="flex flex-col gap-4 py-2">
-          <ShopkeeperPromo signedIn={!!user} needsRole={!!user && roles.length === 0} />
+          <ShopkeeperPromo
+            signedIn={!!user}
+            needsRole={!!user && roles.length === 0}
+            onSignInClick={() => setListVentureOpen(true)}
+          />
           <DeliveryPromo />
         </div>
       </main>
@@ -663,11 +677,31 @@ function MarketHome() {
           </div>
         </div>
       </section>
+
+      <Dialog open={listVentureOpen} onOpenChange={setListVentureOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Sign in to list your venture</DialogTitle>
+            <DialogDescription>
+              One tap with Google — we'll bring you straight back here to set up your listing.
+            </DialogDescription>
+          </DialogHeader>
+          <GoogleSignInButton />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function ShopkeeperPromo({ signedIn, needsRole }: { signedIn: boolean; needsRole: boolean }) {
+function ShopkeeperPromo({
+  signedIn,
+  needsRole,
+  onSignInClick,
+}: {
+  signedIn: boolean;
+  needsRole: boolean;
+  onSignInClick: () => void;
+}) {
   if (signedIn && !needsRole) return null;
   return (
     <div className="market-card-enter card-elevated flex flex-col items-start gap-3 p-6">
@@ -687,12 +721,13 @@ function ShopkeeperPromo({ signedIn, needsRole }: { signedIn: boolean; needsRole
           List your venture
         </Link>
       ) : (
-        <Link
-          to="/auth"
+        <button
+          type="button"
+          onClick={onSignInClick}
           className="market-tap rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           List your venture
-        </Link>
+        </button>
       )}
     </div>
   );

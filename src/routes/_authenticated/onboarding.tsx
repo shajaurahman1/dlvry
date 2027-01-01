@@ -215,7 +215,7 @@ function ShopkeeperForm({
   }
 
   return (
-    <AppShell title="Shop details" subtitle="Tell us about your shop">
+    <AppShell title="Venture details" subtitle="Tell us about your venture">
       <form onSubmit={submit} className="card-elevated space-y-5 p-8">
         {chosenOption && (
           <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-muted/40 px-4 py-3">
