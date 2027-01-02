@@ -162,7 +162,7 @@ function ShopSettings() {
       // took effect after a full sign-out/sign-in, since useAuth()'s `shop`
       // stays whatever it was at the last session load otherwise.
       await refresh();
-      navigate({ to: "/shop" });
+      navigate({ to: "/shop/offers" });
     } catch (err) {
       toast.error(errorMessage(err, "Failed to save changes"));
     } finally {
@@ -315,7 +315,7 @@ function ShopSettings() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => navigate({ to: "/shop" })}
+            onClick={() => navigate({ to: "/shop/offers" })}
             className="rounded-full"
           >
             Cancel
