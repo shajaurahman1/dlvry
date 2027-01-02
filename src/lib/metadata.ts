@@ -16,6 +16,8 @@ export function pageHead(
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonical },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: `${title} — MOVEBY` },
+      { name: "twitter:description", content: description },
       ...(opts?.noindex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
     ],
     links: [{ rel: "canonical", href: canonical }],

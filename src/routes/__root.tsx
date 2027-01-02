@@ -70,25 +70,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
       { name: "theme-color", content: "#131921" },
-      { title: "MOVEBY — Hyperlocal delivery, connected." },
+      { title: "MOVEBY — Local shops & services, no middleman." },
       {
         name: "description",
         content:
-          "MOVEBY connects local shops with nearby delivery partners. Fast. Trusted. Zero payment friction.",
+          "MOVEBY connects you directly with nearby shops, services and more in Kerala — browse offers and call direct, no middleman.",
       },
-      { property: "og:title", content: "MOVEBY — Hyperlocal delivery, connected." },
+      { property: "og:title", content: "MOVEBY — Local shops & services, no middleman." },
       {
         property: "og:description",
         content:
-          "MOVEBY connects local shops with nearby delivery partners. Fast. Trusted. Zero payment friction.",
+          "MOVEBY connects you directly with nearby shops, services and more in Kerala — browse offers and call direct, no middleman.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "MOVEBY — Hyperlocal delivery, connected." },
+      { name: "twitter:title", content: "MOVEBY — Local shops & services, no middleman." },
       {
         name: "twitter:description",
         content:
-          "MOVEBY connects local shops with nearby delivery partners. Fast. Trusted. Zero payment friction.",
+          "MOVEBY connects you directly with nearby shops, services and more in Kerala — browse offers and call direct, no middleman.",
       },
     ],
     links: [
